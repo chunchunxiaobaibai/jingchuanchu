@@ -153,14 +153,20 @@ test('actual reference play page owns a single Canvas loop and connects pause, v
     document.body.append(host);
     const memory = createMemoryHistoryDriver('/');
     let restoring = false,
+      markRestoreStarted!: () => void,
       releaseRestore!: () => void;
+    const restoreStarted = new Promise<void>((resolve) => {
+      markRestoreStarted = resolve;
+    });
     const waitForRestore = new Promise<void>((resolve) => {
       releaseRestore = resolve;
     });
     const history = {
       ...memory,
+      restoreStarted,
       async restore(entry: HistoryEntry) {
         restoring = true;
+        markRestoreStarted();
         await waitForRestore;
         await memory.restore(entry);
       },
@@ -217,8 +223,21 @@ test('actual reference play page owns a single Canvas loop and connects pause, v
     };
     memory.push('/levels');
     const navigation = app.router.push({ name: 'play', params: { levelId: 'meadow' } });
-    await settle();
-    await settle();
+    // 显式等待 history.restore 入口信号，避免依赖动态 import 的事件循环让步次数。
+    const stage = await Promise.race([
+      history.restoreStarted.then(() => 'restore' as const),
+      navigation.then(
+        (result) => ({ kind: 'settled' as const, result }),
+        (error: unknown) => ({ kind: 'rejected' as const, error }),
+      ),
+    ]);
+    if (stage !== 'restore') {
+      assert.fail(
+        stage.kind === 'rejected'
+          ? `Navigation failed before history.restore started: ${String(stage.error)}`
+          : `Navigation settled (${stage.result.status}) before history.restore started`,
+      );
+    }
     assert.equal(restoring, true);
     assert.equal(frames.size, 0);
     assert.equal(game.state.phase(), 'idle');

@@ -92,22 +92,23 @@ async function checkHandbook() {
   }
   const api = await collectApi(root);
   const generated = apiPages(api);
+  const normalizeEol = (text) => text.replace(/\r\n/g, '\n');
   const pages = [];
   for (const page of metadata)
     pages.push({
       ...page,
-      body: extractBody(await readFile(resolve(docsRoot, page.path), 'utf8')),
+      body: extractBody(normalizeEol(await readFile(resolve(docsRoot, page.path), 'utf8'))),
     });
   pages.push(...generated);
   const version = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8')).version;
   const checked = await checkHtmlDirectory(docsRoot, { handbook: true });
   assert.equal(checked.files, pages.length, 'Unregistered pages found in handbook');
   for (const page of pages) {
-    const source = await readFile(resolve(docsRoot, page.path), 'utf8');
+    const source = normalizeEol(await readFile(resolve(docsRoot, page.path), 'utf8'));
     // Re-render with the same content to detect stale navigation, generated API and shell.
     assert.equal(
       source,
-      await renderPage(page, pages, version),
+      normalizeEol(await renderPage(page, pages, version)),
       `Stale handbook output: ${page.path}; run npm run docs:build`,
     );
     const document = parse(source);

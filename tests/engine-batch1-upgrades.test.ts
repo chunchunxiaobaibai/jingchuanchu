@@ -186,3 +186,77 @@ test('AssetLoader schedules high-priority jobs ahead of low-priority queued jobs
     loader.dispose();
   }
 });
+
+test('AssetLoader promotes queued shared asset when a higher-priority request arrives before start', async () => {
+  const started: string[] = [];
+  const gates = new Map<string, () => void>();
+  const loader = new AssetLoader(
+    {
+      load(entry) {
+        started.push(entry.url);
+        return new Promise<unknown>((resolve) => {
+          gates.set(entry.url, () => resolve({ ok: entry.url }));
+        });
+      },
+    },
+    { concurrency: 1 },
+  );
+
+  const parse = (value: unknown) => value;
+  const gHold = defineAssetGroup({
+    name: 'hold',
+    entries: { hold: { kind: 'json', url: '/hold', parse } },
+  });
+  const gWanted = defineAssetGroup({
+    name: 'wanted',
+    entries: { wanted: { kind: 'json', url: '/wanted', parse } },
+  });
+  const gNormal = defineAssetGroup({
+    name: 'normal',
+    entries: { normal: { kind: 'json', url: '/normal', parse } },
+  });
+  const gCancel = defineAssetGroup({
+    name: 'cancel-promoted',
+    entries: { target: { kind: 'json', url: '/cancel-promoted', parse } },
+  });
+
+  try {
+    const hold = loader.start(gHold, { priority: 'normal' });
+    const lowWanted = loader.start(gWanted, { priority: 'low' });
+    const normal = loader.start(gNormal, { priority: 'normal' });
+    const highWanted = loader.start(gWanted, { priority: 'high' });
+
+    assert.deepEqual(started, ['/hold']);
+    gates.get('/hold')!();
+    await hold.ready;
+
+    // /wanted 已提升为 high，必须在 /normal 之前启动。
+    assert.deepEqual(started, ['/hold', '/wanted']);
+    gates.get('/wanted')!();
+    const [lowLease, highLease] = await Promise.all([lowWanted.ready, highWanted.ready]);
+    assert.equal(lowLease.get('wanted'), highLease.get('wanted'));
+
+    assert.deepEqual(started, ['/hold', '/wanted', '/normal']);
+    // 在 /normal 占用并发槽期间，验证已提升任务在全部持有者取消后不会启动。
+    const lowCancel = loader.start(gCancel, { priority: 'low' });
+    const highCancel = loader.start(gCancel, { priority: 'high' });
+    const lowCancelled = assert.rejects(lowCancel.ready, /cancel/);
+    const highCancelled = assert.rejects(highCancel.ready, /cancel/);
+    lowCancel.release();
+    highCancel.release();
+    await Promise.all([lowCancelled, highCancelled]);
+
+    gates.get('/normal')!();
+    await normal.ready;
+
+    // 确认 /wanted 仅加载一次且已取消的提升任务未启动。
+    assert.deepEqual(started, ['/hold', '/wanted', '/normal']);
+
+    hold.release();
+    lowWanted.release();
+    highWanted.release();
+    normal.release();
+  } finally {
+    loader.dispose();
+  }
+});

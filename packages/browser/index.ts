@@ -42,9 +42,11 @@ export function runBrowser(
   const update = (time: number): void => {
     frame = undefined;
     if (closed || engine.status !== 'running') return;
+    // 推进前记录本帧时间戳，确保帧内 pause/stop 调用 suspend() 后不会被旧时间写回。
+    const elapsed = previous === undefined ? 0 : Math.max(0, (time - previous) / 1000);
+    previous = time;
     try {
-      engine.advance(previous === undefined ? 0 : Math.max(0, (time - previous) / 1000));
-      previous = time;
+      engine.advance(elapsed);
     } catch (error) {
       handleError(error);
       return;

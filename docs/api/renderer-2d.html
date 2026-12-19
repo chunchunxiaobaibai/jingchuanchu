@@ -103,14 +103,15 @@
           </aside>
           <section class="api-entry">
             <h2 id="root">@xiaobaibaifqy/jingchuanchu-renderer-2d</h2>
-            <p><span class="tag">10 项导出</span></p>
+            <p><span class="tag">12 项导出</span></p>
             <div class="symbol-index">
               <a href="#root-Camera2D">Camera2D</a><a href="#root-Canvas2D">Canvas2D</a
               ><a href="#root-TransformFrameCache">TransformFrameCache</a
-              ><a href="#root-Point">Point</a><a href="#root-Sprite">Sprite</a
-              ><a href="#root-Stroke">Stroke</a><a href="#root-Position2D">Position2D</a
-              ><a href="#root-Shape2D">Shape2D</a><a href="#root-Sprite2D">Sprite2D</a
-              ><a href="#root-Transform2D">Transform2D</a>
+              ><a href="#root-BlendMode">BlendMode</a><a href="#root-Point">Point</a
+              ><a href="#root-Sprite">Sprite</a><a href="#root-Stroke">Stroke</a
+              ><a href="#root-ActiveCamera2D">ActiveCamera2D</a
+              ><a href="#root-Position2D">Position2D</a><a href="#root-Shape2D">Shape2D</a
+              ><a href="#root-Sprite2D">Sprite2D</a><a href="#root-Transform2D">Transform2D</a>
             </div>
             <section class="api-symbol">
               <h3 id="root-Camera2D"><code>Camera2D</code><span class="tag">类</span></h3>
@@ -135,7 +136,7 @@
             </section>
             <section class="api-symbol">
               <h3 id="root-Canvas2D"><code>Canvas2D</code><span class="tag">类</span></h3>
-              <p class="source-location">packages/renderer-2d/index.ts:7</p>
+              <p class="source-location">packages/renderer-2d/index.ts:143</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { Canvas2D } from '@xiaobaibaifqy/jingchuanchu-renderer-2d';</code></pre>
@@ -180,6 +181,18 @@
               </div>
             </section>
             <section class="api-symbol">
+              <h3 id="root-BlendMode"><code>BlendMode</code><span class="tag">类型</span></h3>
+              <p class="source-location">packages/renderer-2d/features.ts:131</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type BlendMode } from '@xiaobaibaifqy/jingchuanchu-renderer-2d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>type BlendMode = 'normal' | 'additive';</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
               <h3 id="root-Point"><code>Point</code><span class="tag">类型</span></h3>
               <p class="source-location">packages/renderer-2d/components.ts:2</p>
               <details class="import-hint">
@@ -196,7 +209,7 @@
             </section>
             <section class="api-symbol">
               <h3 id="root-Sprite"><code>Sprite</code><span class="tag">类型</span></h3>
-              <p class="source-location">packages/renderer-2d/features.ts:129</p>
+              <p class="source-location">packages/renderer-2d/features.ts:132</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type Sprite } from '@xiaobaibaifqy/jingchuanchu-renderer-2d';</code></pre>
@@ -213,6 +226,8 @@
   flipX?: boolean;
   flipY?: boolean;
   opacity?: number;
+  tint?: string;
+  blendMode?: BlendMode;
   layer?: number;
 }</code></pre>
               </div>
@@ -231,6 +246,21 @@
   color: string;
   width: number;
 }</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-ActiveCamera2D">
+                <code>ActiveCamera2D</code><span class="tag">值</span>
+              </h3>
+              <p>Optional world resource automatically forwarded to drawWorld by GameCanvas.</p>
+              <p class="source-location">packages/renderer-2d/features.ts:124</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { ActiveCamera2D } from '@xiaobaibaifqy/jingchuanchu-renderer-2d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>const ActiveCamera2D: Token&lt;Camera2D&gt;;</code></pre>
               </div>
             </section>
             <section class="api-symbol">
@@ -259,7 +289,7 @@
             </section>
             <section class="api-symbol">
               <h3 id="root-Sprite2D"><code>Sprite2D</code><span class="tag">值</span></h3>
-              <p class="source-location">packages/renderer-2d/features.ts:141</p>
+              <p class="source-location">packages/renderer-2d/features.ts:146</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { Sprite2D } from '@xiaobaibaifqy/jingchuanchu-renderer-2d';</code></pre>
@@ -318,7 +348,7 @@
           </section>
           <section class="api-entry">
             <h2 id="features">@xiaobaibaifqy/jingchuanchu-renderer-2d/features</h2>
-            <p><span class="tag">16 项导出</span></p>
+            <p><span class="tag">18 项导出</span></p>
             <div class="symbol-index">
               <a href="#features-animationModule">animationModule</a
               ><a href="#features-createTransformResolver">createTransformResolver</a
@@ -326,9 +356,11 @@
               ><a href="#features-transformPoint">transformPoint</a
               ><a href="#features-Camera2D">Camera2D</a
               ><a href="#features-TransformFrameCache">TransformFrameCache</a
-              ><a href="#features-Animation">Animation</a><a href="#features-Matrix2D">Matrix2D</a
-              ><a href="#features-Sprite">Sprite</a><a href="#features-SpriteFrame">SpriteFrame</a
+              ><a href="#features-Animation">Animation</a><a href="#features-BlendMode">BlendMode</a
+              ><a href="#features-Matrix2D">Matrix2D</a><a href="#features-Sprite">Sprite</a
+              ><a href="#features-SpriteFrame">SpriteFrame</a
               ><a href="#features-Transform">Transform</a
+              ><a href="#features-ActiveCamera2D">ActiveCamera2D</a
               ><a href="#features-Animation2D">Animation2D</a
               ><a href="#features-identity">identity</a><a href="#features-Sprite2D">Sprite2D</a
               ><a href="#features-Transform2D">Transform2D</a>
@@ -337,7 +369,7 @@
               <h3 id="features-animationModule">
                 <code>animationModule</code><span class="tag">函数</span>
               </h3>
-              <p class="source-location">packages/renderer-2d/features.ts:151</p>
+              <p class="source-location">packages/renderer-2d/features.ts:156</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { animationModule } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/features';</code></pre>
@@ -448,7 +480,7 @@
             </section>
             <section class="api-symbol">
               <h3 id="features-Animation"><code>Animation</code><span class="tag">类型</span></h3>
-              <p class="source-location">packages/renderer-2d/features.ts:142</p>
+              <p class="source-location">packages/renderer-2d/features.ts:147</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type Animation } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/features';</code></pre>
@@ -466,6 +498,18 @@
               </div>
             </section>
             <section class="api-symbol">
+              <h3 id="features-BlendMode"><code>BlendMode</code><span class="tag">类型</span></h3>
+              <p class="source-location">packages/renderer-2d/features.ts:131</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type BlendMode } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/features';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>type BlendMode = 'normal' | 'additive';</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
               <h3 id="features-Matrix2D"><code>Matrix2D</code><span class="tag">类型</span></h3>
               <p class="source-location">packages/renderer-2d/features.ts:4</p>
               <details class="import-hint">
@@ -479,7 +523,7 @@
             </section>
             <section class="api-symbol">
               <h3 id="features-Sprite"><code>Sprite</code><span class="tag">类型</span></h3>
-              <p class="source-location">packages/renderer-2d/features.ts:129</p>
+              <p class="source-location">packages/renderer-2d/features.ts:132</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type Sprite } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/features';</code></pre>
@@ -496,6 +540,8 @@
   flipX?: boolean;
   flipY?: boolean;
   opacity?: number;
+  tint?: string;
+  blendMode?: BlendMode;
   layer?: number;
 }</code></pre>
               </div>
@@ -504,7 +550,7 @@
               <h3 id="features-SpriteFrame">
                 <code>SpriteFrame</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/renderer-2d/features.ts:123</p>
+              <p class="source-location">packages/renderer-2d/features.ts:125</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type SpriteFrame } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/features';</code></pre>
@@ -539,8 +585,23 @@
               </div>
             </section>
             <section class="api-symbol">
+              <h3 id="features-ActiveCamera2D">
+                <code>ActiveCamera2D</code><span class="tag">值</span>
+              </h3>
+              <p>Optional world resource automatically forwarded to drawWorld by GameCanvas.</p>
+              <p class="source-location">packages/renderer-2d/features.ts:124</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { ActiveCamera2D } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/features';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>const ActiveCamera2D: Token&lt;Camera2D&gt;;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
               <h3 id="features-Animation2D"><code>Animation2D</code><span class="tag">值</span></h3>
-              <p class="source-location">packages/renderer-2d/features.ts:150</p>
+              <p class="source-location">packages/renderer-2d/features.ts:155</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { Animation2D } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/features';</code></pre>
@@ -564,7 +625,7 @@
             </section>
             <section class="api-symbol">
               <h3 id="features-Sprite2D"><code>Sprite2D</code><span class="tag">值</span></h3>
-              <p class="source-location">packages/renderer-2d/features.ts:141</p>
+              <p class="source-location">packages/renderer-2d/features.ts:146</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { Sprite2D } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/features';</code></pre>
@@ -589,19 +650,22 @@
           </section>
           <section class="api-entry">
             <h2 id="collision">@xiaobaibaifqy/jingchuanchu-renderer-2d/collision</h2>
-            <p><span class="tag">5 项导出</span></p>
+            <p><span class="tag">9 项导出</span></p>
             <div class="symbol-index">
               <a href="#collision-collisionModule">collisionModule</a
               ><a href="#collision-detectCollisions">detectCollisions</a
-              ><a href="#collision-Collider">Collider</a
+              ><a href="#collision-queryCircle">queryCircle</a
+              ><a href="#collision-queryPoint">queryPoint</a
+              ><a href="#collision-queryRect">queryRect</a><a href="#collision-Collider">Collider</a
               ><a href="#collision-CollisionPair">CollisionPair</a
+              ><a href="#collision-SpatialQueryOptions">SpatialQueryOptions</a
               ><a href="#collision-Collider2D">Collider2D</a>
             </div>
             <section class="api-symbol">
               <h3 id="collision-collisionModule">
                 <code>collisionModule</code><span class="tag">函数</span>
               </h3>
-              <p class="source-location">packages/renderer-2d/collision.ts:113</p>
+              <p class="source-location">packages/renderer-2d/collision.ts:298</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { collisionModule } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/collision';</code></pre>
@@ -619,19 +683,64 @@
                 Rectangles use world-space AABBs; transformed circles use a conservative enclosing
                 circle.
               </p>
-              <p class="source-location">packages/renderer-2d/collision.ts:37</p>
+              <p class="source-location">packages/renderer-2d/collision.ts:201</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { detectCollisions } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/collision';</code></pre>
               </details>
               <div class="code-block">
                 <div class="code-label">TypeScript · 公开签名</div>
-                <pre><code>function detectCollisions(world: World, cache?: TransformFrameCache): CollisionPair[];</code></pre>
+                <pre><code>function detectCollisions(world: World, cache?: TransformFrameCacheType): CollisionPair[];</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="collision-queryCircle">
+                <code>queryCircle</code><span class="tag">函数</span>
+              </h3>
+              <p>Returns all collider entities intersecting the world-space circle.</p>
+              <p class="source-location">packages/renderer-2d/collision.ts:127</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { queryCircle } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/collision';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function queryCircle(world: World, x: number, y: number, radius: number, options?: SpatialQueryOptions): Entity[];</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="collision-queryPoint">
+                <code>queryPoint</code><span class="tag">函数</span>
+              </h3>
+              <p>Returns all collider entities covering world point (x, y).</p>
+              <p class="source-location">packages/renderer-2d/collision.ts:106</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { queryPoint } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/collision';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function queryPoint(world: World, x: number, y: number, options?: SpatialQueryOptions): Entity[];</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="collision-queryRect"><code>queryRect</code><span class="tag">函数</span></h3>
+              <p>
+                Returns all collider entities intersecting the world-space axis-aligned rectangle.
+              </p>
+              <p class="source-location">packages/renderer-2d/collision.ts:160</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { queryRect } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/collision';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function queryRect(world: World, x: number, y: number, width: number, height: number, options?: SpatialQueryOptions): Entity[];</code></pre>
               </div>
             </section>
             <section class="api-symbol">
               <h3 id="collision-Collider"><code>Collider</code><span class="tag">类型</span></h3>
-              <p class="source-location">packages/renderer-2d/collision.ts:4</p>
+              <p class="source-location">packages/renderer-2d/collision.ts:8</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type Collider } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/collision';</code></pre>
@@ -647,7 +756,7 @@
               <h3 id="collision-CollisionPair">
                 <code>CollisionPair</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/renderer-2d/collision.ts:8</p>
+              <p class="source-location">packages/renderer-2d/collision.ts:12</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type CollisionPair } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/collision';</code></pre>
@@ -661,8 +770,25 @@
               </div>
             </section>
             <section class="api-symbol">
+              <h3 id="collision-SpatialQueryOptions">
+                <code>SpatialQueryOptions</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/collision.ts:100</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type SpatialQueryOptions } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/collision';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface SpatialQueryOptions {
+  readonly mask?: number;
+  readonly cache?: TransformFrameCacheType;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
               <h3 id="collision-Collider2D"><code>Collider2D</code><span class="tag">值</span></h3>
-              <p class="source-location">packages/renderer-2d/collision.ts:7</p>
+              <p class="source-location">packages/renderer-2d/collision.ts:11</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { Collider2D } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/collision';</code></pre>
@@ -675,10 +801,11 @@
           </section>
           <section class="api-entry">
             <h2 id="webgl2">@xiaobaibaifqy/jingchuanchu-renderer-2d/webgl2</h2>
-            <p><span class="tag">2 项导出</span></p>
+            <p><span class="tag">3 项导出</span></p>
             <div class="symbol-index">
               <a href="#webgl2-createWebGL2Renderer">createWebGL2Renderer</a
-              ><a href="#webgl2-WebGL2Renderer">WebGL2Renderer</a>
+              ><a href="#webgl2-WebGL2Renderer">WebGL2Renderer</a
+              ><a href="#webgl2-WebGL2RendererOptions">WebGL2RendererOptions</a>
             </div>
             <section class="api-symbol">
               <h3 id="webgl2-createWebGL2Renderer">
@@ -688,21 +815,21 @@
                 Creates a WebGL 2 renderer for a canvas. Compatible with
                 GameCanvasOptions.createRenderer.
               </p>
-              <p class="source-location">packages/renderer-2d/webgl2.ts:55</p>
+              <p class="source-location">packages/renderer-2d/webgl2.ts:66</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { createWebGL2Renderer } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/webgl2';</code></pre>
               </details>
               <div class="code-block">
                 <div class="code-label">TypeScript · 公开签名</div>
-                <pre><code>function createWebGL2Renderer(canvas: HTMLCanvasElement, width?: number, height?: number, pixelRatio?: number): WebGL2Renderer;</code></pre>
+                <pre><code>function createWebGL2Renderer(canvas: HTMLCanvasElement, width?: number, height?: number, pixelRatio?: number, options?: WebGL2RendererOptions): WebGL2Renderer;</code></pre>
               </div>
             </section>
             <section class="api-symbol">
               <h3 id="webgl2-WebGL2Renderer">
                 <code>WebGL2Renderer</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/renderer-2d/webgl2.ts:41</p>
+              <p class="source-location">packages/renderer-2d/webgl2.ts:47</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type WebGL2Renderer } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/webgl2';</code></pre>
@@ -720,6 +847,1435 @@
   clear(color?: string): void;
   drawWorld(world: World, camera?: Camera2D): void;
   dispose(): void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="webgl2-WebGL2RendererOptions">
+                <code>WebGL2RendererOptions</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/webgl2.ts:60</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebGL2RendererOptions } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/webgl2';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebGL2RendererOptions {
+  /** Frames an unused texture stays cached before deletion. Defaults to 0 for legacy compatibility. */
+  readonly textureTtlFrames?: number;
+}</code></pre>
+              </div>
+            </section>
+          </section>
+          <section class="api-entry">
+            <h2 id="webgpu">@xiaobaibaifqy/jingchuanchu-renderer-2d/webgpu</h2>
+            <p><span class="tag">29 项导出</span></p>
+            <div class="symbol-index">
+              <a href="#webgpu-createWebGPURenderer">createWebGPURenderer</a
+              ><a href="#webgpu-preparePreferredRendererFactory">preparePreferredRendererFactory</a
+              ><a href="#webgpu-requestWebGPUDevice">requestWebGPUDevice</a
+              ><a href="#webgpu-PreferredBackendKind">PreferredBackendKind</a
+              ><a href="#webgpu-PreferredRendererDiagnostics">PreferredRendererDiagnostics</a
+              ><a href="#webgpu-PreferredRendererFactory">PreferredRendererFactory</a
+              ><a href="#webgpu-PreparePreferredRendererOptions">PreparePreferredRendererOptions</a
+              ><a href="#webgpu-RequestWebGPUDeviceOptions">RequestWebGPUDeviceOptions</a
+              ><a href="#webgpu-WebGPUAdapterLike">WebGPUAdapterLike</a
+              ><a href="#webgpu-WebGPUBindGroupLayoutLike">WebGPUBindGroupLayoutLike</a
+              ><a href="#webgpu-WebGPUBindGroupLike">WebGPUBindGroupLike</a
+              ><a href="#webgpu-WebGPUBufferLike">WebGPUBufferLike</a
+              ><a href="#webgpu-WebGPUCanvasContextLike">WebGPUCanvasContextLike</a
+              ><a href="#webgpu-WebGPUCommandBufferLike">WebGPUCommandBufferLike</a
+              ><a href="#webgpu-WebGPUCommandEncoderLike">WebGPUCommandEncoderLike</a
+              ><a href="#webgpu-WebGPUDeviceBundle">WebGPUDeviceBundle</a
+              ><a href="#webgpu-WebGPUDeviceLike">WebGPUDeviceLike</a
+              ><a href="#webgpu-WebGPUDeviceLostInfoLike">WebGPUDeviceLostInfoLike</a
+              ><a href="#webgpu-WebGPUPipelineLayoutLike">WebGPUPipelineLayoutLike</a
+              ><a href="#webgpu-WebGPUProviderLike">WebGPUProviderLike</a
+              ><a href="#webgpu-WebGPUQueueLike">WebGPUQueueLike</a
+              ><a href="#webgpu-WebGPURenderer">WebGPURenderer</a
+              ><a href="#webgpu-WebGPURendererOptions">WebGPURendererOptions</a
+              ><a href="#webgpu-WebGPURenderPassEncoderLike">WebGPURenderPassEncoderLike</a
+              ><a href="#webgpu-WebGPURenderPipelineLike">WebGPURenderPipelineLike</a
+              ><a href="#webgpu-WebGPUSamplerLike">WebGPUSamplerLike</a
+              ><a href="#webgpu-WebGPUShaderModuleLike">WebGPUShaderModuleLike</a
+              ><a href="#webgpu-WebGPUTextureLike">WebGPUTextureLike</a
+              ><a href="#webgpu-WebGPUTextureViewLike">WebGPUTextureViewLike</a>
+            </div>
+            <section class="api-symbol">
+              <h3 id="webgpu-createWebGPURenderer">
+                <code>createWebGPURenderer</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Creates a WebGPU 2D renderer using instanced quads and multi-texture batching.
+                Compatible with GameCanvasOptions.createRenderer via a pre-acquired GPUDevice.
+              </p>
+              <p class="source-location">packages/renderer-2d/webgpu.ts:241</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { createWebGPURenderer } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/webgpu';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function createWebGPURenderer(canvas: HTMLCanvasElement, width: number | undefined, height: number | undefined, pixelRatio: number | undefined, options: WebGPURendererOptions | WebGPUDeviceBundle): WebGPURenderer;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="webgpu-preparePreferredRendererFactory">
+                <code>preparePreferredRendererFactory</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Probes rendering capabilities in strict fallback order: WebGPU -&gt; WebGL 2 -&gt;
+                Canvas 2D. Returns a synchronous createRenderer factory directly compatible with
+                GameCanvasOptions.
+              </p>
+              <p class="source-location">packages/renderer-2d/webgpu.ts:781</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { preparePreferredRendererFactory } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/webgpu';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function preparePreferredRendererFactory(options?: PreparePreferredRendererOptions): Promise&lt;PreferredRendererFactory&gt;;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="webgpu-requestWebGPUDevice">
+                <code>requestWebGPUDevice</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Asynchronously probes WebGPU support and acquires a GPUDevice without touching any
+                Canvas. Returns null if WebGPU is unavailable or aborted.
+              </p>
+              <p class="source-location">packages/renderer-2d/webgpu.ts:173</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { requestWebGPUDevice } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/webgpu';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function requestWebGPUDevice(options?: RequestWebGPUDeviceOptions): Promise&lt;WebGPUDeviceBundle | null&gt;;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="webgpu-PreferredBackendKind">
+                <code>PreferredBackendKind</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/webgpu.ts:736</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type PreferredBackendKind } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/webgpu';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>type PreferredBackendKind = 'webgpu' | 'webgl2' | 'canvas2d';</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="webgpu-PreferredRendererDiagnostics">
+                <code>PreferredRendererDiagnostics</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/webgpu.ts:738</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type PreferredRendererDiagnostics } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/webgpu';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface PreferredRendererDiagnostics {
+  readonly webgpuReason?: string;
+  readonly webgpuError?: unknown;
+  readonly webgl2Reason?: string;
+  readonly webgl2Error?: unknown;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="webgpu-PreferredRendererFactory">
+                <code>PreferredRendererFactory</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/webgpu.ts:745</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type PreferredRendererFactory } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/webgpu';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface PreferredRendererFactory {
+  readonly backend: PreferredBackendKind;
+  readonly diagnostics?: PreferredRendererDiagnostics;
+  createRenderer(
+    canvas: HTMLCanvasElement,
+    width: number,
+    height: number,
+    pixelRatio: number,
+  ): WebGPURenderer | ReturnType&lt;typeof createWebGL2Renderer&gt; | Canvas2D;
+  dispose(): void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="webgpu-PreparePreferredRendererOptions">
+                <code>PreparePreferredRendererOptions</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/webgpu.ts:757</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type PreparePreferredRendererOptions } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/webgpu';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface PreparePreferredRendererOptions extends RequestWebGPUDeviceOptions {
+  /** Override WebGL 2 availability detection (useful for Node testing). */
+  readonly canUseWebGL2?: () =&gt; boolean;
+  readonly textureTtlFrames?: number;
+  readonly initialInstances?: number;
+  readonly onDeviceLost?: (info: { reason: string; message: string }) =&gt; void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="webgpu-RequestWebGPUDeviceOptions">
+                <code>RequestWebGPUDeviceOptions</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/webgpu.ts:102</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type RequestWebGPUDeviceOptions } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/webgpu';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface RequestWebGPUDeviceOptions {
+  readonly gpu?: WebGPUProviderLike | null;
+  readonly powerPreference?: 'low-power' | 'high-performance';
+  readonly signal?: AbortSignal;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="webgpu-WebGPUAdapterLike">
+                <code>WebGPUAdapterLike</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/webgpu-types.ts:122</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebGPUAdapterLike } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/webgpu';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebGPUAdapterLike {
+  requestDevice(descriptor?: Record&lt;string, unknown&gt;): Promise&lt;WebGPUDeviceLike | null&gt;;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="webgpu-WebGPUBindGroupLayoutLike">
+                <code>WebGPUBindGroupLayoutLike</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/webgpu-types.ts:42</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebGPUBindGroupLayoutLike } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/webgpu';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebGPUBindGroupLayoutLike {}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="webgpu-WebGPUBindGroupLike">
+                <code>WebGPUBindGroupLike</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/webgpu-types.ts:43</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebGPUBindGroupLike } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/webgpu';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebGPUBindGroupLike {}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="webgpu-WebGPUBufferLike">
+                <code>WebGPUBufferLike</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/webgpu-types.ts:29</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebGPUBufferLike } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/webgpu';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebGPUBufferLike {
+  readonly size: number;
+  destroy(): void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="webgpu-WebGPUCanvasContextLike">
+                <code>WebGPUCanvasContextLike</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/webgpu-types.ts:133</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebGPUCanvasContextLike } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/webgpu';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebGPUCanvasContextLike {
+  configure(configuration: {
+    device: WebGPUDeviceLike;
+    format: string;
+    alphaMode?: 'opaque' | 'premultiplied';
+  }): void;
+  getCurrentTexture(): WebGPUTextureLike;
+  unconfigure?(): void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="webgpu-WebGPUCommandBufferLike">
+                <code>WebGPUCommandBufferLike</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/webgpu-types.ts:47</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebGPUCommandBufferLike } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/webgpu';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebGPUCommandBufferLike {}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="webgpu-WebGPUCommandEncoderLike">
+                <code>WebGPUCommandEncoderLike</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/webgpu-types.ts:62</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebGPUCommandEncoderLike } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/webgpu';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebGPUCommandEncoderLike {
+  beginRenderPass(descriptor: {
+    colorAttachments: ReadonlyArray&lt;{
+      view: WebGPUTextureViewLike;
+      clearValue: { r: number; g: number; b: number; a: number };
+      loadOp: 'clear' | 'load';
+      storeOp: 'store' | 'discard';
+    }&gt;;
+  }): WebGPURenderPassEncoderLike;
+  finish(): WebGPUCommandBufferLike;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="webgpu-WebGPUDeviceBundle">
+                <code>WebGPUDeviceBundle</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/webgpu.ts:96</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebGPUDeviceBundle } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/webgpu';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebGPUDeviceBundle {
+  readonly adapter: WebGPUAdapterLike;
+  readonly device: WebGPUDeviceLike;
+  readonly format: string;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="webgpu-WebGPUDeviceLike">
+                <code>WebGPUDeviceLike</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/webgpu-types.ts:96</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebGPUDeviceLike } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/webgpu';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebGPUDeviceLike {
+  readonly queue: WebGPUQueueLike;
+  readonly lost: Promise&lt;WebGPUDeviceLostInfoLike&gt;;
+  createShaderModule(descriptor: { code: string }): WebGPUShaderModuleLike;
+  createBindGroupLayout(descriptor: {
+    entries: ReadonlyArray&lt;Record&lt;string, unknown&gt;&gt;;
+  }): WebGPUBindGroupLayoutLike;
+  createPipelineLayout(descriptor: {
+    bindGroupLayouts: ReadonlyArray&lt;WebGPUBindGroupLayoutLike&gt;;
+  }): WebGPUPipelineLayoutLike;
+  createRenderPipeline(descriptor: Record&lt;string, unknown&gt;): WebGPURenderPipelineLike;
+  createBuffer(descriptor: { size: number; usage: number }): WebGPUBufferLike;
+  createTexture(descriptor: {
+    size: { width: number; height: number; depthOrArrayLayers?: number };
+    format: string;
+    usage: number;
+  }): WebGPUTextureLike;
+  createSampler(descriptor?: Record&lt;string, unknown&gt;): WebGPUSamplerLike;
+  createBindGroup(descriptor: {
+    layout: WebGPUBindGroupLayoutLike;
+    entries: ReadonlyArray&lt;{ binding: number; resource: unknown }&gt;;
+  }): WebGPUBindGroupLike;
+  createCommandEncoder(): WebGPUCommandEncoderLike;
+  destroy(): void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="webgpu-WebGPUDeviceLostInfoLike">
+                <code>WebGPUDeviceLostInfoLike</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/webgpu-types.ts:24</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebGPUDeviceLostInfoLike } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/webgpu';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebGPUDeviceLostInfoLike {
+  readonly reason: string;
+  readonly message: string;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="webgpu-WebGPUPipelineLayoutLike">
+                <code>WebGPUPipelineLayoutLike</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/webgpu-types.ts:44</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebGPUPipelineLayoutLike } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/webgpu';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebGPUPipelineLayoutLike {}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="webgpu-WebGPUProviderLike">
+                <code>WebGPUProviderLike</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/webgpu-types.ts:126</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebGPUProviderLike } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/webgpu';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebGPUProviderLike {
+  requestAdapter(options?: {
+    powerPreference?: 'low-power' | 'high-performance';
+  }): Promise&lt;WebGPUAdapterLike | null&gt;;
+  getPreferredCanvasFormat(): string;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="webgpu-WebGPUQueueLike">
+                <code>WebGPUQueueLike</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/webgpu-types.ts:74</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebGPUQueueLike } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/webgpu';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebGPUQueueLike {
+  writeBuffer(
+    buffer: WebGPUBufferLike,
+    bufferOffset: number,
+    data: ArrayBufferView | ArrayBuffer,
+    dataOffset?: number,
+    size?: number,
+  ): void;
+  writeTexture(
+    destination: { texture: WebGPUTextureLike },
+    data: ArrayBufferView | ArrayBuffer,
+    dataLayout: { bytesPerRow: number; rowsPerImage?: number },
+    size: { width: number; height: number; depthOrArrayLayers?: number },
+  ): void;
+  copyExternalImageToTexture(
+    source: { source: CanvasImageSource },
+    destination: { texture: WebGPUTextureLike; premultipliedAlpha?: boolean },
+    copySize: { width: number; height: number; depthOrArrayLayers?: number },
+  ): void;
+  submit(commandBuffers: ReadonlyArray&lt;WebGPUCommandBufferLike&gt;): void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="webgpu-WebGPURenderer">
+                <code>WebGPURenderer</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/webgpu.ts:222</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebGPURenderer } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/webgpu';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebGPURenderer {
+  readonly backend: 'webgpu';
+  readonly canvas: HTMLCanvasElement;
+  /** Number of instanced draw batches submitted by the most recent drawWorld call. */
+  readonly drawCalls: number;
+  /** CPU time spent preparing and submitting new sprite textures in the most recent drawWorld call. */
+  readonly textureUploadMs: number;
+  readonly lost: boolean;
+  resize(width?: number, height?: number, pixelRatio?: number): void;
+  toPoint(clientX: number, clientY: number): Point;
+  clear(color?: string): void;
+  drawWorld(world: World, camera?: Camera2D): void;
+  dispose(): void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="webgpu-WebGPURendererOptions">
+                <code>WebGPURendererOptions</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/webgpu.ts:213</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebGPURendererOptions } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/webgpu';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebGPURendererOptions {
+  readonly device: WebGPUDeviceLike;
+  readonly format?: string;
+  readonly ownsDevice?: boolean;
+  readonly textureTtlFrames?: number;
+  readonly initialInstances?: number;
+  readonly onDeviceLost?: (info: { reason: string; message: string }) =&gt; void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="webgpu-WebGPURenderPassEncoderLike">
+                <code>WebGPURenderPassEncoderLike</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/webgpu-types.ts:49</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebGPURenderPassEncoderLike } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/webgpu';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebGPURenderPassEncoderLike {
+  setPipeline(pipeline: WebGPURenderPipelineLike): void;
+  setBindGroup(index: number, bindGroup: WebGPUBindGroupLike): void;
+  setVertexBuffer(slot: number, buffer: WebGPUBufferLike, offset?: number, size?: number): void;
+  draw(
+    vertexCount: number,
+    instanceCount?: number,
+    firstVertex?: number,
+    firstInstance?: number,
+  ): void;
+  end(): void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="webgpu-WebGPURenderPipelineLike">
+                <code>WebGPURenderPipelineLike</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/webgpu-types.ts:46</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebGPURenderPipelineLike } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/webgpu';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebGPURenderPipelineLike {}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="webgpu-WebGPUSamplerLike">
+                <code>WebGPUSamplerLike</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/webgpu-types.ts:41</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebGPUSamplerLike } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/webgpu';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebGPUSamplerLike {}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="webgpu-WebGPUShaderModuleLike">
+                <code>WebGPUShaderModuleLike</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/webgpu-types.ts:45</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebGPUShaderModuleLike } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/webgpu';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebGPUShaderModuleLike {}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="webgpu-WebGPUTextureLike">
+                <code>WebGPUTextureLike</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/webgpu-types.ts:36</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebGPUTextureLike } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/webgpu';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebGPUTextureLike {
+  createView(): WebGPUTextureViewLike;
+  destroy(): void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="webgpu-WebGPUTextureViewLike">
+                <code>WebGPUTextureViewLike</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/webgpu-types.ts:34</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebGPUTextureViewLike } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/webgpu';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebGPUTextureViewLike {}</code></pre>
+              </div>
+            </section>
+          </section>
+          <section class="api-entry">
+            <h2 id="animation">@xiaobaibaifqy/jingchuanchu-renderer-2d/animation</h2>
+            <p><span class="tag">14 项导出</span></p>
+            <div class="symbol-index">
+              <a href="#animation-createSpriteAnimator">createSpriteAnimator</a
+              ><a href="#animation-getCurrentAnimationFrame">getCurrentAnimationFrame</a
+              ><a href="#animation-playAnimation">playAnimation</a
+              ><a href="#animation-spriteAnimationModule">spriteAnimationModule</a
+              ><a href="#animation-stepSpriteAnimations">stepSpriteAnimations</a
+              ><a href="#animation-AnimationCallbacks">AnimationCallbacks</a
+              ><a href="#animation-AnimationClip">AnimationClip</a
+              ><a href="#animation-AnimationCompleteEvent">AnimationCompleteEvent</a
+              ><a href="#animation-AnimationStepEvent">AnimationStepEvent</a
+              ><a href="#animation-CreateSpriteAnimatorOptions">CreateSpriteAnimatorOptions</a
+              ><a href="#animation-PlayAnimationOptions">PlayAnimationOptions</a
+              ><a href="#animation-SpriteAnimationModuleOptions">SpriteAnimationModuleOptions</a
+              ><a href="#animation-SpriteAnimator">SpriteAnimator</a
+              ><a href="#animation-SpriteAnimator2D">SpriteAnimator2D</a>
+            </div>
+            <section class="api-symbol">
+              <h3 id="animation-createSpriteAnimator">
+                <code>createSpriteAnimator</code><span class="tag">函数</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/animation.ts:109</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { createSpriteAnimator } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/animation';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function createSpriteAnimator(clips: Readonly&lt;Record&lt;string, AnimationClip&gt;&gt;, initialState: string, options?: CreateSpriteAnimatorOptions): SpriteAnimator;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="animation-getCurrentAnimationFrame">
+                <code>getCurrentAnimationFrame</code><span class="tag">函数</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/animation.ts:141</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { getCurrentAnimationFrame } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/animation';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function getCurrentAnimationFrame(animator: SpriteAnimator): SpriteFrame | undefined;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="animation-playAnimation">
+                <code>playAnimation</code><span class="tag">函数</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/animation.ts:127</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { playAnimation } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/animation';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function playAnimation(animator: SpriteAnimator, state: string, options?: PlayAnimationOptions): void;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="animation-spriteAnimationModule">
+                <code>spriteAnimationModule</code><span class="tag">函数</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/animation.ts:269</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { spriteAnimationModule } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/animation';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function spriteAnimationModule(options?: SpriteAnimationModuleOptions): EngineModule;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="animation-stepSpriteAnimations">
+                <code>stepSpriteAnimations</code><span class="tag">函数</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/animation.ts:152</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { stepSpriteAnimations } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/animation';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function stepSpriteAnimations(world: World, dt: number, callbacks?: AnimationCallbacks): void;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="animation-AnimationCallbacks">
+                <code>AnimationCallbacks</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/animation.ts:39</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type AnimationCallbacks } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/animation';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface AnimationCallbacks {
+  onEvent?(event: AnimationStepEvent): void;
+  onComplete?(event: AnimationCompleteEvent): void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="animation-AnimationClip">
+                <code>AnimationClip</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/animation.ts:7</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type AnimationClip } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/animation';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface AnimationClip {
+  readonly frames: readonly SpriteFrame[];
+  readonly fps: number;
+  readonly loop?: boolean;
+  readonly frameDurations?: readonly number[];
+  readonly events?: Readonly&lt;Record&lt;number, string&gt;&gt;;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="animation-AnimationCompleteEvent">
+                <code>AnimationCompleteEvent</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/animation.ts:34</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type AnimationCompleteEvent } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/animation';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface AnimationCompleteEvent {
+  readonly entity: Entity;
+  readonly state: string;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="animation-AnimationStepEvent">
+                <code>AnimationStepEvent</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/animation.ts:27</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type AnimationStepEvent } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/animation';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface AnimationStepEvent {
+  readonly entity: Entity;
+  readonly state: string;
+  readonly frameIndex: number;
+  readonly event: string;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="animation-CreateSpriteAnimatorOptions">
+                <code>CreateSpriteAnimatorOptions</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/animation.ts:44</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type CreateSpriteAnimatorOptions } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/animation';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface CreateSpriteAnimatorOptions {
+  speed?: number;
+  paused?: boolean;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="animation-PlayAnimationOptions">
+                <code>PlayAnimationOptions</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/animation.ts:49</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type PlayAnimationOptions } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/animation';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface PlayAnimationOptions {
+  reset?: boolean;
+  speed?: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="animation-SpriteAnimationModuleOptions">
+                <code>SpriteAnimationModuleOptions</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/animation.ts:54</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type SpriteAnimationModuleOptions } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/animation';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface SpriteAnimationModuleOptions extends AnimationCallbacks {
+  order?: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="animation-SpriteAnimator">
+                <code>SpriteAnimator</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/animation.ts:15</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type SpriteAnimator } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/animation';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface SpriteAnimator {
+  clips: Readonly&lt;Record&lt;string, AnimationClip&gt;&gt;;
+  state: string;
+  frameIndex: number;
+  elapsed: number;
+  speed?: number;
+  paused?: boolean;
+  finished?: boolean;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="animation-SpriteAnimator2D">
+                <code>SpriteAnimator2D</code><span class="tag">值</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/animation.ts:25</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { SpriteAnimator2D } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/animation';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>const SpriteAnimator2D: Token&lt;SpriteAnimator&gt;;</code></pre>
+              </div>
+            </section>
+          </section>
+          <section class="api-entry">
+            <h2 id="physics">@xiaobaibaifqy/jingchuanchu-renderer-2d/physics</h2>
+            <p><span class="tag">8 项导出</span></p>
+            <div class="symbol-index">
+              <a href="#physics-detectCollisionContacts">detectCollisionContacts</a
+              ><a href="#physics-moveAndSlide">moveAndSlide</a
+              ><a href="#physics-raycast2D">raycast2D</a
+              ><a href="#physics-CollisionContact">CollisionContact</a
+              ><a href="#physics-MoveAndSlideOptions">MoveAndSlideOptions</a
+              ><a href="#physics-MoveAndSlideResult">MoveAndSlideResult</a
+              ><a href="#physics-RaycastHit">RaycastHit</a
+              ><a href="#physics-RaycastOptions">RaycastOptions</a>
+            </div>
+            <section class="api-symbol">
+              <h3 id="physics-detectCollisionContacts">
+                <code>detectCollisionContacts</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Detects overlapping collider pairs and computes MTV contacts. Uses 1D
+                sweep-and-prune for &lt;= 64 colliders and 2D spatial hashing for &gt; 64 colliders.
+              </p>
+              <p class="source-location">packages/renderer-2d/physics-2d.ts:306</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { detectCollisionContacts } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/physics';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function detectCollisionContacts(world: World, cache?: TransformFrameCache): CollisionContact[];</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="physics-moveAndSlide">
+                <code>moveAndSlide</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Moves an entity by world-space displacement (dx, dy) with axis-separated swept
+                first-contact and iterative MTV resolution against solid and optional one-way
+                platform colliders. When the entity has a parent Transform2D, world-space motion is
+                mapped into local Transform2D coordinates via the inverse parent matrix (throwing if
+                the parent transform is non-invertible).
+              </p>
+              <p class="source-location">packages/renderer-2d/physics-2d.ts:679</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { moveAndSlide } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/physics';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function moveAndSlide(world: World, entity: Entity, dx: number, dy: number, options?: MoveAndSlideOptions): MoveAndSlideResult;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="physics-raycast2D"><code>raycast2D</code><span class="tag">函数</span></h3>
+              <p>
+                Casts a 2D ray against all matching colliders in the world. Returns hits sorted by
+                ascending distance (nearest only unless options.all is true).
+              </p>
+              <p class="source-location">packages/renderer-2d/physics-2d.ts:1053</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { raycast2D } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/physics';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function raycast2D(world: World, origin: Point, direction: Point, maxDistance: number, options?: RaycastOptions): RaycastHit[];</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="physics-CollisionContact">
+                <code>CollisionContact</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/physics-2d.ts:12</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type CollisionContact } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/physics';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface CollisionContact {
+  readonly a: Entity;
+  readonly b: Entity;
+  /** Unit normal pointing from b toward a. */
+  readonly normalX: number;
+  readonly normalY: number;
+  readonly penetration: number;
+  /** Minimum translation vector to separate a out of b: (normalX * penetration, normalY * penetration). */
+  readonly mtvX: number;
+  readonly mtvY: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="physics-MoveAndSlideOptions">
+                <code>MoveAndSlideOptions</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/physics-2d.ts:24</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type MoveAndSlideOptions } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/physics';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface MoveAndSlideOptions {
+  readonly solidMask?: number;
+  readonly oneWayMask?: number;
+  readonly maxIterations?: number;
+  readonly cache?: TransformFrameCache;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="physics-MoveAndSlideResult">
+                <code>MoveAndSlideResult</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/physics-2d.ts:31</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type MoveAndSlideResult } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/physics';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface MoveAndSlideResult {
+  /** Resolved world-space X coordinate of the entity origin. */
+  readonly x: number;
+  /** Resolved world-space Y coordinate of the entity origin. */
+  readonly y: number;
+  readonly grounded: boolean;
+  readonly hitCeiling: boolean;
+  readonly hitWallLeft: boolean;
+  readonly hitWallRight: boolean;
+  readonly contacts: readonly CollisionContact[];
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="physics-RaycastHit"><code>RaycastHit</code><span class="tag">类型</span></h3>
+              <p class="source-location">packages/renderer-2d/physics-2d.ts:43</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type RaycastHit } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/physics';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface RaycastHit {
+  readonly entity: Entity;
+  readonly distance: number;
+  readonly pointX: number;
+  readonly pointY: number;
+  readonly normalX: number;
+  readonly normalY: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="physics-RaycastOptions">
+                <code>RaycastOptions</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/physics-2d.ts:52</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type RaycastOptions } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/physics';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface RaycastOptions {
+  readonly mask?: number;
+  readonly ignore?: Entity;
+  readonly all?: boolean;
+  readonly cache?: TransformFrameCache;
+}</code></pre>
+              </div>
+            </section>
+          </section>
+          <section class="api-entry">
+            <h2 id="tilemap">@xiaobaibaifqy/jingchuanchu-renderer-2d/tilemap</h2>
+            <p><span class="tag">9 项导出</span></p>
+            <div class="symbol-index">
+              <a href="#tilemap-Tilemap2D">Tilemap2D</a
+              ><a href="#tilemap-TilemapRenderer">TilemapRenderer</a
+              ><a href="#tilemap-TileCoord">TileCoord</a
+              ><a href="#tilemap-TileLayerData">TileLayerData</a
+              ><a href="#tilemap-TilemapCollisionResult">TilemapCollisionResult</a
+              ><a href="#tilemap-TilemapConfig">TilemapConfig</a
+              ><a href="#tilemap-TilemapViewport">TilemapViewport</a
+              ><a href="#tilemap-TilesetConfig">TilesetConfig</a
+              ><a href="#tilemap-WorldPoint">WorldPoint</a>
+            </div>
+            <section class="api-symbol">
+              <h3 id="tilemap-Tilemap2D"><code>Tilemap2D</code><span class="tag">类</span></h3>
+              <p class="source-location">packages/renderer-2d/tilemap.ts:61</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { Tilemap2D } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/tilemap';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>class Tilemap2D {
+  constructor(config: TilemapConfig);
+  readonly width: number;
+  readonly height: number;
+  readonly tileWidth: number;
+  readonly tileHeight: number;
+  readonly tileset: TilesetConfig;
+  readonly layers: readonly TileLayerData[];
+  readonly originX: number;
+  readonly originY: number;
+  readonly solidTiles: ReadonlySet&lt;number&gt; | undefined;
+  worldToTile: (x: number, y: number) =&gt; TileCoord;
+  tileToWorld: (col: number, row: number) =&gt; WorldPoint;
+  getTile: (layerName: string, col: number, row: number) =&gt; number;
+  setTile: (layerName: string, col: number, row: number, gid: number) =&gt; void;
+  getTileFrame: (gid: number) =&gt; SpriteFrame | undefined;
+  isSolidTile: (col: number, row: number) =&gt; boolean;
+  resolveRectCollision: (x: number, y: number, width: number, height: number, dx: number, dy: number) =&gt; TilemapCollisionResult;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="tilemap-TilemapRenderer">
+                <code>TilemapRenderer</code><span class="tag">类</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/tilemap.ts:307</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { TilemapRenderer } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/tilemap';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>class TilemapRenderer {
+  constructor(tilemap: Tilemap2D);
+  readonly tilemap: Tilemap2D;
+  activeCount: number;
+  sync: (world: World, viewport: TilemapViewport) =&gt; number;
+  dispose: (world: World) =&gt; void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="tilemap-TileCoord"><code>TileCoord</code><span class="tag">类型</span></h3>
+              <p class="source-location">packages/renderer-2d/tilemap.ts:35</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type TileCoord } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/tilemap';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface TileCoord {
+  col: number;
+  row: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="tilemap-TileLayerData">
+                <code>TileLayerData</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/tilemap.ts:14</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type TileLayerData } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/tilemap';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface TileLayerData {
+  readonly name: string;
+  readonly data: Uint16Array | Int32Array | number[];
+  readonly layer?: number;
+  readonly opacity?: number;
+  readonly visible?: boolean;
+  readonly solid?: boolean;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="tilemap-TilemapCollisionResult">
+                <code>TilemapCollisionResult</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/tilemap.ts:45</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type TilemapCollisionResult } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/tilemap';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface TilemapCollisionResult {
+  x: number;
+  y: number;
+  grounded: boolean;
+  hitCeiling: boolean;
+  hitWallLeft: boolean;
+  hitWallRight: boolean;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="tilemap-TilemapConfig">
+                <code>TilemapConfig</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/tilemap.ts:23</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type TilemapConfig } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/tilemap';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface TilemapConfig {
+  readonly width: number;
+  readonly height: number;
+  readonly tileWidth: number;
+  readonly tileHeight: number;
+  readonly tileset: TilesetConfig;
+  readonly layers: readonly TileLayerData[];
+  readonly originX?: number;
+  readonly originY?: number;
+  readonly solidTiles?: ReadonlySet&lt;number&gt;;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="tilemap-TilemapViewport">
+                <code>TilemapViewport</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/tilemap.ts:54</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type TilemapViewport } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/tilemap';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface TilemapViewport {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="tilemap-TilesetConfig">
+                <code>TilesetConfig</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/tilemap.ts:4</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type TilesetConfig } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/tilemap';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface TilesetConfig {
+  readonly image: CanvasImageSource;
+  readonly tileWidth: number;
+  readonly tileHeight: number;
+  readonly columns: number;
+  readonly margin?: number;
+  readonly spacing?: number;
+  readonly firstGid?: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="tilemap-WorldPoint"><code>WorldPoint</code><span class="tag">类型</span></h3>
+              <p class="source-location">packages/renderer-2d/tilemap.ts:40</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WorldPoint } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/tilemap';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WorldPoint {
+  x: number;
+  y: number;
+}</code></pre>
+              </div>
+            </section>
+          </section>
+          <section class="api-entry">
+            <h2 id="bitmap-text">@xiaobaibaifqy/jingchuanchu-renderer-2d/bitmap-text</h2>
+            <p><span class="tag">10 项导出</span></p>
+            <div class="symbol-index">
+              <a href="#bitmap-text-createGridBitmapFont">createGridBitmapFont</a
+              ><a href="#bitmap-text-measureText">measureText</a
+              ><a href="#bitmap-text-BitmapTextPool">BitmapTextPool</a
+              ><a href="#bitmap-text-BitmapFont">BitmapFont</a
+              ><a href="#bitmap-text-BitmapGlyph">BitmapGlyph</a
+              ><a href="#bitmap-text-BitmapTextLayoutResult">BitmapTextLayoutResult</a
+              ><a href="#bitmap-text-BitmapTextOptions">BitmapTextOptions</a
+              ><a href="#bitmap-text-GridBitmapFontOptions">GridBitmapFontOptions</a
+              ><a href="#bitmap-text-MeasureTextOptions">MeasureTextOptions</a
+              ><a href="#bitmap-text-TextMetrics">TextMetrics</a>
+            </div>
+            <section class="api-symbol">
+              <h3 id="bitmap-text-createGridBitmapFont">
+                <code>createGridBitmapFont</code><span class="tag">函数</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/bitmap-text.ts:58</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { createGridBitmapFont } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/bitmap-text';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function createGridBitmapFont(image: CanvasImageSource, chars: string, cellWidth: number, cellHeight: number, options?: GridBitmapFontOptions): BitmapFont;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="bitmap-text-measureText">
+                <code>measureText</code><span class="tag">函数</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/bitmap-text.ts:116</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { measureText } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/bitmap-text';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function measureText(font: BitmapFont, text: string, options?: MeasureTextOptions): TextMetrics;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="bitmap-text-BitmapTextPool">
+                <code>BitmapTextPool</code><span class="tag">类</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/bitmap-text.ts:144</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { BitmapTextPool } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/bitmap-text';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>class BitmapTextPool {
+  constructor();
+  glyphCount: number;
+  setText: (world: World, options: BitmapTextOptions) =&gt; BitmapTextLayoutResult;
+  dispose: (world: World) =&gt; void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="bitmap-text-BitmapFont">
+                <code>BitmapFont</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/bitmap-text.ts:16</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type BitmapFont } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/bitmap-text';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface BitmapFont {
+  readonly image: CanvasImageSource;
+  readonly lineHeight: number;
+  readonly defaultAdvance: number;
+  readonly glyphs: Readonly&lt;Record&lt;string, BitmapGlyph&gt;&gt;;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="bitmap-text-BitmapGlyph">
+                <code>BitmapGlyph</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/bitmap-text.ts:10</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type BitmapGlyph } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/bitmap-text';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface BitmapGlyph extends SpriteFrame {
+  readonly xAdvance?: number;
+  readonly xOffset?: number;
+  readonly yOffset?: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="bitmap-text-BitmapTextLayoutResult">
+                <code>BitmapTextLayoutResult</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/bitmap-text.ts:54</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type BitmapTextLayoutResult } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/bitmap-text';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface BitmapTextLayoutResult extends TextMetrics {
+  glyphCount: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="bitmap-text-BitmapTextOptions">
+                <code>BitmapTextOptions</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/bitmap-text.ts:28</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type BitmapTextOptions } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/bitmap-text';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface BitmapTextOptions {
+  readonly font: BitmapFont;
+  readonly text: string;
+  readonly x: number;
+  readonly y: number;
+  readonly scale?: number;
+  readonly align?: 'left' | 'center' | 'right';
+  readonly tint?: string;
+  readonly opacity?: number;
+  readonly blendMode?: BlendMode;
+  readonly layer?: number;
+  readonly letterSpacing?: number;
+  readonly lineSpacing?: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="bitmap-text-GridBitmapFontOptions">
+                <code>GridBitmapFontOptions</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/bitmap-text.ts:23</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type GridBitmapFontOptions } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/bitmap-text';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface GridBitmapFontOptions {
+  readonly columns?: number;
+  readonly letterAdvance?: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="bitmap-text-MeasureTextOptions">
+                <code>MeasureTextOptions</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/bitmap-text.ts:43</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type MeasureTextOptions } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/bitmap-text';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface MeasureTextOptions {
+  readonly scale?: number;
+  readonly letterSpacing?: number;
+  readonly lineSpacing?: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="bitmap-text-TextMetrics">
+                <code>TextMetrics</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-2d/bitmap-text.ts:49</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type TextMetrics } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/bitmap-text';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface TextMetrics {
+  width: number;
+  height: number;
 }</code></pre>
               </div>
             </section>
@@ -741,7 +2297,12 @@
             ><a href="#module">@xiaobaibaifqy/jingchuanchu-renderer-2d/module</a
             ><a href="#features">@xiaobaibaifqy/jingchuanchu-renderer-2d/features</a
             ><a href="#collision">@xiaobaibaifqy/jingchuanchu-renderer-2d/collision</a
-            ><a href="#webgl2">@xiaobaibaifqy/jingchuanchu-renderer-2d/webgl2</a>
+            ><a href="#webgl2">@xiaobaibaifqy/jingchuanchu-renderer-2d/webgl2</a
+            ><a href="#webgpu">@xiaobaibaifqy/jingchuanchu-renderer-2d/webgpu</a
+            ><a href="#animation">@xiaobaibaifqy/jingchuanchu-renderer-2d/animation</a
+            ><a href="#physics">@xiaobaibaifqy/jingchuanchu-renderer-2d/physics</a
+            ><a href="#tilemap">@xiaobaibaifqy/jingchuanchu-renderer-2d/tilemap</a
+            ><a href="#bitmap-text">@xiaobaibaifqy/jingchuanchu-renderer-2d/bitmap-text</a>
           </nav>
           <div class="outline-note">
             <span>BUILD SOMETHING</span>

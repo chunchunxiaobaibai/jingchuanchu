@@ -105,6 +105,67 @@ export interface RequestWebGPUDeviceOptions {
   readonly signal?: AbortSignal;
 }
 
+function createAbortError(signal: AbortSignal): unknown {
+  if (signal.reason !== undefined) return signal.reason;
+  if (typeof DOMException === 'function') {
+    return new DOMException('Renderer preparation was aborted', 'AbortError');
+  }
+  const error = new Error('Renderer preparation was aborted');
+  error.name = 'AbortError';
+  return error;
+}
+
+function errorReason(error: unknown): string {
+  if (error instanceof Error && error.message) return error.message;
+  return String(error);
+}
+
+function validateRequestWebGPUDeviceOptions(options: RequestWebGPUDeviceOptions): void {
+  if (typeof options !== 'object' || options === null) {
+    throw new TypeError('Invalid WebGPU device options');
+  }
+  if (
+    options.powerPreference !== undefined &&
+    options.powerPreference !== 'low-power' &&
+    options.powerPreference !== 'high-performance'
+  ) {
+    throw new RangeError(`Invalid powerPreference '${String(options.powerPreference)}'`);
+  }
+  if (
+    options.signal !== undefined &&
+    (typeof options.signal !== 'object' ||
+      options.signal === null ||
+      typeof options.signal.aborted !== 'boolean')
+  ) {
+    throw new TypeError('Invalid AbortSignal option');
+  }
+  if (options.gpu !== undefined && options.gpu !== null && typeof options.gpu !== 'object') {
+    throw new TypeError('Invalid WebGPU provider option');
+  }
+}
+
+function validatePreparePreferredRendererOptions(options: PreparePreferredRendererOptions): void {
+  validateRequestWebGPUDeviceOptions(options);
+  if (options.canUseWebGL2 !== undefined && typeof options.canUseWebGL2 !== 'function') {
+    throw new TypeError('Invalid canUseWebGL2 option');
+  }
+  if (
+    options.textureTtlFrames !== undefined &&
+    (!Number.isFinite(options.textureTtlFrames) || options.textureTtlFrames < 0)
+  ) {
+    throw new RangeError('Invalid textureTtlFrames');
+  }
+  if (
+    options.initialInstances !== undefined &&
+    (!Number.isFinite(options.initialInstances) || options.initialInstances < 1)
+  ) {
+    throw new RangeError('Invalid initialInstances');
+  }
+  if (options.onDeviceLost !== undefined && typeof options.onDeviceLost !== 'function') {
+    throw new TypeError('Invalid onDeviceLost option');
+  }
+}
+
 /**
  * Asynchronously probes WebGPU support and acquires a GPUDevice without touching any Canvas.
  * Returns null if WebGPU is unavailable or aborted.
@@ -112,23 +173,40 @@ export interface RequestWebGPUDeviceOptions {
 export async function requestWebGPUDevice(
   options: RequestWebGPUDeviceOptions = {},
 ): Promise<WebGPUDeviceBundle | null> {
+  validateRequestWebGPUDeviceOptions(options);
   if (options.signal?.aborted) return null;
   const gpu = options.gpu === undefined ? defaultGPUProvider() : options.gpu;
   if (!gpu) return null;
+  if (typeof gpu.requestAdapter !== 'function') {
+    throw new Error('WebGPU provider is missing requestAdapter');
+  }
   const adapter = await gpu.requestAdapter(
     options.powerPreference ? { powerPreference: options.powerPreference } : undefined,
   );
   if (!adapter || options.signal?.aborted) return null;
+  if (typeof adapter.requestDevice !== 'function') {
+    throw new Error('WebGPU adapter is missing requestDevice');
+  }
   const device = await adapter.requestDevice();
   if (!device) return null;
   if (options.signal?.aborted) {
     device.destroy();
     return null;
   }
+  let format: string;
+  try {
+    format =
+      typeof gpu.getPreferredCanvasFormat === 'function'
+        ? gpu.getPreferredCanvasFormat()
+        : 'bgra8unorm';
+  } catch (error) {
+    device.destroy();
+    throw error;
+  }
   return {
     adapter,
     device,
-    format: gpu.getPreferredCanvasFormat(),
+    format,
   };
 }
 
@@ -657,8 +735,16 @@ export function createWebGPURenderer(
 
 export type PreferredBackendKind = 'webgpu' | 'webgl2' | 'canvas2d';
 
+export interface PreferredRendererDiagnostics {
+  readonly webgpuReason?: string;
+  readonly webgpuError?: unknown;
+  readonly webgl2Reason?: string;
+  readonly webgl2Error?: unknown;
+}
+
 export interface PreferredRendererFactory {
   readonly backend: PreferredBackendKind;
+  readonly diagnostics?: PreferredRendererDiagnostics;
   createRenderer(
     canvas: HTMLCanvasElement,
     width: number,
@@ -695,7 +781,30 @@ function defaultCanUseWebGL2(): boolean {
 export async function preparePreferredRendererFactory(
   options: PreparePreferredRendererOptions = {},
 ): Promise<PreferredRendererFactory> {
-  const bundle = await requestWebGPUDevice(options);
+  validatePreparePreferredRendererOptions(options);
+  if (options.signal?.aborted) {
+    throw createAbortError(options.signal);
+  }
+
+  let bundle: WebGPUDeviceBundle | null = null;
+  let webgpuError: unknown;
+  let webgpuReason: string | undefined;
+
+  try {
+    bundle = await requestWebGPUDevice(options);
+  } catch (error) {
+    if (options.signal?.aborted) {
+      throw createAbortError(options.signal);
+    }
+    webgpuError = error;
+    webgpuReason = errorReason(error);
+  }
+
+  if (options.signal?.aborted) {
+    bundle?.device.destroy();
+    throw createAbortError(options.signal);
+  }
+
   if (bundle) {
     let released = false;
     return {
@@ -723,11 +832,40 @@ export async function preparePreferredRendererFactory(
     };
   }
 
+  if (webgpuReason === undefined) {
+    webgpuReason = 'WebGPU unavailable';
+  }
+
   const canWebGL2 = options.canUseWebGL2 ?? defaultCanUseWebGL2;
-  if (canWebGL2()) {
+  let webgl2Available = false;
+  let webgl2Error: unknown;
+  let webgl2Reason: string | undefined;
+  try {
+    webgl2Available = Boolean(canWebGL2());
+  } catch (error) {
+    if (options.signal?.aborted) {
+      throw createAbortError(options.signal);
+    }
+    webgl2Error = error;
+    webgl2Reason = errorReason(error);
+  }
+
+  if (options.signal?.aborted) {
+    throw createAbortError(options.signal);
+  }
+
+  const diagnostics: PreferredRendererDiagnostics = {
+    webgpuReason,
+    ...(webgpuError !== undefined ? { webgpuError } : {}),
+    ...(webgl2Reason !== undefined ? { webgl2Reason } : {}),
+    ...(webgl2Error !== undefined ? { webgl2Error } : {}),
+  };
+
+  if (webgl2Available) {
     const ttl = options.textureTtlFrames ?? DEFAULT_TEXTURE_TTL_FRAMES;
     return {
       backend: 'webgl2',
+      diagnostics,
       createRenderer(canvas, width, height, pixelRatio) {
         return createWebGL2Renderer(canvas, width, height, pixelRatio, { textureTtlFrames: ttl });
       },
@@ -737,6 +875,10 @@ export async function preparePreferredRendererFactory(
 
   return {
     backend: 'canvas2d',
+    diagnostics: {
+      ...diagnostics,
+      ...(webgl2Reason === undefined ? { webgl2Reason: 'WebGL 2 unavailable' } : {}),
+    },
     createRenderer(canvas, width, height, pixelRatio) {
       return new Canvas2D(canvas, width, height, pixelRatio);
     },

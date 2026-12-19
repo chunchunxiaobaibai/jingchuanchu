@@ -207,3 +207,51 @@ test('bulkQuery performance vs query (sanity check)', () => {
   bulkIterator.return?.();
   world.dispose();
 });
+
+test('nested bulkQuery keeps write and destroy protection until the last active iterator closes', () => {
+  const world = new World();
+  const A = component<number>('A');
+  const B = component<boolean>('B');
+  const entity = world.create();
+  const stale = world.create();
+  world.destroy(stale);
+  world.set(entity, A, 1);
+  world.set(entity, B, true);
+
+  const outer = world.bulkQuery(A);
+  const outerBuffer = outer.next().value?.buffer;
+  assert.equal(outerBuffer?.length, 1);
+
+  const inner = world.bulkQuery(B);
+  assert.throws(() => {
+    try {
+      const innerBuffer = inner.next().value?.buffer;
+      assert.equal(innerBuffer?.length, 1);
+      throw new Error('inner failure');
+    } finally {
+      inner.return?.();
+      // Repeated return on an already-closed iterator must not unlock outer.
+      inner.return?.();
+    }
+  }, /inner failure/);
+
+  assert.throws(() => world.set(entity, A, 2), /Cannot modify components during bulkQuery iteration/);
+  assert.throws(() => world.remove(entity, A), /Cannot modify components during bulkQuery iteration/);
+  assert.throws(
+    () => world.destroy(entity),
+    /Cannot destroy entities during bulkQuery iteration/,
+  );
+  assert.equal(world.destroy(stale), false);
+  assert.equal(world.isAlive(entity), true);
+  assert.equal(world.get(entity, A), 1);
+
+  outer.return?.();
+  outer.return?.();
+
+  world.set(entity, A, 2);
+  assert.equal(world.get(entity, A), 2);
+  world.remove(entity, B);
+  assert.equal(world.has(entity, B), false);
+  assert.equal(world.destroy(entity), true);
+  world.dispose();
+});

@@ -1,16 +1,56 @@
 import { snapshot, type ReadonlyData } from '../state.js';
 import type { GamePoint } from './viewport.js';
 const ACTIONS = Symbol('input actions');
+export type GamepadAxisName = 'leftX' | 'leftY' | 'rightX' | 'rightY';
+export type GamepadButtonName =
+  | 'south'
+  | 'east'
+  | 'west'
+  | 'north'
+  | 'dpadUp'
+  | 'dpadDown'
+  | 'dpadLeft'
+  | 'dpadRight';
+export type GamepadButtonRef = GamepadButtonName | number;
+export interface GamepadAxisBinding {
+  readonly axis?: GamepadAxisName;
+  readonly negativeButton?: GamepadButtonRef;
+  readonly positiveButton?: GamepadButtonRef;
+  readonly deadzone?: number;
+}
+export type GamepadButtonBinding =
+  | { readonly button: GamepadButtonRef }
+  | GamepadButtonRef
+  | readonly GamepadButtonRef[];
+export const GAMEPAD_AXIS_INDICES: Readonly<Record<GamepadAxisName, number>> = Object.freeze({
+  leftX: 0,
+  leftY: 1,
+  rightX: 2,
+  rightY: 3,
+});
+export const GAMEPAD_BUTTON_INDICES: Readonly<Record<GamepadButtonName, number>> = Object.freeze({
+  south: 0,
+  east: 1,
+  west: 2,
+  north: 3,
+  dpadUp: 12,
+  dpadDown: 13,
+  dpadLeft: 14,
+  dpadRight: 15,
+});
+export const DEFAULT_GAMEPAD_DEADZONE = 0.2;
 export interface AxisAction {
   readonly kind: 'axis';
   readonly negative: readonly string[];
   readonly positive: readonly string[];
+  readonly gamepad?: GamepadAxisBinding;
   readonly preventDefault?: boolean;
 }
 export interface ButtonAction {
   readonly kind: 'button';
   readonly keys?: readonly string[];
   readonly pointer?: 'primary' | 'secondary';
+  readonly gamepad?: GamepadButtonBinding;
   readonly preventDefault?: boolean;
 }
 export type ActionEntry = AxisAction | ButtonAction;
@@ -52,6 +92,91 @@ function codes(value: unknown): asserts value is readonly string[] {
   )
     throw new Error('Key codes must be a string array');
 }
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return (
+    !!value &&
+    typeof value === 'object' &&
+    !Array.isArray(value) &&
+    [Object.prototype, null].includes(Object.getPrototypeOf(value))
+  );
+}
+export function resolveGamepadButtonIndex(ref: unknown): number {
+  if (typeof ref === 'number') {
+    if (!Number.isInteger(ref) || ref < 0)
+      throw new Error('Gamepad button index must be a non-negative integer');
+    return ref;
+  }
+  if (typeof ref === 'string' && Object.hasOwn(GAMEPAD_BUTTON_INDICES, ref)) {
+    return GAMEPAD_BUTTON_INDICES[ref as GamepadButtonName];
+  }
+  throw new Error('Unknown gamepad button binding');
+}
+export function resolveGamepadButtonIndices(binding: GamepadButtonBinding): number[] {
+  if (typeof binding === 'number' || typeof binding === 'string') {
+    return [resolveGamepadButtonIndex(binding)];
+  }
+  if ('button' in binding) {
+    return [resolveGamepadButtonIndex(binding.button)];
+  }
+  return binding.map((item) => resolveGamepadButtonIndex(item));
+}
+export function applyPerAxisDeadzone(raw: number, deadzone = DEFAULT_GAMEPAD_DEADZONE): number {
+  if (!Number.isFinite(raw)) return 0;
+  const clamped = Math.max(-1, Math.min(1, raw));
+  const mag = Math.abs(clamped);
+  if (mag <= deadzone) return 0;
+  return Math.sign(clamped) * Math.min(1, (mag - deadzone) / (1 - deadzone));
+}
+function validateGamepadAxis(value: unknown): void {
+  if (!isPlainObject(value)) throw new Error('Gamepad axis binding must be a plain object');
+  const allowedKeys = new Set(['axis', 'negativeButton', 'positiveButton', 'deadzone']);
+  for (const key of Object.keys(value)) {
+    if (!allowedKeys.has(key)) throw new Error(`Unknown gamepad axis option: ${key}`);
+  }
+  const { axis, negativeButton, positiveButton, deadzone } = value;
+  if (axis === undefined && negativeButton === undefined && positiveButton === undefined) {
+    throw new Error('Gamepad axis binding requires axis or negativeButton/positiveButton');
+  }
+  if (
+    axis !== undefined &&
+    (typeof axis !== 'string' || !Object.hasOwn(GAMEPAD_AXIS_INDICES, axis))
+  ) {
+    throw new Error('Unknown gamepad axis binding');
+  }
+  const negIndex =
+    negativeButton !== undefined ? resolveGamepadButtonIndex(negativeButton) : undefined;
+  const posIndex =
+    positiveButton !== undefined ? resolveGamepadButtonIndex(positiveButton) : undefined;
+  if (negIndex !== undefined && posIndex !== undefined && negIndex === posIndex) {
+    throw new Error('Gamepad axis button cannot be positive and negative');
+  }
+  if (
+    deadzone !== undefined &&
+    (typeof deadzone !== 'number' || !Number.isFinite(deadzone) || deadzone < 0 || deadzone >= 1)
+  ) {
+    throw new Error('Gamepad deadzone must be in [0, 1)');
+  }
+}
+function validateGamepadButton(value: unknown): void {
+  if (typeof value === 'number' || typeof value === 'string') {
+    resolveGamepadButtonIndex(value);
+    return;
+  }
+  if (Array.isArray(value)) {
+    if (value.length === 0) throw new Error('Gamepad button array must not be empty');
+    for (const item of value) resolveGamepadButtonIndex(item);
+    return;
+  }
+  if (isPlainObject(value)) {
+    const keys = Object.keys(value);
+    if (keys.length !== 1 || !Object.hasOwn(value, 'button')) {
+      throw new Error('Gamepad button binding object must specify only button');
+    }
+    resolveGamepadButtonIndex(value.button);
+    return;
+  }
+  throw new Error('Invalid gamepad button binding');
+}
 export function defineActions<const A extends ActionEntries>(entries: A): ActionDefinitions<A> {
   if (
     !entries ||
@@ -73,6 +198,7 @@ export function defineActions<const A extends ActionEntries>(entries: A): Action
         codes(entry.positive);
         if (entry.positive.some((code) => entry.negative.includes(code)))
           throw new Error('Axis key cannot be positive and negative');
+        if (entry.gamepad !== undefined) validateGamepadAxis(entry.gamepad);
       } else {
         if (entry.keys !== undefined) codes(entry.keys);
         if (
@@ -81,6 +207,7 @@ export function defineActions<const A extends ActionEntries>(entries: A): Action
           entry.pointer !== 'secondary'
         )
           throw new Error('Only primary or secondary pointer is supported');
+        if (entry.gamepad !== undefined) validateGamepadButton(entry.gamepad);
       }
     } catch (error) {
       throw new ActionError(key, 'define', error);
@@ -93,6 +220,11 @@ export function defineActions<const A extends ActionEntries>(entries: A): Action
 export class ActionSampler<A extends ActionEntries> {
   private readonly keys = new Set<string>();
   private readonly virtual = new Map<string, Map<string, number | boolean>>();
+  private readonly gamepadAxes = new Map<string, number>();
+  private readonly gamepadButtons = new Map<string, boolean>();
+  private readonly gatedGamepadAxes = new Set<string>();
+  private readonly gatedGamepadButtons = new Set<string>();
+  private gateGamepadOnNextUpdate = false;
   private readonly down = new Map<string, boolean>();
   private readonly pressed = new Set<string>();
   private readonly released = new Set<string>();
@@ -111,20 +243,24 @@ export class ActionSampler<A extends ActionEntries> {
     this.entries = definition.entries as ActionEntries;
     this.orderedEntries = Object.entries(this.entries);
   }
+  private isButtonDown(key: string, entry: ButtonAction): boolean {
+    if (
+      (entry.keys?.some((code) => this.keys.has(code)) ?? false) ||
+      (entry.pointer === 'primary' && this.pointerDown) ||
+      (entry.pointer === 'secondary' && this.secondaryPointerDown) ||
+      this.gamepadButtons.get(key) === true
+    )
+      return true;
+    const sources = this.virtual.get(key);
+    if (sources)
+      for (const value of sources.values())
+        if (value) return true;
+    return false;
+  }
   private buttons(): void {
     for (const [key, entry] of this.orderedEntries) {
       if (entry.kind !== 'button') continue;
-      let current =
-        (entry.keys?.some((code) => this.keys.has(code)) ?? false) ||
-        (entry.pointer === 'primary' && this.pointerDown) ||
-        (entry.pointer === 'secondary' && this.secondaryPointerDown);
-      const sources = this.virtual.get(key);
-      if (!current && sources)
-        for (const value of sources.values())
-          if (value) {
-            current = true;
-            break;
-          }
+      const current = this.isButtonDown(key, entry);
       const previous = this.down.get(key) ?? false;
       if (current && !previous) this.pressed.add(key);
       if (!current && previous) this.released.add(key);
@@ -184,6 +320,87 @@ export class ActionSampler<A extends ActionEntries> {
     this.secondaryPointerDown = down && (this.secondaryPointerDown || point.inside);
     this.buttons();
   }
+  cancelSecondaryPointer(): void {
+    if (this.closed || !this.secondaryPointerDown) return;
+    this.secondaryPointerDown = false;
+    for (const [key, entry] of this.orderedEntries) {
+      if (entry.kind !== 'button' || entry.pointer !== 'secondary') continue;
+      const current = this.isButtonDown(key, entry);
+      this.down.set(key, current);
+      if (!current && !this.released.has(key)) this.pressed.delete(key);
+    }
+  }
+  requireGamepadNeutral(): void {
+    if (this.closed) return;
+    this.gateGamepadOnNextUpdate = true;
+  }
+  setGamepad(
+    state: {
+      readonly axes?: Readonly<Record<string, number>>;
+      readonly buttons?: Readonly<Record<string, boolean>>;
+    },
+    options?: { readonly requireNeutral?: boolean },
+  ): void {
+    if (this.closed || !this.active) return;
+    const requireNeutral = this.gateGamepadOnNextUpdate || options?.requireNeutral === true;
+    if (requireNeutral) this.gateGamepadOnNextUpdate = false;
+    for (const [key, entry] of this.orderedEntries) {
+      if (entry.kind === 'axis') {
+        const hasValue = state.axes !== undefined && Object.hasOwn(state.axes, key);
+        const raw = hasValue ? state.axes[key] : 0;
+        if (typeof raw !== 'number' || !Number.isFinite(raw) || Math.abs(raw) > 1)
+          throw new ActionError(key, 'gamepad', new Error('Axis requires [-1,1]'));
+        if (raw === 0) {
+          this.gatedGamepadAxes.delete(key);
+          this.gamepadAxes.delete(key);
+        } else if (requireNeutral || this.gatedGamepadAxes.has(key)) {
+          // 恢复或初次取得设备时仍偏离中性的轴需先回零再重新生效
+          this.gatedGamepadAxes.add(key);
+          this.gamepadAxes.delete(key);
+        } else {
+          this.gamepadAxes.set(key, raw);
+        }
+      } else {
+        const hasValue = state.buttons !== undefined && Object.hasOwn(state.buttons, key);
+        const raw = hasValue ? state.buttons[key] : false;
+        if (typeof raw !== 'boolean')
+          throw new ActionError(key, 'gamepad', new Error('Button requires boolean'));
+        if (!raw) {
+          this.gatedGamepadButtons.delete(key);
+          this.gamepadButtons.delete(key);
+        } else if (requireNeutral || this.gatedGamepadButtons.has(key)) {
+          this.gatedGamepadButtons.add(key);
+          this.gamepadButtons.delete(key);
+        } else {
+          this.gamepadButtons.set(key, true);
+        }
+      }
+    }
+    this.buttons();
+  }
+  clearGamepad(options?: {
+    readonly suppressRelease?: boolean;
+    readonly requireNeutral?: boolean;
+  }): void {
+    if (this.closed) return;
+    const hadGamepad = this.gamepadAxes.size > 0 || this.gamepadButtons.size > 0;
+    this.gamepadAxes.clear();
+    this.gamepadButtons.clear();
+    this.gatedGamepadAxes.clear();
+    this.gatedGamepadButtons.clear();
+    if (options?.requireNeutral) this.gateGamepadOnNextUpdate = true;
+    if (!hadGamepad) return;
+    if (options?.suppressRelease) {
+      for (const [key, entry] of this.orderedEntries) {
+        if (entry.kind !== 'button') continue;
+        const current = this.isButtonDown(key, entry);
+        this.down.set(key, current);
+        if (!current && !this.released.has(key)) this.pressed.delete(key);
+      }
+    } else {
+      this.buttons();
+    }
+  }
   setHover(point: GamePoint): void {
     if (this.closed || !this.active) return;
     if (![point.x, point.y].every(Number.isFinite) || typeof point.inside !== 'boolean')
@@ -202,7 +419,8 @@ export class ActionSampler<A extends ActionEntries> {
         let virtual = 0;
         const sources = this.virtual.get(key);
         if (sources) for (const value of sources.values()) virtual += Number(value);
-        axes[key] = Math.max(-1, Math.min(1, keyboard + virtual));
+        const gamepad = this.gamepadAxes.get(key) ?? 0;
+        axes[key] = Math.max(-1, Math.min(1, keyboard + virtual + gamepad));
       } else
         buttons[key] = Object.freeze({
           down: this.down.get(key) ?? false,
@@ -232,6 +450,10 @@ export class ActionSampler<A extends ActionEntries> {
   clear(): void {
     this.keys.clear();
     this.virtual.clear();
+    this.gamepadAxes.clear();
+    this.gamepadButtons.clear();
+    this.gatedGamepadAxes.clear();
+    this.gatedGamepadButtons.clear();
     this.down.clear();
     this.pressed.clear();
     this.released.clear();
@@ -243,8 +465,10 @@ export class ActionSampler<A extends ActionEntries> {
   }
   setActive(active: boolean): void {
     if (this.closed) return;
+    const wasActive = this.active;
     this.active = active;
     if (!active) this.clear();
+    else if (!wasActive) this.gateGamepadOnNextUpdate = true;
   }
   dispose(): void {
     if (this.closed) return;

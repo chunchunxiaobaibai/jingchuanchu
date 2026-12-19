@@ -15,6 +15,13 @@ import {
   type AssetValue,
 } from './asset-types.js';
 
+const PRIORITY_RANK: Record<AssetLoadPriority, number> = {
+  low: 0,
+  normal: 1,
+  high: 2,
+};
+const PRIORITY_ORDER: readonly AssetLoadPriority[] = ['high', 'normal', 'low'];
+
 interface Request {
   group: AssetGroup<AssetEntries>;
   key: string;
@@ -28,7 +35,9 @@ interface Resource {
   value: unknown;
 }
 interface Job {
+  parsedKey: string;
   request: Request;
+  priority: AssetLoadPriority;
   signal: CancellationSignal;
   started: boolean;
   cancelled: boolean;
@@ -45,6 +54,7 @@ export interface AssetBatch<E extends AssetEntries = AssetEntries> {
 export class AssetLoader {
   private readonly cache: AssetCache<Resource>;
   private readonly requests = new Map<string, Request>();
+  private readonly pending = new Map<string, Job>();
   private readonly decoders = new WeakMap<object, number>();
   private nextDecoder = 0;
   private readonly queues: Record<AssetLoadPriority, { items: Job[]; head: number }> = {
@@ -67,7 +77,7 @@ export class AssetLoader {
     if (!Number.isSafeInteger(this.concurrency) || this.concurrency < 1)
       throw new Error('Asset concurrency must be a positive integer');
     this.cache = new AssetCache(
-      (key, signal) => this.enqueue(this.requests.get(key)!, signal),
+      (key, signal) => this.enqueue(key, this.requests.get(key)!, signal),
       async (resource) => {
         try {
           await this.transport.release?.(resource.entry, resource.raw);
@@ -93,14 +103,20 @@ export class AssetLoader {
       decoder = JSON.stringify(Object.entries(entry.frames).sort(([a], [b]) => a.localeCompare(b)));
     return JSON.stringify([entry.kind, entry.url, decoder]);
   }
-  private enqueue(request: Request, signal: CancellationSignal): Promise<Resource> {
+  private enqueue(
+    parsedKey: string,
+    request: Request,
+    signal: CancellationSignal,
+  ): Promise<Resource> {
     return new Promise((resolve, reject) => {
       if (this.closed) {
         reject(new Error('Asset loader is disposed'));
         return;
       }
       const job: Job = {
+        parsedKey,
         request,
+        priority: request.priority,
         signal,
         resolve,
         reject,
@@ -108,18 +124,33 @@ export class AssetLoader {
         cancelled: false,
         off: undefined,
       };
+      this.pending.set(parsedKey, job);
       job.off = signal.subscribe(() => {
         if (job.started || job.cancelled) return;
         job.cancelled = true;
         job.off?.();
+        if (this.pending.get(parsedKey) === job) this.pending.delete(parsedKey);
         reject(signal.reason ?? new Error('Asset load cancelled'));
       });
-      this.queues[request.priority].items.push(job);
-      this.drain();
+      if (!job.cancelled) {
+        this.queues[job.priority].items.push(job);
+        this.drain();
+      }
     });
   }
+  private promote(parsedKey: string, priority: AssetLoadPriority): void {
+    const job = this.pending.get(parsedKey);
+    if (!job || job.started || job.cancelled) return;
+    if (PRIORITY_RANK[priority] <= PRIORITY_RANK[job.priority]) return;
+    // 更新待启动任务优先级并追加到更高优先级队列，旧槽位在出队时按 priority 失配跳过。
+    job.priority = priority;
+    job.request.priority = priority;
+    this.queues[priority].items.push(job);
+    this.drain();
+  }
   private dequeue(): Job | undefined {
-    for (const lane of [this.queues.high, this.queues.normal, this.queues.low]) {
+    for (const priority of PRIORITY_ORDER) {
+      const lane = this.queues[priority];
       while (lane.head < lane.items.length) {
         const job = lane.items[lane.head++]!;
         if (lane.head === lane.items.length) {
@@ -129,7 +160,7 @@ export class AssetLoader {
           lane.items = lane.items.slice(lane.head);
           lane.head = 0;
         }
-        if (!job.cancelled) return job;
+        if (!job.cancelled && !job.started && job.priority === priority) return job;
       }
     }
     return undefined;
@@ -140,6 +171,7 @@ export class AssetLoader {
       if (!job) break;
       job.started = true;
       job.off?.();
+      if (this.pending.get(job.parsedKey) === job) this.pending.delete(job.parsedKey);
       this.active++;
       void this.execute(job.request, job.signal)
         .then(job.resolve, job.reject)
@@ -175,7 +207,7 @@ export class AssetLoader {
     const entry = group.entries[key] as AssetEntry | undefined;
     if (!entry) throw new AssetError(group.name, key, '', 'load', new Error('Unknown asset key'));
     const parsed = this.parsedKey(entry);
-    if (!this.requests.has(parsed))
+    if (!this.requests.has(parsed) || this.cache.getStatus(parsed) === 'failed')
       this.requests.set(parsed, {
         group: group as AssetGroup<AssetEntries>,
         key,
@@ -183,6 +215,7 @@ export class AssetLoader {
         priority,
       });
     const held = this.cache.retain(parsed);
+    this.promote(parsed, priority);
     return {
       promise: held.promise
         .then((resource) => resource.value)
@@ -344,6 +377,7 @@ export class AssetLoader {
       errors.push(error);
     }
     this.requests.clear();
+    this.pending.clear();
     for (const lane of [this.queues.high, this.queues.normal, this.queues.low]) {
       lane.items.length = 0;
       lane.head = 0;

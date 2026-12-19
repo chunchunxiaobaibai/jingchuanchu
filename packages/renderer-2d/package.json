@@ -53,6 +53,38 @@
       },
       "types": "./dist/webgpu.d.ts",
       "default": "./dist/webgpu.js"
+    },
+    "./animation": {
+      "source": {
+        "types": "./animation.ts",
+        "default": "./animation.ts"
+      },
+      "types": "./dist/animation.d.ts",
+      "default": "./dist/animation.js"
+    },
+    "./physics": {
+      "source": {
+        "types": "./physics-2d.ts",
+        "default": "./physics-2d.ts"
+      },
+      "types": "./dist/physics-2d.d.ts",
+      "default": "./dist/physics-2d.js"
+    },
+    "./tilemap": {
+      "source": {
+        "types": "./tilemap.ts",
+        "default": "./tilemap.ts"
+      },
+      "types": "./dist/tilemap.d.ts",
+      "default": "./dist/tilemap.js"
+    },
+    "./bitmap-text": {
+      "source": {
+        "types": "./bitmap-text.ts",
+        "default": "./bitmap-text.ts"
+      },
+      "types": "./dist/bitmap-text.d.ts",
+      "default": "./dist/bitmap-text.js"
     }
   },
   "files": [

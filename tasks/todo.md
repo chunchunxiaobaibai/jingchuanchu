@@ -198,8 +198,8 @@
 
 | 状态 | 任务 | 完成判据 |
 | --- | --- | --- |
-| [ ] | GP01 设备读取与标准映射 | 可注入设备快照覆盖左摇杆的横轴与纵轴、0.2 死区、按钮位置、稀疏列表、设备选择及接口缺失/拒绝 |
-| [ ] | GP02 动作绑定与固定步合并 | 可选绑定通过类型和运行时校验；未声明绑定时不轮询；仅有焦点的活动 Canvas 读取；同批更新只产生合并后的边沿，旧键盘/指针/HUD 行为通过定向回归 |
+| [x] | GP01 设备读取与标准映射 | 可注入设备快照覆盖左摇杆的横轴与纵轴、0.2 死区、按钮位置、稀疏列表、设备选择及接口缺失/拒绝 |
+| [x] | GP02 动作绑定与固定步合并 | 可选绑定通过类型和运行时校验；未声明绑定时不轮询；仅有焦点的活动 Canvas 读取；同批更新只产生合并后的边沿，旧键盘/指针/HUD 行为通过定向回归 |
 | [ ] | GP03 宿主接线与参考场景 | 同一玩法动作支持键盘和手柄；断连仅清理手柄贡献；暂停、隐藏、失焦、切换成功和退出清理状态，重新激活的持有输入先回中性；场景准备失败保留旧绑定 |
 | [x] | GL01 后端创建与宿主接线 | 通过 createRenderer 显式选择；共用视口实例；验证尺寸/DPR、指针点映射、清屏、不可用时的错误和退出清理；缺省 Canvas 2D 通过定向回归 |
 | [x] | GL02 世界绘制与语义对照 | 静态精灵、图集帧、矩形与圆形走相同场景数据；定向验证相机、变换、锚点、翻转、透明度和同层顺序；越界能力有可定位错误 |
@@ -238,7 +238,12 @@ WebGPU 增量实施实际验证：`npm run typecheck`（0 errors）、19/19 定�
 ### WebGPU 人工与浏览器验收（不自动执行）
 
 - [ ] GPU-H01 获得明确授权后：在支持 WebGPU 的真实桌面/移动浏览器对照 Canvas 2D / WebGL 2 / WebGPU 画面（图集、变换、透明重叠、圆/矩形、DPR 与自动降级）。
+  - 2026-12-20 PC 桌面端实测通过（Windows Chrome 152 / `960×600` DPR 1 基准夹具 `http://localhost:5174/` + `1440×900` PVZ 高清示例 `http://localhost:5175/`）：三后端在 `ordinary`（160 精灵）与 `dense`（10,000 精灵）下画面均正常渲染、无空白/错乱、0 控制台报错；PVZ 在 WebGPU 下完成快速切关（R12）、右键取消与重种（R05）、2× 变速回归，0 报错。移动端真机验收留待后续。
 - [ ] GPU-H02 获得明确授权后：在同设备运行对照夹具采集 `ordinary`、`dense` 单图集及交替双图集的 p95 帧间隔、`frameCpuMs` 与 `submittedBatches` 原始数据。
+  - 2026-12-20 PC 桌面端实测（Windows Chrome 152，逻辑尺寸 `960×600`，DPR 1，预热 30 帧、采集 120 帧）：
+    - `ordinary`（160 精灵）：WebGL 2 每帧 5 批、首次纹理上传 1.60 ms；WebGPU 每帧 **1 批**、首次纹理上传 0.80 ms（前 5 组受窗口节流影响 p95 帧间隔约 53.5 ms）。
+    - `dense`（10,000 精灵）：WebGL 2 每帧 13 批、首次纹理上传 0.40 ms；WebGPU 每帧 **1 批**、首次纹理上传 0.20 ms、**p95 帧间隔 13.5 ms（~75 FPS）**。
+    - 交替双图集与移动端实测留待后续。
 
 ## 通用 2D 能力原地兼容升级（Batch 1）
 
@@ -267,3 +272,18 @@ Batch 1 实际验证：`npm run typecheck`（0 errors）、26/26 定向与回归
 | [x] | B2-05 `GameClock.timeScale` | 新增 `timeScale` 读取与 `setTimeScale(scale)`，支持顿帧（`0`）、慢动作（`0.5`）与倍速（`2`），同步作用于定时器与缓动 |
 
 Batch 2 实际验证：`npm run typecheck`（0 errors）、32/32 定向与回归测试通过（`engine-batch2-features`、`engine-batch1-upgrades`、`webgpu`、`webgl2`、`collision`、`input-actions`、`game-clock`、`canvas-runtime`）、`npm run build:packages`（10 包全部通过）。未启动真实浏览器或执行设备验收。
+
+## 2D 能力完整补齐（Batch 3，并行子智能体交付）
+
+面向全品类 2D 游戏（平台跳跃、动作格斗、大地图 RPG、移动端触控与手柄），零破坏性新增 6 个子入口模块：
+
+| 状态 | 任务 | 结果 |
+| --- | --- | --- |
+| [x] | B3-01 精灵帧动画与状态机 | 新增 `@xiaobaibaifqy/jingchuanchu-renderer-2d/animation`（`SpriteAnimator2D`、`createSpriteAnimator`、`playAnimation`、`stepSpriteAnimations`、`spriteAnimationModule`），支持循环/单次播完回调、逐帧时长、倍速、关键帧事件按序触发（含单步跨多帧） |
+| [x] | B3-02 2D 碰撞解算与射线检测 | 新增 `@xiaobaibaifqy/jingchuanchu-renderer-2d/physics`（`detectCollisionContacts`、`moveAndSlide`、`raycast2D`），提供 rect/circle 精确 MTV 分离向量、单向平台穿越/站立、贴墙滑动、接地判定及射线-AABB/圆相交与法线计算 |
+| [x] | B3-03 瓦片地图与网格碰撞 | 新增 `@xiaobaibaifqy/jingchuanchu-renderer-2d/tilemap`（`Tilemap2D`、`TilemapRenderer`），支持多图层紧凑网格、$O(1)$ 网格索引查询、按地图边界裁剪的 AABB 扫掠碰撞与单 World 绑定的视口裁剪实体池渲染 |
+| [x] | B3-04 画布位图文字 | 新增 `@xiaobaibaifqy/jingchuanchu-renderer-2d/bitmap-text`（`createGridBitmapFont`、`measureText`、`BitmapTextPool`），通过复用 `Sprite2D` 实体池兼容 WebGPU / WebGL 2 / Canvas 2D 三后端合批绘制 |
+| [x] | B3-05 移动端多点触控 | 新增 `@xiaobaibaifqy/jingchuanchu-input/multitouch`（`bindMultiTouch`、`computeVirtualStick`），支持多指独立跟踪与径向死区虚拟摇杆计算 |
+| [x] | B3-06 单玩家标准手柄输入 | 新增 `@xiaobaibaifqy/jingchuanchu-input/gamepad`（`GamepadInput`、`createGamepadInput`、`StandardGamepadButton`），支持标准映射、径向死区、按键边沿、热插拔与暂停恢复 |
+
+Batch 3 实际验证：`npm run typecheck`（0 errors）、`npm run build:packages`（10/10 包构建通过）、47/47 定向与回归测试通过（`sprite-animation`、`physics-2d`、`tilemap-and-text`、`input-multitouch-gamepad`、`collision`、`webgpu`、`webgl2`、`pvz-example`）、原生 Node ESM 消费 6 个新子入口全部通过。未执行真实浏览器、移动端真机触控或实体手柄硬件验收。

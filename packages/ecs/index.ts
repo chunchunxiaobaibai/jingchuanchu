@@ -63,32 +63,28 @@ class SparseSet<T> {
 
 class BulkQueryIteratorImpl implements BulkQueryIterator {
   buffer: Entity[];
-  private world: World;
-  private stores: SparseSet<unknown>[];
   private done = false;
 
-  constructor(world: World, buffer: Entity[], stores: SparseSet<unknown>[]) {
+  constructor(
+    buffer: Entity[],
+    private readonly onActivate: (iterator: BulkQueryIteratorImpl) => void,
+    private readonly onDeactivate: (iterator: BulkQueryIteratorImpl) => void,
+  ) {
     this.buffer = buffer;
-    // Access private field using bracket notation
-    const worldRef = world as any;
-    this.world = world;
-    this.stores = stores;
   }
 
   next(): IteratorResult<BulkQueryIterator> {
     if (this.done) {
       return { done: true, value: undefined };
     }
-    // Mark as tracking component modifications
-    const worldRef = this.world as any;
-    worldRef.bulkIteratorActive = this;
+    this.onActivate(this);
     return { done: false, value: this };
   }
 
   return(): void {
+    if (this.done) return;
     this.done = true;
-    const worldRef = this.world as any;
-    worldRef.bulkIteratorActive = undefined;
+    this.onDeactivate(this);
   }
 }
 
@@ -101,7 +97,8 @@ export class World {
   private readonly stores = new Map<symbol, SparseSet<unknown>>();
   private readonly resources = new Map<symbol, unknown>();
   private commands: Array<(world: World) => void> = [];
-  private bulkIteratorActive: BulkQueryIteratorImpl | undefined;
+  // 用集合跟踪所有活动批量迭代器，避免嵌套或重复关闭提前解除只读保护。
+  private readonly activeBulkIterators = new Set<BulkQueryIteratorImpl>();
   private disposed = false;
   get size(): number {
     return this.alive.size;
@@ -125,6 +122,9 @@ export class World {
   }
   destroy(entity: Entity): boolean {
     if (!this.isAlive(entity)) return false;
+    if (this.activeBulkIterators.size > 0) {
+      throw new Error('Cannot destroy entities during bulkQuery iteration');
+    }
     for (const store of this.stores.values()) store.delete(entity.index);
     this.alive.delete(entity.index);
     this.handles[entity.index] = undefined;
@@ -134,7 +134,7 @@ export class World {
   }
   set<T>(entity: Entity, token: Token<T>, value: NoInfer<T>): void {
     this.assertAlive(entity);
-    if (this.bulkIteratorActive) {
+    if (this.activeBulkIterators.size > 0) {
       throw new Error('Cannot modify components during bulkQuery iteration');
     }
     let store = this.stores.get(token.key);
@@ -159,7 +159,7 @@ export class World {
   }
   remove<T>(entity: Entity, token: Token<T>): void {
     this.assertAlive(entity);
-    if (this.bulkIteratorActive) {
+    if (this.activeBulkIterators.size > 0) {
       throw new Error('Cannot modify components during bulkQuery iteration');
     }
     this.stores.get(token.key)?.delete(entity.index);
@@ -200,7 +200,7 @@ export class World {
       const store = this.stores.get(token.key);
       if (!store) {
         // No store for this token, empty result
-        return new BulkQueryIteratorImpl(this, [], []);
+        return this.createBulkIterator([]);
       }
       stores.push(store);
       if (!smallest || store.indices.length < smallest.indices.length) smallest = store;
@@ -217,7 +217,7 @@ export class World {
         if (!stores[j]!.has(index)) continue candidates;
       buffer.push(entity);
     }
-    return new BulkQueryIteratorImpl(this, buffer, stores);
+    return this.createBulkIterator(buffer);
   }
   setResource<T>(token: Token<T>, value: NoInfer<T>): void {
     this.assertOpen();
@@ -251,11 +251,23 @@ export class World {
   }
   dispose(): void {
     this.disposed = true;
+    this.activeBulkIterators.clear();
     this.alive.clear();
     this.handles.length = 0;
     this.stores.clear();
     this.resources.clear();
     this.commands = [];
+  }
+  private createBulkIterator(buffer: Entity[]): BulkQueryIteratorImpl {
+    return new BulkQueryIteratorImpl(
+      buffer,
+      (iterator) => {
+        if (!this.disposed) this.activeBulkIterators.add(iterator);
+      },
+      (iterator) => {
+        this.activeBulkIterators.delete(iterator);
+      },
+    );
   }
   private assertOpen(): void {
     if (this.disposed) throw new Error('World is disposed');

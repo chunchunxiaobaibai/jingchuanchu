@@ -130,3 +130,114 @@ test('fixed-shape snapshots stay deeply immutable and retain special action name
   assert.equal(next.buttons.constructor.down, false);
   assert.equal(next.pointer.point, null);
 });
+
+test('gamepad bindings validate strictly, merge independently with keyboard/virtual, and require neutral return after resume', () => {
+  const def = defineActions({
+    moveX: {
+      kind: 'axis',
+      negative: ['KeyA'],
+      positive: ['KeyD'],
+      gamepad: { axis: 'leftX', negativeButton: 'dpadLeft', positiveButton: 'dpadRight' },
+    },
+    moveY: {
+      kind: 'axis',
+      negative: [],
+      positive: [],
+      gamepad: { axis: 'leftY', deadzone: 0.25 },
+    },
+    jump: { kind: 'button', keys: ['Space'], gamepad: { button: 'south' } },
+    dash: { kind: 'button', gamepad: [1, 'west'] },
+  });
+  assert.ok(Object.isFrozen(def.entries.moveX.gamepad));
+  assert.ok(Object.isFrozen(def.entries.dash.gamepad));
+
+  const invalidCases: Array<() => unknown> = [
+    () =>
+      defineActions({
+        x: { kind: 'axis', negative: [], positive: [], gamepad: {} },
+      }),
+    () =>
+      defineActions({
+        x: {
+          kind: 'axis',
+          negative: [],
+          positive: [],
+          gamepad: { axis: 'badAxis' as never },
+        },
+      }),
+    () =>
+      defineActions({
+        x: {
+          kind: 'axis',
+          negative: [],
+          positive: [],
+          gamepad: { negativeButton: 'south', positiveButton: 0 },
+        },
+      }),
+    () =>
+      defineActions({
+        x: {
+          kind: 'axis',
+          negative: [],
+          positive: [],
+          gamepad: { axis: 'leftX', deadzone: 1 },
+        },
+      }),
+    () =>
+      defineActions({
+        b: { kind: 'button', gamepad: { button: 'unknown' as never } },
+      }),
+    () => defineActions({ b: { kind: 'button', gamepad: -1 } }),
+    () => defineActions({ b: { kind: 'button', gamepad: [] } }),
+  ];
+  for (const fn of invalidCases) {
+    assert.throws(fn, (error: unknown) => error instanceof ActionError && error.operation === 'define');
+  }
+
+  const sampler = new ActionSampler(def);
+  // 键盘、虚拟来源（即使同名 'gamepad'）与手柄来源互不干扰
+  sampler.setKey('Space', true);
+  sampler.setKey('KeyD', true);
+  sampler.setVirtual('dash', true, 'gamepad');
+  sampler.setGamepad({ axes: { moveX: -0.4 }, buttons: { jump: true, dash: true } });
+  const merged = sampler.read();
+  assert.ok(Math.abs(merged.axes.moveX - 0.6) < 1e-6);
+  assert.deepEqual(merged.buttons.jump, { down: true, pressed: true, released: false });
+  assert.deepEqual(merged.buttons.dash, { down: true, pressed: true, released: false });
+
+  // 仅清理手柄来源时，键盘按住的 jump/moveX 与虚拟按住的 dash 均保持按住不释放
+  sampler.clearGamepad({ requireNeutral: true });
+  const afterDisconnect = sampler.read();
+  assert.equal(afterDisconnect.axes.moveX, 1);
+  assert.deepEqual(afterDisconnect.buttons.jump, { down: true, pressed: false, released: false });
+  assert.deepEqual(afterDisconnect.buttons.dash, { down: true, pressed: false, released: false });
+
+  // 暂停再恢复时，仍按住的手柄控件必须先回到中性才能再次驱动动作
+  sampler.setActive(false);
+  sampler.setActive(true);
+  sampler.setGamepad({ axes: { moveX: 0.7 }, buttons: { jump: true } });
+  const resumedHeld1 = sampler.read();
+  assert.equal(resumedHeld1.axes.moveX, 0);
+  assert.deepEqual(resumedHeld1.buttons.jump, { down: false, pressed: false, released: false });
+
+  // 持续按住仍被门控；未按住的 dash 可立即产生新输入
+  sampler.setGamepad({ axes: { moveX: 0.7 }, buttons: { jump: true, dash: true } });
+  const resumedHeld2 = sampler.read();
+  assert.equal(resumedHeld2.axes.moveX, 0);
+  assert.deepEqual(resumedHeld2.buttons.jump, { down: false, pressed: false, released: false });
+  assert.deepEqual(resumedHeld2.buttons.dash, { down: true, pressed: true, released: false });
+
+  // 回到中性解除门控（不产生幽灵 released）
+  sampler.setGamepad({ axes: { moveX: 0 }, buttons: { jump: false, dash: false } });
+  const returnedNeutral = sampler.read();
+  assert.equal(returnedNeutral.axes.moveX, 0);
+  assert.deepEqual(returnedNeutral.buttons.jump, { down: false, pressed: false, released: false });
+  assert.deepEqual(returnedNeutral.buttons.dash, { down: false, pressed: false, released: true });
+
+  // 回中性后的新输入正常生效
+  sampler.setGamepad({ axes: { moveX: -0.5 }, buttons: { jump: true } });
+  const fresh = sampler.read();
+  assert.equal(fresh.axes.moveX, -0.5);
+  assert.deepEqual(fresh.buttons.jump, { down: true, pressed: true, released: false });
+  sampler.dispose();
+});

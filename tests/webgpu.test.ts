@@ -386,6 +386,94 @@ test('requestWebGPUDevice respects abort and preparePreferredRendererFactory fal
   fallback2d.dispose();
 });
 
+test('preparePreferredRendererFactory falls back on rejected adapter/device requests and preserves abort/validation semantics', async () => {
+  const adapterErr = new Error('adapter request rejected');
+  let webglProbes = 0;
+  const fromAdapterRejectGl = await preparePreferredRendererFactory({
+    gpu: {
+      requestAdapter: () => Promise.reject(adapterErr),
+      getPreferredCanvasFormat: () => 'bgra8unorm',
+    },
+    canUseWebGL2: () => {
+      webglProbes++;
+      return true;
+    },
+  });
+  assert.equal(fromAdapterRejectGl.backend, 'webgl2');
+  assert.equal(webglProbes, 1);
+  assert.equal(fromAdapterRejectGl.diagnostics?.webgpuError, adapterErr);
+  assert.equal(fromAdapterRejectGl.diagnostics?.webgpuReason, 'adapter request rejected');
+  fromAdapterRejectGl.dispose();
+
+  const deviceErr = new Error('device request rejected');
+  webglProbes = 0;
+  const fromDeviceReject2d = await preparePreferredRendererFactory({
+    gpu: {
+      async requestAdapter() {
+        return {
+          requestDevice: () => Promise.reject(deviceErr),
+        };
+      },
+      getPreferredCanvasFormat: () => 'bgra8unorm',
+    },
+    canUseWebGL2: () => {
+      webglProbes++;
+      return false;
+    },
+  });
+  assert.equal(fromDeviceReject2d.backend, 'canvas2d');
+  assert.equal(webglProbes, 1);
+  assert.equal(fromDeviceReject2d.diagnostics?.webgpuError, deviceErr);
+  assert.equal(fromDeviceReject2d.diagnostics?.webgpuReason, 'device request rejected');
+  fromDeviceReject2d.dispose();
+
+  // Aborting in-flight device acquisition must reject without probing WebGL 2 and destroy the acquired device.
+  const m = createMockWebGPU();
+  let resolveDevice!: (device: WebGPUDeviceLike) => void;
+  const controller = new AbortController();
+  let abortedProbes = 0;
+  const pending = preparePreferredRendererFactory({
+    signal: controller.signal,
+    gpu: {
+      async requestAdapter() {
+        return {
+          requestDevice: () =>
+            new Promise<WebGPUDeviceLike>((resolve) => {
+              resolveDevice = resolve;
+            }),
+        };
+      },
+      getPreferredCanvasFormat: () => 'bgra8unorm',
+    },
+    canUseWebGL2: () => {
+      abortedProbes++;
+      return true;
+    },
+  });
+  await Promise.resolve();
+  controller.abort(new Error('cancelled-by-caller'));
+  resolveDevice(m.device);
+  await assert.rejects(pending, /cancelled-by-caller/);
+  assert.equal(abortedProbes, 0);
+  assert.equal(m.deviceDestroyed, true);
+
+  // Invalid options must fail directly instead of silently falling back.
+  await assert.rejects(
+    preparePreferredRendererFactory({
+      textureTtlFrames: -1,
+      canUseWebGL2: () => true,
+    }),
+    /Invalid textureTtlFrames/,
+  );
+  await assert.rejects(
+    preparePreferredRendererFactory({
+      powerPreference: 'invalid' as 'high-performance',
+      canUseWebGL2: () => true,
+    }),
+    /Invalid powerPreference/,
+  );
+});
+
 test('drawWorld unlocks bulkQuery iterator even when an entity throws during traversal', () => {
   const m = createMockWebGPU();
   const renderer = createWebGPURenderer(m.canvas, 100, 50, 1, {

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Engine, EventBus, Scope } from '@xiaobaibaifqy/jingchuanchu-core';
+import { resource } from '@xiaobaibaifqy/jingchuanchu-ecs';
 
 test('fixed steps, ordering, pause and large-frame clamp', () => {
   const engine = new Engine({ tickRate: 10, maxSteps: 3 });
@@ -317,4 +318,97 @@ test('engine disposal preserves event and scope failures while completing cleanu
   assert.equal(engine.world.size, 0);
   assert.deepEqual(engine.getSystems(), []);
   assert.doesNotThrow(() => engine.dispose());
+});
+
+test('resume is rejected during module installation and failed setup keeps engine paused', () => {
+  const engine = new Engine();
+  const Service = resource<string>('Service');
+  const cleanups: string[] = [];
+  let resumedEvents = 0;
+  engine.events.on('resumed', () => {
+    resumedEvents++;
+  });
+  engine.start();
+  engine.pause();
+
+  assert.throws(() =>
+    engine.install([
+      {
+        id: 'first',
+        setup(target, scope) {
+          target.provide(Service, 'allocated', scope);
+          scope.own(() => cleanups.push('-first'));
+        },
+      },
+      {
+        id: 'second',
+        dependencies: ['first'],
+        setup(target, scope) {
+          scope.own(() => cleanups.push('-second'));
+          target.resume();
+        },
+      },
+    ]),
+  );
+
+  assert.equal(engine.status, 'paused');
+  assert.equal(resumedEvents, 0);
+  assert.equal(engine.hasModule('first'), false);
+  assert.equal(engine.hasModule('second'), false);
+  assert.equal(engine.world.hasResource(Service), false);
+  assert.deepEqual(cleanups, ['-second', '-first']);
+  engine.dispose();
+});
+
+test('fixed-step handles ultra-short periods, zero delta, maxSteps bound, and invalid clock options', () => {
+  const fast = new Engine({ tickRate: 1e10, maxSteps: 5 });
+  let ticks = 0;
+  fast.addSystem({
+    id: 'count',
+    update() {
+      ticks++;
+      if (ticks > 5) fast.stop();
+    },
+  });
+  fast.start();
+  fast.advance(0);
+  assert.equal(ticks, 0);
+  fast.advance(fast.step);
+  assert.equal(ticks, 1);
+  fast.advance(0);
+  assert.equal(ticks, 1);
+  fast.dispose();
+
+  // Residual accumulator plus clamped large delta still obeys explicit maxSteps bound.
+  const bounded = new Engine({ tickRate: 10, maxSteps: 2 });
+  let boundedTicks = 0;
+  bounded.addSystem({
+    id: 'count',
+    update() {
+      boundedTicks++;
+    },
+  });
+  bounded.start();
+  bounded.advance(0.09);
+  assert.equal(boundedTicks, 0);
+  bounded.advance(10);
+  assert.equal(boundedTicks, 2);
+  bounded.dispose();
+
+  for (const invalid of [
+    { tickRate: 0 },
+    { tickRate: -10 },
+    { tickRate: Number.NaN },
+    { tickRate: Number.POSITIVE_INFINITY },
+    { tickRate: 1e-320 },
+    { tickRate: 1e-308, maxSteps: 5 },
+    { maxSteps: 0 },
+    { maxSteps: -1 },
+    { maxSteps: 1.5 },
+    { maxSteps: Number.NaN },
+    { maxSteps: Number.POSITIVE_INFINITY },
+    { maxSteps: Number.MAX_SAFE_INTEGER + 1 },
+  ]) {
+    assert.throws(() => new Engine(invalid), /Invalid clock options/);
+  }
 });

@@ -225,6 +225,300 @@
               </div>
             </section>
           </section>
+          <section class="api-entry">
+            <h2 id="multitouch">@xiaobaibaifqy/jingchuanchu-input/multitouch</h2>
+            <p><span class="tag">7 项导出</span></p>
+            <div class="symbol-index">
+              <a href="#multitouch-bindMultiTouch">bindMultiTouch</a
+              ><a href="#multitouch-computeVirtualStick">computeVirtualStick</a
+              ><a href="#multitouch-MultiTouchCancelReason">MultiTouchCancelReason</a
+              ><a href="#multitouch-MultiTouchController">MultiTouchController</a
+              ><a href="#multitouch-MultiTouchHandlers">MultiTouchHandlers</a
+              ><a href="#multitouch-TouchPoint">TouchPoint</a
+              ><a href="#multitouch-VirtualStickState">VirtualStickState</a>
+            </div>
+            <section class="api-symbol">
+              <h3 id="multitouch-bindMultiTouch">
+                <code>bindMultiTouch</code><span class="tag">函数</span>
+              </h3>
+              <p class="source-location">packages/input/multitouch.ts:95</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { bindMultiTouch } from '@xiaobaibaifqy/jingchuanchu-input/multitouch';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function bindMultiTouch(canvas: HTMLCanvasElement, handlers: MultiTouchHandlers, scope: Scope): MultiTouchController;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="multitouch-computeVirtualStick">
+                <code>computeVirtualStick</code><span class="tag">函数</span>
+              </h3>
+              <p class="source-location">packages/input/multitouch.ts:255</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { computeVirtualStick } from '@xiaobaibaifqy/jingchuanchu-input/multitouch';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function computeVirtualStick(point: TouchPoint, maxRadius: number, deadzone?: number): VirtualStickState;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="multitouch-MultiTouchCancelReason">
+                <code>MultiTouchCancelReason</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/input/multitouch.ts:3</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type MultiTouchCancelReason } from '@xiaobaibaifqy/jingchuanchu-input/multitouch';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>type MultiTouchCancelReason = 'pointercancel' | 'lostpointercapture' | 'blur' | 'dispose';</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="multitouch-MultiTouchController">
+                <code>MultiTouchController</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/input/multitouch.ts:26</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type MultiTouchController } from '@xiaobaibaifqy/jingchuanchu-input/multitouch';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface MultiTouchController {
+  readonly activeCount: number;
+  getPoints(): readonly TouchPoint[];
+  getPoint(pointerId: number): TouchPoint | undefined;
+  clear(): void;
+  dispose(): void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="multitouch-MultiTouchHandlers">
+                <code>MultiTouchHandlers</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/input/multitouch.ts:17</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type MultiTouchHandlers } from '@xiaobaibaifqy/jingchuanchu-input/multitouch';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface MultiTouchHandlers {
+  /** Optional admission check before tracking and capturing a pointer. */
+  accept?(event: PointerEvent): boolean;
+  down?(point: TouchPoint, event: PointerEvent): void;
+  move?(point: TouchPoint, event: PointerEvent): void;
+  up?(point: TouchPoint, event: PointerEvent): void;
+  cancel?(point: TouchPoint, event: Event, reason: MultiTouchCancelReason): void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="multitouch-TouchPoint">
+                <code>TouchPoint</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/input/multitouch.ts:5</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type TouchPoint } from '@xiaobaibaifqy/jingchuanchu-input/multitouch';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface TouchPoint {
+  readonly pointerId: number;
+  readonly x: number;
+  readonly y: number;
+  readonly startX: number;
+  readonly startY: number;
+  readonly deltaX: number;
+  readonly deltaY: number;
+  readonly isPrimary: boolean;
+  readonly pointerType: string;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="multitouch-VirtualStickState">
+                <code>VirtualStickState</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/input/multitouch.ts:34</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type VirtualStickState } from '@xiaobaibaifqy/jingchuanchu-input/multitouch';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface VirtualStickState {
+  readonly x: number;
+  readonly y: number;
+  readonly magnitude: number;
+  readonly active: boolean;
+}</code></pre>
+              </div>
+            </section>
+          </section>
+          <section class="api-entry">
+            <h2 id="gamepad">@xiaobaibaifqy/jingchuanchu-input/gamepad</h2>
+            <p><span class="tag">8 项导出</span></p>
+            <div class="symbol-index">
+              <a href="#gamepad-createGamepadInput">createGamepadInput</a
+              ><a href="#gamepad-GamepadInput">GamepadInput</a
+              ><a href="#gamepad-GamepadAxisState">GamepadAxisState</a
+              ><a href="#gamepad-GamepadButtonState">GamepadButtonState</a
+              ><a href="#gamepad-GamepadInputOptions">GamepadInputOptions</a
+              ><a href="#gamepad-GamepadSnapshot">GamepadSnapshot</a
+              ><a href="#gamepad-StandardGamepadButtonCode">StandardGamepadButtonCode</a
+              ><a href="#gamepad-StandardGamepadButton">StandardGamepadButton</a>
+            </div>
+            <section class="api-symbol">
+              <h3 id="gamepad-createGamepadInput">
+                <code>createGamepadInput</code><span class="tag">函数</span>
+              </h3>
+              <p class="source-location">packages/input/gamepad.ts:321</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { createGamepadInput } from '@xiaobaibaifqy/jingchuanchu-input/gamepad';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function createGamepadInput(options?: GamepadInputOptions, scope?: Scope): GamepadInput;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="gamepad-GamepadInput">
+                <code>GamepadInput</code><span class="tag">类</span>
+              </h3>
+              <p class="source-location">packages/input/gamepad.ts:121</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { GamepadInput } from '@xiaobaibaifqy/jingchuanchu-input/gamepad';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>class GamepadInput {
+  constructor(options?: GamepadInputOptions);
+  setActive: (active: boolean) =&gt; void;
+  poll: () =&gt; GamepadSnapshot;
+  dispose: () =&gt; void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="gamepad-GamepadAxisState">
+                <code>GamepadAxisState</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/input/gamepad.ts:25</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type GamepadAxisState } from '@xiaobaibaifqy/jingchuanchu-input/gamepad';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface GamepadAxisState {
+  readonly x: number;
+  readonly y: number;
+  readonly magnitude: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="gamepad-GamepadButtonState">
+                <code>GamepadButtonState</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/input/gamepad.ts:31</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type GamepadButtonState } from '@xiaobaibaifqy/jingchuanchu-input/gamepad';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface GamepadButtonState {
+  readonly down: boolean;
+  readonly pressed: boolean;
+  readonly released: boolean;
+  readonly value: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="gamepad-GamepadInputOptions">
+                <code>GamepadInputOptions</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/input/gamepad.ts:47</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type GamepadInputOptions } from '@xiaobaibaifqy/jingchuanchu-input/gamepad';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface GamepadInputOptions {
+  readonly deadzone?: number;
+  readonly buttonThreshold?: number;
+  readonly target?: EventTarget;
+  readonly getGamepads?: () =&gt; readonly (Gamepad | null)[] | null;
+  readonly onConnect?: (info: { index: number; id: string }) =&gt; void;
+  readonly onDisconnect?: (info: { index: number; id: string }) =&gt; void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="gamepad-GamepadSnapshot">
+                <code>GamepadSnapshot</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/input/gamepad.ts:38</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type GamepadSnapshot } from '@xiaobaibaifqy/jingchuanchu-input/gamepad';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface GamepadSnapshot {
+  readonly connected: boolean;
+  readonly id: string;
+  readonly index: number;
+  readonly leftStick: GamepadAxisState;
+  readonly rightStick: GamepadAxisState;
+  readonly buttons: readonly GamepadButtonState[];
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="gamepad-StandardGamepadButtonCode">
+                <code>StandardGamepadButtonCode</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/input/gamepad.ts:22</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type StandardGamepadButtonCode } from '@xiaobaibaifqy/jingchuanchu-input/gamepad';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>type StandardGamepadButtonCode =
+  (typeof StandardGamepadButton)[keyof typeof StandardGamepadButton];</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="gamepad-StandardGamepadButton">
+                <code>StandardGamepadButton</code><span class="tag">值</span>
+              </h3>
+              <p class="source-location">packages/input/gamepad.ts:3</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { StandardGamepadButton } from '@xiaobaibaifqy/jingchuanchu-input/gamepad';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>const StandardGamepadButton: { readonly A: 0; readonly B: 1; readonly X: 2; readonly Y: 3; readonly LB: 4; readonly RB: 5; readonly LT: 6; readonly RT: 7; readonly Select: 8; readonly Start: 9; readonly L3: 10; readonly R3: 11; readonly DpadUp: 12; readonly DpadDown: 13; readonly DpadLeft: 14; readonly DpadRight: 15; };</code></pre>
+              </div>
+            </section>
+          </section>
         </article>
         <nav class="page-turn" aria-label="相邻章节">
           <a href="../api/renderer-2d.html"><small>← 上一篇</small><strong>2D 渲染</strong></a
@@ -239,7 +533,9 @@
           <h2>本页目录</h2>
           <nav>
             <a href="#root">@xiaobaibaifqy/jingchuanchu-input</a
-            ><a href="#module">@xiaobaibaifqy/jingchuanchu-input/module</a>
+            ><a href="#module">@xiaobaibaifqy/jingchuanchu-input/module</a
+            ><a href="#multitouch">@xiaobaibaifqy/jingchuanchu-input/multitouch</a
+            ><a href="#gamepad">@xiaobaibaifqy/jingchuanchu-input/gamepad</a>
           </nav>
           <div class="outline-note">
             <span>BUILD SOMETHING</span>

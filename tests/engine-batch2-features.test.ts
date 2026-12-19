@@ -4,6 +4,7 @@ import { Scope } from '@xiaobaibaifqy/jingchuanchu-core';
 import { World } from '@xiaobaibaifqy/jingchuanchu-ecs';
 import {
   Camera2D,
+  Canvas2D,
   Position2D,
   Shape2D,
   Sprite2D,
@@ -194,5 +195,190 @@ test('GameClock.timeScale supports hitstop (0), slow-motion (0.5), and fast-forw
     assert.throws(() => clock.setTimeScale(-1), /finite and nonnegative/);
   } finally {
     scope.dispose();
+  }
+});
+
+test('Canvas2D applies Sprite2D.tint RGB multiply, alpha channel, atlas framing, and isolates adjacent sprites', () => {
+  interface DrawRecord {
+    source: unknown;
+    args: unknown[];
+    globalAlpha: number;
+    globalCompositeOperation: string;
+  }
+  interface ScratchOp {
+    op: string;
+    composite: string;
+    fillStyle?: string;
+    args: unknown[];
+  }
+
+  const createMockCtx = (drawLog?: DrawRecord[], opLog?: ScratchOp[]) => {
+    const state = {
+      globalAlpha: 1,
+      globalCompositeOperation: 'source-over',
+      fillStyle: '#000000',
+    };
+    return {
+      get globalAlpha() {
+        return state.globalAlpha;
+      },
+      set globalAlpha(v: number) {
+        state.globalAlpha = v;
+      },
+      get globalCompositeOperation() {
+        return state.globalCompositeOperation;
+      },
+      set globalCompositeOperation(v: string) {
+        state.globalCompositeOperation = v;
+      },
+      get fillStyle() {
+        return state.fillStyle;
+      },
+      set fillStyle(v: string) {
+        state.fillStyle = v;
+      },
+      setTransform() {},
+      save() {},
+      restore() {},
+      transform() {},
+      scale() {},
+      clearRect(...args: unknown[]) {
+        opLog?.push({ op: 'clearRect', composite: state.globalCompositeOperation, args });
+      },
+      fillRect(...args: unknown[]) {
+        opLog?.push({
+          op: 'fillRect',
+          composite: state.globalCompositeOperation,
+          fillStyle: state.fillStyle,
+          args,
+        });
+      },
+      drawImage(source: unknown, ...args: unknown[]) {
+        drawLog?.push({
+          source,
+          args,
+          globalAlpha: state.globalAlpha,
+          globalCompositeOperation: state.globalCompositeOperation,
+        });
+        opLog?.push({
+          op: 'drawImage',
+          composite: state.globalCompositeOperation,
+          args: [source, ...args],
+        });
+      },
+    } as unknown as CanvasRenderingContext2D;
+  };
+
+  // 1. With offscreen scratch canvas support: RGB multiply + destination-in + atlas cropping + adjacent untinted sprite
+  const mainDraws: DrawRecord[] = [];
+  const scratchOps: ScratchOp[] = [];
+  const mainCtx = createMockCtx(mainDraws);
+  const scratchCtx = createMockCtx(undefined, scratchOps);
+  const scratchCanvas = {
+    width: 0,
+    height: 0,
+    getContext: (kind: string) => (kind === '2d' ? scratchCtx : null),
+  } as unknown as HTMLCanvasElement;
+  const mainCanvas = {
+    width: 200,
+    height: 100,
+    ownerDocument: {
+      createElement: (tag: string) => (tag === 'canvas' ? scratchCanvas : null),
+    },
+    getContext: (kind: string) => (kind === '2d' ? mainCtx : null),
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 200, height: 100 }),
+  } as unknown as HTMLCanvasElement;
+
+  const renderer = new Canvas2D(mainCanvas, 200, 100, 1);
+  const world = new World();
+  const atlas = { naturalWidth: 64, naturalHeight: 64 } as unknown as HTMLImageElement;
+  try {
+    const tinted = world.create();
+    world.set(tinted, Transform2D, { x: 10, y: 20 });
+    world.set(tinted, Sprite2D, {
+      image: atlas,
+      width: 32,
+      height: 16,
+      frame: { x: 8, y: 12, width: 16, height: 8 },
+      tint: 'rgba(255, 0, 0, 0.5)',
+      opacity: 0.5,
+      blendMode: 'additive',
+      layer: 0,
+    });
+
+    const invisible = world.create();
+    world.set(invisible, Transform2D, { x: 40, y: 20 });
+    world.set(invisible, Sprite2D, {
+      image: atlas,
+      width: 16,
+      height: 16,
+      tint: '#0000ff00',
+      layer: 1,
+    });
+
+    const untinted = world.create();
+    world.set(untinted, Transform2D, { x: 80, y: 20 });
+    world.set(untinted, Sprite2D, {
+      image: atlas,
+      width: 16,
+      height: 16,
+      layer: 2,
+    });
+
+    renderer.drawWorld(world);
+
+    // Transparent tint (#0000ff00) skips drawing cleanly -> only 2 main draws.
+    assert.equal(mainDraws.length, 2);
+    // First draw used the offscreen tinted scratch canvas with combined alpha 0.5 * 0.5 = 0.25 and additive blend.
+    assert.equal(mainDraws[0]!.source, scratchCanvas);
+    assert.equal(mainDraws[0]!.globalAlpha, 0.25);
+    assert.equal(mainDraws[0]!.globalCompositeOperation, 'lighter');
+    assert.deepEqual(mainDraws[0]!.args, [0, 0, 16, 8, -0, -0, 32, 16]);
+    // Scratch compositing cropped the atlas frame, multiplied by rgb(255, 0, 0), and masked with destination-in.
+    assert.deepEqual(
+      scratchOps.map((o) => `${o.op}:${o.composite}`),
+      [
+        'clearRect:source-over',
+        'drawImage:source-over',
+        'fillRect:multiply',
+        'drawImage:destination-in',
+      ],
+    );
+    assert.equal(scratchOps[2]!.fillStyle, 'rgb(255, 0, 0)');
+    assert.deepEqual(scratchOps[1]!.args, [atlas, 8, 12, 16, 8, 0, 0, 16, 8]);
+
+    // Adjacent untinted sprite draws original image with restored alpha=1 and source-over composite.
+    assert.equal(mainDraws[1]!.source, atlas);
+    assert.equal(mainDraws[1]!.globalAlpha, 1);
+    assert.equal(mainDraws[1]!.globalCompositeOperation, 'source-over');
+  } finally {
+    world.dispose();
+  }
+
+  // 2. Minimal mock context without offscreen canvas support still applies tint alpha and skips #0000ff00 cleanly.
+  const fallbackDraws: DrawRecord[] = [];
+  const fallbackCtx = createMockCtx(fallbackDraws);
+  const minimalCanvas = {
+    width: 100,
+    height: 100,
+    getContext: (kind: string) => (kind === '2d' ? fallbackCtx : null),
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100 }),
+  } as unknown as HTMLCanvasElement;
+  const minimalRenderer = new Canvas2D(minimalCanvas, 100, 100, 1);
+  const minimalWorld = new World();
+  try {
+    const half = minimalWorld.create();
+    minimalWorld.set(half, Sprite2D, { image: atlas, width: 10, height: 10, tint: '#ff000080', layer: 0 });
+    const zero = minimalWorld.create();
+    minimalWorld.set(zero, Sprite2D, { image: atlas, width: 10, height: 10, tint: '#0000ff00', layer: 1 });
+    const plain = minimalWorld.create();
+    minimalWorld.set(plain, Sprite2D, { image: atlas, width: 10, height: 10, layer: 2 });
+
+    minimalRenderer.drawWorld(minimalWorld);
+    assert.equal(fallbackDraws.length, 2);
+    assert.ok(Math.abs(fallbackDraws[0]!.globalAlpha - 0x80 / 255) < 1e-6);
+    assert.equal(fallbackDraws[1]!.globalAlpha, 1);
+  } finally {
+    minimalWorld.dispose();
   }
 });

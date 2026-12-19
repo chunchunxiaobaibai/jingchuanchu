@@ -159,6 +159,7 @@ export class Engine {
   readonly events = new EventBus<EngineEvents>();
   readonly timings: SystemTiming[] = [];
   readonly step: number;
+  private readonly maxSteps: number;
   private systems: System[] = [];
   private scheduled: System[] | undefined;
   private accumulator = 0;
@@ -171,9 +172,19 @@ export class Engine {
   ) {
     const rate = options.tickRate ?? 30;
     const maxSteps = options.maxSteps ?? 5;
-    if (!Number.isFinite(rate) || rate <= 0 || !Number.isInteger(maxSteps) || maxSteps < 1)
+    const step = 1 / rate;
+    if (
+      !Number.isFinite(rate) ||
+      rate <= 0 ||
+      !Number.isSafeInteger(maxSteps) ||
+      maxSteps < 1 ||
+      !Number.isFinite(step) ||
+      step <= 0 ||
+      !Number.isFinite(step * (maxSteps + 1))
+    )
       throw new Error('Invalid clock options');
-    this.step = 1 / rate;
+    this.step = step;
+    this.maxSteps = maxSteps;
   }
   get status(): EngineStatus {
     return this.state;
@@ -316,6 +327,7 @@ export class Engine {
   }
   resume(): void {
     this.assertOpen();
+    if (this.installing) throw new Error('Cannot resume during module installation');
     if (this.state === 'paused') {
       this.orderedSystems();
       this.accumulator = 0;
@@ -334,8 +346,17 @@ export class Engine {
     if (this.state !== 'running') return;
     if (!Number.isFinite(seconds) || seconds < 0) throw new Error('Invalid elapsed time');
     this.timings.length = 0;
-    this.accumulator += Math.min(seconds, this.step * (this.options.maxSteps ?? 5));
-    while (this.state === 'running' && this.accumulator + 1e-10 >= this.step) {
+    // 容差严格小于当前步长，防止极短步长下零增量也满足推进条件。
+    const tolerance = Math.min(1e-10, this.step * 1e-6);
+    this.accumulator += Math.min(seconds, this.step * this.maxSteps);
+    let steps = 0;
+    while (
+      this.state === 'running' &&
+      steps < this.maxSteps &&
+      this.accumulator > 0 &&
+      this.accumulator + tolerance >= this.step
+    ) {
+      steps++;
       this.tick++;
       this.run('fixed', this.step, 0);
       if (this.state !== 'running') return;
@@ -354,9 +375,14 @@ export class Engine {
         });
       }
       if (this.state !== 'running') return;
-      this.accumulator = Math.max(0, this.accumulator - this.step);
+      const nextAccumulator = Math.max(0, this.accumulator - this.step);
+      if (nextAccumulator >= this.accumulator) {
+        this.accumulator = 0;
+        break;
+      }
+      this.accumulator = nextAccumulator;
     }
-    this.run('render', seconds, this.accumulator / this.step);
+    this.run('render', seconds, Math.min(1, this.accumulator / this.step));
   }
   dispose(): void {
     if (this.state === 'disposed') return;

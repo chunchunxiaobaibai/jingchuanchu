@@ -27,6 +27,8 @@ const bannerNextBtn = document.querySelector<HTMLButtonElement>('#banner-next-bt
 const bannerRetryBtn = document.querySelector<HTMLButtonElement>('#banner-retry-btn')!;
 
 let currentLevelId = 1;
+let latestLaunchToken = 0;
+let activeLaunchAbort: AbortController | undefined;
 let activeGame: PvzGameController | undefined;
 let cleanupSession: (() => void) | undefined;
 
@@ -121,59 +123,48 @@ function renderHud(hud: PvzHudSnapshot) {
   }
 }
 
-async function startSession(levelId = currentLevelId) {
-  currentLevelId = levelId;
-  cleanupSession?.();
-  cleanupSession = undefined;
-
-  const [sprites, preferred] = await Promise.all([
+async function startSession(levelId: number, launchToken: number, signal: AbortSignal) {
+  const requestedLevelId = levelId;
+  // 使用 allSettled 保证任一并行加载失败或已过期时，仍能释放另一路已取得的渲染工厂
+  const [spritesResult, preferredResult] = await Promise.allSettled([
     loadPvzSprites(),
-    preparePreferredRendererFactory({ textureTtlFrames: 180 }),
+    preparePreferredRendererFactory({ textureTtlFrames: 180, signal }),
   ]);
 
-  backendEl.textContent = `渲染：${preferred.backend.toUpperCase()}`;
+  const preferred = preferredResult.status === 'fulfilled' ? preferredResult.value : undefined;
+  if (launchToken !== latestLaunchToken) {
+    preferred?.dispose();
+    return;
+  }
 
-  const canvas = document.createElement('canvas');
-  canvasHost.replaceChildren(canvas);
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-  const renderer = preferred.createRenderer(canvas, PVZ_CONFIG.width, PVZ_CONFIG.height, pixelRatio);
+  if (spritesResult.status === 'rejected') {
+    preferred?.dispose();
+    throw spritesResult.reason;
+  }
+  if (preferredResult.status === 'rejected' || !preferred) {
+    throw preferredResult.status === 'rejected'
+      ? preferredResult.reason
+      : new Error('Renderer factory unavailable');
+  }
 
-  const game = createPvzGame({
-    sprites,
-    levelId: currentLevelId,
-    onHudChange: renderHud,
-  });
-  activeGame = game;
-
-  game.engine.addSystem(
-    {
-      id: 'pvz:render',
-      phase: 'render',
-      order: 1000,
-      update({ world }) {
-        renderer.clear('#1d3b27');
-        renderer.drawWorld(world);
-      },
-    },
-    game.scope,
-  );
-
-  const stopBrowser = runBrowser(
-    game.engine,
-    (error) => {
-      console.error('PVZ frame error:', error);
-    },
-    { scope: game.scope, autoStart: false },
-  );
+  const sprites = spritesResult.value;
+  let renderer: ReturnType<typeof preferred.createRenderer> | undefined;
+  let game: PvzGameController | undefined;
+  let stopBrowser: (() => void) | undefined;
+  let canvas: HTMLCanvasElement | undefined;
+  let listenersAttached = false;
+  let disposed = false;
 
   const onPointerMove = (event: PointerEvent) => {
+    if (!renderer || !game) return;
     const pt = renderer.toPoint(event.clientX, event.clientY);
     game.setHover(pt.x, pt.y, true);
   };
   const onPointerLeave = () => {
-    game.setHover(0, 0, false);
+    game?.setHover(0, 0, false);
   };
   const onPointerDown = (event: PointerEvent) => {
+    if (!renderer || !game) return;
     const pt = renderer.toPoint(event.clientX, event.clientY);
     if (event.button === 2) {
       event.preventDefault();
@@ -188,6 +179,7 @@ async function startSession(levelId = currentLevelId) {
     event.preventDefault();
   };
   const onKeyDown = (event: KeyboardEvent) => {
+    if (!game) return;
     const keyMap: Record<string, ToolSelection> = {
       Digit1: 'sunflower',
       Digit2: 'peashooter',
@@ -195,8 +187,9 @@ async function startSession(levelId = currentLevelId) {
       Digit4: 'wallnut',
       Digit5: 'shovel',
     };
-    if (event.code in keyMap) {
-      game.selectTool(keyMap[event.code]!);
+    const mappedTool = keyMap[event.code];
+    if (mappedTool) {
+      game.selectTool(mappedTool);
     } else if (event.code === 'Escape') {
       game.cancelSelection();
     } else if (event.code === 'Space') {
@@ -205,34 +198,113 @@ async function startSession(levelId = currentLevelId) {
     }
   };
 
-  canvas.addEventListener('pointermove', onPointerMove);
-  canvas.addEventListener('pointerleave', onPointerLeave);
-  canvas.addEventListener('pointerdown', onPointerDown);
-  canvas.addEventListener('contextmenu', onContextMenu);
-  window.addEventListener('keydown', onKeyDown);
-
-  cleanupSession = () => {
-    canvas.removeEventListener('pointermove', onPointerMove);
-    canvas.removeEventListener('pointerleave', onPointerLeave);
-    canvas.removeEventListener('pointerdown', onPointerDown);
-    canvas.removeEventListener('contextmenu', onContextMenu);
-    window.removeEventListener('keydown', onKeyDown);
-    stopBrowser();
-    game.dispose();
-    if ('dispose' in renderer) renderer.dispose();
+  const disposeOwned = () => {
+    if (disposed) return;
+    disposed = true;
+    if (listenersAttached && canvas) {
+      canvas.removeEventListener('pointermove', onPointerMove);
+      canvas.removeEventListener('pointerleave', onPointerLeave);
+      canvas.removeEventListener('pointerdown', onPointerDown);
+      canvas.removeEventListener('contextmenu', onContextMenu);
+      window.removeEventListener('keydown', onKeyDown);
+      listenersAttached = false;
+    }
+    stopBrowser?.();
+    stopBrowser = undefined;
+    const ownedGame = game;
+    game = undefined;
+    ownedGame?.dispose();
+    if (renderer && 'dispose' in renderer) renderer.dispose();
+    renderer = undefined;
     preferred.dispose();
-    activeGame = undefined;
+    if (ownedGame && activeGame === ownedGame) {
+      activeGame = undefined;
+    }
   };
+
+  try {
+    backendEl.textContent = `渲染：${preferred.backend.toUpperCase()}`;
+
+    canvas = document.createElement('canvas');
+    canvasHost.replaceChildren(canvas);
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+    renderer = preferred.createRenderer(canvas, PVZ_CONFIG.width, PVZ_CONFIG.height, pixelRatio);
+
+    game = createPvzGame({
+      sprites,
+      levelId: requestedLevelId,
+      onHudChange: (hud) => {
+        if (launchToken === latestLaunchToken) renderHud(hud);
+      },
+    });
+
+    const activeRenderer = renderer;
+    game.engine.addSystem(
+      {
+        id: 'pvz:render',
+        phase: 'render',
+        order: 1000,
+        update({ world }) {
+          activeRenderer.clear('#1d3b27');
+          activeRenderer.drawWorld(world);
+        },
+      },
+      game.scope,
+    );
+
+    stopBrowser = runBrowser(
+      game.engine,
+      (error) => {
+        console.error('PVZ frame error:', error);
+      },
+      { scope: game.scope, autoStart: false },
+    );
+
+    canvas.addEventListener('pointermove', onPointerMove);
+    canvas.addEventListener('pointerleave', onPointerLeave);
+    canvas.addEventListener('pointerdown', onPointerDown);
+    canvas.addEventListener('contextmenu', onContextMenu);
+    window.addEventListener('keydown', onKeyDown);
+    listenersAttached = true;
+
+    if (launchToken !== latestLaunchToken) {
+      disposeOwned();
+      return;
+    }
+
+    activeGame = game;
+    cleanupSession = disposeOwned;
+  } catch (error) {
+    disposeOwned();
+    throw error;
+  }
 }
 
 const launch = (levelId = currentLevelId) => {
-  void startSession(levelId).catch((error) => {
-    console.error('PVZ startup failed:', error);
-    backendEl.textContent = '启动失败';
-    bannerTextEl.textContent = `启动失败：${error instanceof Error ? error.message : String(error)}`;
-    bannerNextBtn.classList.add('hidden');
-    bannerEl.classList.remove('hidden');
-  });
+  const launchToken = ++latestLaunchToken;
+  currentLevelId = levelId;
+  activeLaunchAbort?.abort();
+  const launchAbort = new AbortController();
+  activeLaunchAbort = launchAbort;
+
+  const previousCleanup = cleanupSession;
+  cleanupSession = undefined;
+  previousCleanup?.();
+
+  void startSession(levelId, launchToken, launchAbort.signal)
+    .catch((error) => {
+      if (launchToken !== latestLaunchToken) return;
+      console.error('PVZ startup failed:', error);
+      backendEl.textContent = '启动失败';
+      bannerTextEl.textContent = `启动失败：${error instanceof Error ? error.message : String(error)}`;
+      bannerNextBtn.classList.add('hidden');
+      bannerEl.classList.remove('hidden');
+    })
+    .finally(() => {
+      if (activeLaunchAbort === launchAbort) {
+        activeLaunchAbort = undefined;
+      }
+    });
 };
 
 levelSelect.addEventListener('change', () => {

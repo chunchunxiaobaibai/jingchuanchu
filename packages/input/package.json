@@ -21,6 +21,22 @@
       },
       "types": "./dist/module.d.ts",
       "default": "./dist/module.js"
+    },
+    "./multitouch": {
+      "source": {
+        "types": "./multitouch.ts",
+        "default": "./multitouch.ts"
+      },
+      "types": "./dist/multitouch.d.ts",
+      "default": "./dist/multitouch.js"
+    },
+    "./gamepad": {
+      "source": {
+        "types": "./gamepad.ts",
+        "default": "./gamepad.ts"
+      },
+      "types": "./dist/gamepad.d.ts",
+      "default": "./dist/gamepad.js"
     }
   },
   "files": [

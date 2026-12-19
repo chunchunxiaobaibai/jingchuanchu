@@ -881,14 +881,14 @@
                 <code>createActions</code><span class="tag">函数</span>
               </h3>
               <p>Scope-owned DOM adapter. The game loop decides when to consume each snapshot.</p>
-              <p class="source-location">packages/app/runtime/browser-actions.ts:44</p>
+              <p class="source-location">packages/app/runtime/browser-actions.ts:72</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { createActions } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
               </details>
               <div class="code-block">
                 <div class="code-label">TypeScript · 公开签名</div>
-                <pre><code>function createActions&lt;A extends ActionEntries&gt;(options: { definition: ActionDefinitions&lt;A&gt;; canvas: HTMLCanvasElement; viewport: Viewport; scope: Scope; host?: HTMLElement; }): Actions&lt;A&gt;;</code></pre>
+                <pre><code>function createActions&lt;A extends ActionEntries&gt;(options: { definition: ActionDefinitions&lt;A&gt;; canvas: HTMLCanvasElement; viewport: Viewport; scope: Scope; host?: HTMLElement; getGamepads?: () =&gt; readonly (Gamepad | null)[] | null; }): Actions&lt;A&gt;;</code></pre>
               </div>
             </section>
             <section class="api-symbol">
@@ -914,7 +914,7 @@
                 <code>createGameClock</code><span class="tag">函数</span>
               </h3>
               <p>A scene-owned clock advanced only by its existing Engine fixed-step system.</p>
-              <p class="source-location">packages/app/runtime/game-clock.ts:43</p>
+              <p class="source-location">packages/app/runtime/game-clock.ts:45</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { createGameClock } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -1027,7 +1027,7 @@
               <h3 id="application-defineActions">
                 <code>defineActions</code><span class="tag">函数</span>
               </h3>
-              <p class="source-location">packages/app/runtime/input-actions.ts:55</p>
+              <p class="source-location">packages/app/runtime/input-actions.ts:180</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { defineActions } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -1403,7 +1403,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-ActionError">
                 <code>ActionError</code><span class="tag">类</span>
               </h3>
-              <p class="source-location">packages/app/runtime/input-actions.ts:34</p>
+              <p class="source-location">packages/app/runtime/input-actions.ts:74</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { ActionError } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -1455,7 +1455,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-AssetError">
                 <code>AssetError</code><span class="tag">类</span>
               </h3>
-              <p class="source-location">packages/app/runtime/asset-types.ts:96</p>
+              <p class="source-location">packages/app/runtime/asset-types.ts:98</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { AssetError } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -1616,7 +1616,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-GameClockError">
                 <code>GameClockError</code><span class="tag">类</span>
               </h3>
-              <p class="source-location">packages/app/runtime/game-clock.ts:18</p>
+              <p class="source-location">packages/app/runtime/game-clock.ts:20</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { GameClockError } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2010,7 +2010,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-ActionDefinitions">
                 <code>ActionDefinitions</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/input-actions.ts:18</p>
+              <p class="source-location">packages/app/runtime/input-actions.ts:58</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type ActionDefinitions } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2027,7 +2027,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-ActionEntries">
                 <code>ActionEntries</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/input-actions.ts:17</p>
+              <p class="source-location">packages/app/runtime/input-actions.ts:57</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type ActionEntries } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2041,7 +2041,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-ActionEntry">
                 <code>ActionEntry</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/input-actions.ts:16</p>
+              <p class="source-location">packages/app/runtime/input-actions.ts:56</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type ActionEntry } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2053,7 +2053,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
             </section>
             <section class="api-symbol">
               <h3 id="application-Actions"><code>Actions</code><span class="tag">类型</span></h3>
-              <p class="source-location">packages/app/runtime/browser-actions.ts:13</p>
+              <p class="source-location">packages/app/runtime/browser-actions.ts:18</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type Actions } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2078,7 +2078,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-ActionSnapshot">
                 <code>ActionSnapshot</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/input-actions.ts:27</p>
+              <p class="source-location">packages/app/runtime/input-actions.ts:67</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type ActionSnapshot } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2098,7 +2098,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-ApplicationAssetOptions">
                 <code>ApplicationAssetOptions</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/asset-types.ts:92</p>
+              <p class="source-location">packages/app/runtime/asset-types.ts:94</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type ApplicationAssetOptions } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2307,7 +2307,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-AssetContext">
                 <code>AssetContext</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/asset-types.ts:86</p>
+              <p class="source-location">packages/app/runtime/asset-types.ts:88</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type AssetContext } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2427,7 +2427,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-AssetLoadOptions">
                 <code>AssetLoadOptions</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/asset-types.ts:82</p>
+              <p class="source-location">packages/app/runtime/asset-types.ts:83</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type AssetLoadOptions } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2437,6 +2437,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
                 <pre><code>interface AssetLoadOptions {
   readonly signal?: CancellationSignal;
   readonly onProgress?: (progress: AssetGroupProgress) =&gt; void;
+  readonly priority?: AssetLoadPriority;
 }</code></pre>
               </div>
             </section>
@@ -2879,7 +2880,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-AxisAction">
                 <code>AxisAction</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/input-actions.ts:4</p>
+              <p class="source-location">packages/app/runtime/input-actions.ts:42</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type AxisAction } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2890,6 +2891,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
   readonly kind: 'axis';
   readonly negative: readonly string[];
   readonly positive: readonly string[];
+  readonly gamepad?: GamepadAxisBinding;
   readonly preventDefault?: boolean;
 }</code></pre>
               </div>
@@ -2917,7 +2919,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-ButtonAction">
                 <code>ButtonAction</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/input-actions.ts:10</p>
+              <p class="source-location">packages/app/runtime/input-actions.ts:49</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type ButtonAction } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2927,7 +2929,8 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
                 <pre><code>interface ButtonAction {
   readonly kind: 'button';
   readonly keys?: readonly string[];
-  readonly pointer?: 'primary';
+  readonly pointer?: 'primary' | 'secondary';
+  readonly gamepad?: GamepadButtonBinding;
   readonly preventDefault?: boolean;
 }</code></pre>
               </div>
@@ -2936,7 +2939,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-ButtonSnapshot">
                 <code>ButtonSnapshot</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/input-actions.ts:22</p>
+              <p class="source-location">packages/app/runtime/input-actions.ts:62</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type ButtonSnapshot } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -3288,11 +3291,13 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
                 <div class="code-label">TypeScript · 类型定义</div>
                 <pre><code>interface GameClock {
   readonly disposed: boolean;
+  readonly timeScale: number;
   tween&lt;T extends TweenValue&gt;(options: TweenOptions&lt;T&gt;): TweenHandle;
   after(seconds: number, callback: () =&gt; void): GameTimer;
   every(seconds: number, callback: () =&gt; void): GameTimer;
   advance(delta: number): void;
   setActive(active: boolean): void;
+  setTimeScale(scale: number): void;
   dispose(): void;
 }</code></pre>
               </div>
