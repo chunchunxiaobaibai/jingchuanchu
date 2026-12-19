@@ -45,6 +45,14 @@
       },
       "types": "./dist/webgl2.d.ts",
       "default": "./dist/webgl2.js"
+    },
+    "./webgpu": {
+      "source": {
+        "types": "./webgpu.ts",
+        "default": "./webgpu.ts"
+      },
+      "types": "./dist/webgpu.d.ts",
+      "default": "./dist/webgpu.js"
     }
   },
   "files": [

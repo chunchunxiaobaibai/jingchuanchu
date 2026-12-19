@@ -50,6 +50,17 @@
 
 自动检查按受影响范围运行。真实设备和浏览器验收需明确授权。WebGL 测量固定场景、设备、浏览器、分辨率及 DPR，保留负载参数和原始数据，区分普通与精灵密集负载、冷启动上传和稳态帧间隔。画面与宿主验收通过后，再依据对照结果决定是否扩大后端覆盖。
 
+## WebGPU 首选后端增量扩展
+
+在不改变既有公开入口、默认 Canvas 2D 行为及现有渲染/ECS 正常逻辑的前提下，新增 `@xiaobaibaifqy/jingchuanchu-renderer-2d/webgpu` 独立子入口；状态记录在 [扩展任务](todo.md#webgpu-首选后端增量扩展)。
+
+| 顺序 | 交付 | 验证门槛 |
+| --- | --- | --- |
+| GPU01 | 异步设备探测 `requestWebGPUDevice`、可选降级工厂 `preparePreferredRendererFactory` 与 `createWebGPURenderer` 宿主契约 | Node 注入验证异步探测、取消、不可用自动降级（WebGPU → WebGL 2 → Canvas 2D）、尺寸/DPR、坐标映射与释放 |
+| GPU02 | WGSL 实例化管线（4 顶点展开）+ 多纹理槽位合批（8 槽）+ `Shape2D`/`Sprite2D` 语义对齐 | 定向检查验证相机/父子变换、图集帧、透明度、矩形/圆形、交替多图集合批与层序稳定 |
+| GPU03 | 纹理 TTL 回收、`device.lost` 监听与安全释放、独立子入口导出及 `bulkQuery` 异常解锁修复 | Node 模拟 TTL 淘汰、设备丢失停绘、dispose 清理、`bulkQuery` 异常恢复与独立包构建消费 |
+| GPU04 | 对照基准夹具新增 `webgpu` 选项 | 静态类型检查与构建通过；真实浏览器 GPU 测量归独立人工验收 |
+
 ## 实施原则
 
 以最小功能闭环逐步实现：先让一个有输入/输出/model 的组件可编译、可挂载，再扩展 Store 和页面；Canvas、主题和游戏常用能力随后接入，最后验证完整默认项目。旧入口和模板在新默认项目切换前保持可用。

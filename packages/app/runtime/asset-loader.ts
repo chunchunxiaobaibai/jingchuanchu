@@ -11,6 +11,7 @@ import {
   type AssetGroupProgress,
   type AssetGroupLease,
   type AssetLoadOptions,
+  type AssetLoadPriority,
   type AssetValue,
 } from './asset-types.js';
 
@@ -18,6 +19,7 @@ interface Request {
   group: AssetGroup<AssetEntries>;
   key: string;
   entry: AssetEntry;
+  priority: AssetLoadPriority;
 }
 interface Resource {
   request: Request;
@@ -45,7 +47,11 @@ export class AssetLoader {
   private readonly requests = new Map<string, Request>();
   private readonly decoders = new WeakMap<object, number>();
   private nextDecoder = 0;
-  private readonly queue: Job[] = [];
+  private readonly queues: Record<AssetLoadPriority, { items: Job[]; head: number }> = {
+    high: { items: [], head: 0 },
+    normal: { items: [], head: 0 },
+    low: { items: [], head: 0 },
+  };
   private readonly batches = new Set<Cleanup>();
   private active = 0;
   private closed = false;
@@ -108,14 +114,30 @@ export class AssetLoader {
         job.off?.();
         reject(signal.reason ?? new Error('Asset load cancelled'));
       });
-      this.queue.push(job);
+      this.queues[request.priority].items.push(job);
       this.drain();
     });
   }
+  private dequeue(): Job | undefined {
+    for (const lane of [this.queues.high, this.queues.normal, this.queues.low]) {
+      while (lane.head < lane.items.length) {
+        const job = lane.items[lane.head++]!;
+        if (lane.head === lane.items.length) {
+          lane.items.length = 0;
+          lane.head = 0;
+        } else if (lane.head >= 64 && lane.head * 2 >= lane.items.length) {
+          lane.items = lane.items.slice(lane.head);
+          lane.head = 0;
+        }
+        if (!job.cancelled) return job;
+      }
+    }
+    return undefined;
+  }
   private drain(): void {
-    while (!this.closed && this.active < this.concurrency && this.queue.length) {
-      const job = this.queue.shift()!;
-      if (job.cancelled) continue;
+    while (!this.closed && this.active < this.concurrency) {
+      const job = this.dequeue();
+      if (!job) break;
       job.started = true;
       job.off?.();
       this.active++;
@@ -143,14 +165,23 @@ export class AssetLoader {
       throw error;
     }
   }
-  retain<E extends AssetEntries>(group: AssetGroup<E>, key: keyof E & string) {
+  retain<E extends AssetEntries>(
+    group: AssetGroup<E>,
+    key: keyof E & string,
+    priority: AssetLoadPriority = 'normal',
+  ) {
     if (this.closed) throw new Error('Asset loader is disposed');
     if (group[ASSET_GROUP] !== true) throw new Error('Expected defineAssetGroup(...)');
     const entry = group.entries[key] as AssetEntry | undefined;
     if (!entry) throw new AssetError(group.name, key, '', 'load', new Error('Unknown asset key'));
     const parsed = this.parsedKey(entry);
     if (!this.requests.has(parsed))
-      this.requests.set(parsed, { group: group as AssetGroup<AssetEntries>, key, entry });
+      this.requests.set(parsed, {
+        group: group as AssetGroup<AssetEntries>,
+        key,
+        entry,
+        priority,
+      });
     const held = this.cache.retain(parsed);
     return {
       promise: held.promise
@@ -261,7 +292,7 @@ export class AssetLoader {
       : keys.map(async (key) => {
           if (released) return;
           try {
-            const reference = this.retain(group, key);
+            const reference = this.retain(group, key, options.priority ?? 'normal');
             // A synchronous adapter may cancel the group before retain returns.
             if (released) reference.release();
             else held.push(reference);
@@ -313,7 +344,10 @@ export class AssetLoader {
       errors.push(error);
     }
     this.requests.clear();
-    this.queue.length = 0;
+    for (const lane of [this.queues.high, this.queues.normal, this.queues.low]) {
+      lane.items.length = 0;
+      lane.head = 0;
+    }
     if (errors.length) throw new AggregateError(errors, 'Asset loader disposal failed');
   }
 }

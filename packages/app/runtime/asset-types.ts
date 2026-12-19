@@ -79,9 +79,11 @@ export interface AssetGroupLease<E extends AssetEntries> {
   get<K extends keyof E & string>(key: K): AssetValue<E[K]>;
   release(): void;
 }
+export type AssetLoadPriority = 'high' | 'normal' | 'low';
 export interface AssetLoadOptions {
   readonly signal?: CancellationSignal;
   readonly onProgress?: (progress: AssetGroupProgress) => void;
+  readonly priority?: AssetLoadPriority;
 }
 export interface AssetContext {
   load<E extends AssetEntries>(

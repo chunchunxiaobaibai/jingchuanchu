@@ -221,3 +221,49 @@ WebGL 2 实施验证通过 `npm run typecheck`、15 项定向 Node 测试、`npm
   - 2026-11-11 使用 Windows Chrome 157.0.8103.38 无头模式（`--enable-gpu`），WebGL 2 确认走 RTX 3060 Ti、ANGLE D3D11。逻辑尺寸 960×600，DPR 1 和 2。每组重复 3 次，每次预热 30 帧、采集 120 帧。下列数字取各轮统计量的中位数。
   - 普通单图集场景（160 精灵），两后端均约 60 FPS，p95 帧间隔 16.8–16.9 ms，WebGL 2 每帧 5 批。密集单图集场景（10,000 精灵），Canvas 2D 为 17.1–17.3 FPS、p95 83.3 ms，WebGL 2 为 58.5–59.0 FPS、p95 16.9 ms，每帧 13 批。48×24 图集首次纹理准备与提交为 0.5–0.8 ms（CPU 计时）。两张内容相同的图集在层内交替、DPR 1 时，WebGL 2 增至每帧 10,003 批，p95 66.7 ms，Canvas 2D 为 83.3 ms。
   - 精灵密集场景优先验证图集和层内纹理连续性。后续按真实场景评估不同纹理分布、设备和浏览器，GL-H01 画面与宿主验收继续单独跟踪。原始样本见 [WebGL 2 浏览器性能记录](../artifacts/performance/webgl2-browser-2026-11-11.json)，场景定义见 `scripts/benchmarks/webgl2/workload.ts`。
+
+## WebGPU 首选后端增量扩展
+
+规格与顺序见 [SPEC](../SPEC.md#能力地图与规格) 与 [plan](plan.md#webgpu-首选后端增量扩展)。保持零破坏性变更，默认仍为 Canvas 2D，现有公开 API 与正常逻辑不改动。
+
+| 状态 | 任务 | 完成判据 |
+| --- | --- | --- |
+| [x] | GPU01 异步探测、降级工厂与宿主契约 | `requestWebGPUDevice`、`createWebGPURenderer` 与 `preparePreferredRendererFactory` 通过 Node 注入测试（含取消与 WebGPU → WebGL 2 → Canvas 2D 回退） |
+| [x] | GPU02 WGSL 实例化管线与多纹理槽位合批 | 4 顶点展开 Instancing + 8 纹理槽位合批；静态精灵、图集帧、矩形、圆形语义对齐且双图集交替不拆批 |
+| [x] | GPU03 纹理 TTL、`device.lost` 与 `bulkQuery` 修复 | 纹理按帧 TTL 淘汰、`device.lost` 安全停绘、dispose 释放资源、`draw-world.ts` 异常解锁回归及独立子入口打包通过 |
+| [x] | GPU04 基准夹具接入 `webgpu` 选项 | `scripts/benchmarks/webgl2/` 支持选择 WebGPU 后端并静态构建通过 |
+
+WebGPU 增量实施实际验证：`npm run typecheck`（0 errors）、19/19 定向 Node 单元测试（`tests/webgpu.test.ts`、`tests/webgl2.test.ts`、`tests/ecs-bulk-query.test.ts`）、`npm run build:packages`（10 包构建通过）、原生 Node 无 `source` 条件导入 `@xiaobaibaifqy/jingchuanchu-renderer-2d/webgpu` 导出校验通过，以及 `scripts/benchmarks/webgl2` Vite 静态构建通过。真实浏览器 WebGPU 画面与 GPU 性能测量留待 GPU-H01 / GPU-H02 授权后执行。
+
+### WebGPU 人工与浏览器验收（不自动执行）
+
+- [ ] GPU-H01 获得明确授权后：在支持 WebGPU 的真实桌面/移动浏览器对照 Canvas 2D / WebGL 2 / WebGPU 画面（图集、变换、透明重叠、圆/矩形、DPR 与自动降级）。
+- [ ] GPU-H02 获得明确授权后：在同设备运行对照夹具采集 `ordinary`、`dense` 单图集及交替双图集的 p95 帧间隔、`frameCpuMs` 与 `submittedBatches` 原始数据。
+
+## 通用 2D 能力原地兼容升级（Batch 1）
+
+保持公开 API 签名与老项目默认行为不变，原地升级 5 项通用短板：
+
+| 状态 | 任务 | 结果 |
+| --- | --- | --- |
+| [x] | B1-01 碰撞 2D 空间网格与帧缓存复用 | `detectCollisions` 在 >64 实体时自动切换 2D Spatial Hash（含巨型包围盒分桶与去重），`collisionModule` 复用 `TransformFrameCache` |
+| [x] | B1-02 `GameCanvas` 透传可选 `ActiveCamera2D` | `renderer-2d` 导出 `ActiveCamera2D` 资源 token，`canvas-runtime` 通过 `hasResource` 安全读取并透传给 `drawWorld` |
+| [x] | B1-03 WebGL 2 可选纹理 TTL 回收 | `createWebGL2Renderer` 新增可选 `{ textureTtlFrames }`（默认 0 保持旧测试契约；`preparePreferredRendererFactory` 降级路径默认 180 帧） |
+| [x] | B1-04 图片传输预解码 | `templates/browser/src/app/image-transport.ts` 在 `onload` 后等待 `image.decode()`，避免首帧主线程解码卡顿 |
+| [x] | B1-05 `AssetLoader` 分级 $O(1)$ 头指针队列 | `AssetLoadOptions` 支持可选 `priority: 'high' | 'normal' | 'low'`，内部三队列头指针出队替代 `Array.shift()` |
+
+Batch 1 实际验证：`npm run typecheck`（0 errors）、26/26 定向与回归测试通过（`engine-batch1-upgrades`、`webgl2`、`webgpu`、`collision`、`asset-loading`、`asset-service`、`canvas-runtime`）、`npm run build:packages`（10 包全部通过）。未启动真实浏览器或执行设备验收。
+
+## 通用 2D 高频增量能力（Batch 2）
+
+零破坏性增量扩展 5 项跨品类通用 2D 游戏能力：
+
+| 状态 | 任务 | 结果 |
+| --- | --- | --- |
+| [x] | B2-01 `Sprite2D.tint` 与 `blendMode` | 新增可选 `tint?: string` 与 `blendMode?: 'normal' | 'additive'`，同步接入 WebGPU（双管线切换）、WebGL 2（`blendFunc` 切批）与 Canvas 2D（`lighter`） |
+| [x] | B2-02 相机视锥剔除 | `visitWorldDrawItems` 接收可选视口尺寸，存在 `Camera2D` 时按屏幕空间 AABB 跳过完全屏外实体；三后端自动传入逻辑宽高 |
+| [x] | B2-03 2D 空间查询 API | `renderer-2d/collision` 增量导出 `queryPoint`、`queryCircle`、`queryRect`（支持 `mask` 过滤与 `TransformFrameCache` 复用） |
+| [x] | B2-04 鼠标右键与悬停坐标 | `ButtonAction` 支持可选 `pointer: 'secondary'`（含 `contextmenu` 屏蔽）；`browser-actions` 在未按下移动时更新 `pointer.point` 悬停坐标 |
+| [x] | B2-05 `GameClock.timeScale` | 新增 `timeScale` 读取与 `setTimeScale(scale)`，支持顿帧（`0`）、慢动作（`0.5`）与倍速（`2`），同步作用于定时器与缓动 |
+
+Batch 2 实际验证：`npm run typecheck`（0 errors）、32/32 定向与回归测试通过（`engine-batch2-features`、`engine-batch1-upgrades`、`webgpu`、`webgl2`、`collision`、`input-actions`、`game-clock`、`canvas-runtime`）、`npm run build:packages`（10 包全部通过）。未启动真实浏览器或执行设备验收。

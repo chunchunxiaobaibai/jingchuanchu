@@ -8,6 +8,10 @@ import {
   Transform2D,
 } from '@xiaobaibaifqy/jingchuanchu-renderer-2d';
 import { createWebGL2Renderer } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/webgl2';
+import {
+  createWebGPURenderer,
+  requestWebGPUDevice,
+} from '@xiaobaibaifqy/jingchuanchu-renderer-2d/webgpu';
 
 const width = 960;
 const height = 600;
@@ -91,10 +95,21 @@ async function run(backend: FormDataEntryValue | null, workload: FormDataEntryVa
   canvas.style.cssText = `width: ${width}px; max-width: 100%; aspect-ratio: ${width} / ${height};`;
   surface.replaceChildren(canvas);
   const pixelRatio = Math.min(devicePixelRatio || 1, 2);
-  const webgl =
-    backend === 'webgl2' ? createWebGL2Renderer(canvas, width, height, pixelRatio) : undefined;
-  const renderer = webgl ?? new Canvas2D(canvas, width, height, pixelRatio);
-  disposeRenderer = () => webgl?.dispose();
+  let webgpu: ReturnType<typeof createWebGPURenderer> | undefined;
+  let webgl: ReturnType<typeof createWebGL2Renderer> | undefined;
+  if (backend === 'webgpu') {
+    const bundle = await requestWebGPUDevice();
+    if (!bundle) throw new Error('WebGPU is unavailable in this browser');
+    webgpu = createWebGPURenderer(canvas, width, height, pixelRatio, {
+      ...bundle,
+      ownsDevice: true,
+    });
+  } else if (backend === 'webgl2') {
+    webgl = createWebGL2Renderer(canvas, width, height, pixelRatio);
+  }
+  const gpuRenderer = webgpu ?? webgl;
+  const renderer = gpuRenderer ?? new Canvas2D(canvas, width, height, pixelRatio);
+  disposeRenderer = () => gpuRenderer?.dispose();
 
   const size = workload === 'dense' ? 10000 : 160;
   const world = new World();
@@ -111,10 +126,10 @@ async function run(backend: FormDataEntryValue | null, workload: FormDataEntryVa
         try {
           renderer.clear('#182031');
           renderer.drawWorld(world, camera);
-          if (webgl && index === 0) firstTextureUploadMs = webgl.textureUploadMs;
+          if (gpuRenderer && index === 0) firstTextureUploadMs = gpuRenderer.textureUploadMs;
           if (index >= warmupFrames && previous !== undefined) {
             intervalsMs.push(now - previous);
-            if (webgl) submittedBatches.push(webgl.drawCalls);
+            if (gpuRenderer) submittedBatches.push(gpuRenderer.drawCalls);
           }
           previous = now;
           index++;
@@ -142,7 +157,7 @@ async function run(backend: FormDataEntryValue | null, workload: FormDataEntryVa
     measuredFrames,
     p95FrameIntervalMs: sorted[Math.ceil(sorted.length * 0.95) - 1],
     intervalsMs,
-    ...(webgl ? { firstTextureUploadCpuMs: firstTextureUploadMs, submittedBatches } : {}),
+    ...(gpuRenderer ? { firstTextureUploadCpuMs: firstTextureUploadMs, submittedBatches } : {}),
   };
 }
 

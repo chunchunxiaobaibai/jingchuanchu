@@ -10,7 +10,7 @@ export interface AxisAction {
 export interface ButtonAction {
   readonly kind: 'button';
   readonly keys?: readonly string[];
-  readonly pointer?: 'primary';
+  readonly pointer?: 'primary' | 'secondary';
   readonly preventDefault?: boolean;
 }
 export type ActionEntry = AxisAction | ButtonAction;
@@ -75,8 +75,12 @@ export function defineActions<const A extends ActionEntries>(entries: A): Action
           throw new Error('Axis key cannot be positive and negative');
       } else {
         if (entry.keys !== undefined) codes(entry.keys);
-        if (entry.pointer !== undefined && entry.pointer !== 'primary')
-          throw new Error('Only the primary pointer is supported');
+        if (
+          entry.pointer !== undefined &&
+          entry.pointer !== 'primary' &&
+          entry.pointer !== 'secondary'
+        )
+          throw new Error('Only primary or secondary pointer is supported');
       }
     } catch (error) {
       throw new ActionError(key, 'define', error);
@@ -93,6 +97,7 @@ export class ActionSampler<A extends ActionEntries> {
   private readonly pressed = new Set<string>();
   private readonly released = new Set<string>();
   private pointerDown = false;
+  private secondaryPointerDown = false;
   private pointerPressed = false;
   private pointerReleased = false;
   private point: GamePoint | null = null;
@@ -111,7 +116,8 @@ export class ActionSampler<A extends ActionEntries> {
       if (entry.kind !== 'button') continue;
       let current =
         (entry.keys?.some((code) => this.keys.has(code)) ?? false) ||
-        (entry.pointer === 'primary' && this.pointerDown);
+        (entry.pointer === 'primary' && this.pointerDown) ||
+        (entry.pointer === 'secondary' && this.secondaryPointerDown);
       const sources = this.virtual.get(key);
       if (!current && sources)
         for (const value of sources.values())
@@ -170,6 +176,20 @@ export class ActionSampler<A extends ActionEntries> {
     this.pointerDown = current;
     this.buttons();
   }
+  setSecondaryPointer(point: GamePoint, down: boolean): void {
+    if (this.closed || !this.active) return;
+    if (![point.x, point.y].every(Number.isFinite) || typeof point.inside !== 'boolean')
+      throw new ActionError('pointer', 'point', new Error('Invalid game point'));
+    this.point = snapshot(point);
+    this.secondaryPointerDown = down && (this.secondaryPointerDown || point.inside);
+    this.buttons();
+  }
+  setHover(point: GamePoint): void {
+    if (this.closed || !this.active) return;
+    if (![point.x, point.y].every(Number.isFinite) || typeof point.inside !== 'boolean')
+      throw new ActionError('pointer', 'point', new Error('Invalid game point'));
+    this.point = snapshot(point);
+  }
   read(): ActionSnapshot<A> {
     if (this.closed) throw new ActionError('<actions>', 'read', new Error('Actions are disposed'));
     const axes: Record<string, number> = Object.create(null),
@@ -216,6 +236,7 @@ export class ActionSampler<A extends ActionEntries> {
     this.pressed.clear();
     this.released.clear();
     this.pointerDown = false;
+    this.secondaryPointerDown = false;
     this.pointerPressed = false;
     this.pointerReleased = false;
     this.point = null;

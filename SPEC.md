@@ -22,6 +22,7 @@
 | --- | --- | --- |
 | 单玩家手柄 | 标准布局、摇杆死区、按键、热插拔与暂停恢复。场景沿用现有动作快照。 | [手柄输入](docs/specs/viewport-input.html#手柄输入-规划) |
 | WebGL 2 后端 | 静态精灵、图集帧和实色矩形与圆形，经现有渲染器工厂显式启用。Canvas 2D 仍为默认。 | [WebGL 2 后端](docs/specs/canvas-host.html#webgl2-后端-规划) |
+| WebGPU 后端（增量） | `@xiaobaibaifqy/jingchuanchu-renderer-2d/webgpu` 独立子入口，提供异步设备探测、实例化绘制、多纹理槽位合批、纹理 TTL 回收、`device.lost` 安全释放及可选 `WebGPU → WebGL 2 → Canvas 2D` 降级工厂；现有默认行为与同步渲染器契约不变。 | [WebGPU 扩展计划](tasks/plan.md#webgpu-首选后端增量扩展) |
 
 执行顺序见 [扩展计划](tasks/plan.md#手柄输入与-webgl-2-扩展)，实现与人工验收分别见 [扩展任务](tasks/todo.md#手柄输入与-webgl-2-扩展)。
 

@@ -8,11 +8,13 @@ export interface GameTimer {
 }
 export interface GameClock {
   readonly disposed: boolean;
+  readonly timeScale: number;
   tween<T extends TweenValue>(options: TweenOptions<T>): TweenHandle;
   after(seconds: number, callback: () => void): GameTimer;
   every(seconds: number, callback: () => void): GameTimer;
   advance(delta: number): void;
   setActive(active: boolean): void;
+  setTimeScale(scale: number): void;
   dispose(): void;
 }
 export class GameClockError extends Error {
@@ -49,6 +51,7 @@ export function createGameClock(options: { scope: Scope; source?: string }): Gam
   let closed = false,
     active = true,
     advancing = false,
+    timeScale = 1,
     nextId = 0;
   const fail = (operation: string, cause: unknown, taskId: number | null = null): GameClockError =>
     new GameClockError(source, operation, taskId, cause);
@@ -98,6 +101,9 @@ export function createGameClock(options: { scope: Scope; source?: string }): Gam
     get disposed() {
       return closed;
     },
+    get timeScale() {
+      return timeScale;
+    },
     tween<T extends TweenValue>(options: TweenOptions<T>) {
       return tweens.tween(options);
     },
@@ -110,24 +116,31 @@ export function createGameClock(options: { scope: Scope; source?: string }): Gam
     setActive(value: boolean) {
       if (!closed) active = value;
     },
+    setTimeScale(scale: number) {
+      assertOpen('setTimeScale');
+      if (!Number.isFinite(scale) || scale < 0)
+        throw fail('setTimeScale', new Error('Time scale must be finite and nonnegative'));
+      timeScale = scale;
+    },
     dispose,
     advance(delta: number): void {
       assertOpen('advance');
       if (!Number.isFinite(delta) || delta < 0)
         throw fail('advance', new Error('Delta must be finite and nonnegative'));
       if (advancing) throw fail('advance', new Error('Clock advance is not reentrant'));
-      if (!active || delta === 0) return;
+      const scaled = delta * timeScale;
+      if (!active || scaled === 0) return;
       advancing = true;
       try {
         const batch = [...tasks.values()];
-        const updateTweens = tweens.capture(delta, () => active && !closed);
+        const updateTweens = tweens.capture(scaled, () => active && !closed);
         // Everyone in this step ages together, even if a callback interrupts dispatch.
-        for (const task of batch) task.remaining -= delta;
+        for (const task of batch) task.remaining -= scaled;
         for (const task of batch) {
           if (closed || !active) break;
           if (
             task.status !== 'pending' ||
-            task.remaining > Number.EPSILON * 8 * Math.max(task.seconds, delta)
+            task.remaining > Number.EPSILON * 8 * Math.max(task.seconds, scaled)
           )
             continue;
           if (task.repeat)

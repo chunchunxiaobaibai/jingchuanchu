@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>植物大战僵尸（PVZ 复刻示例 · 镜川初引擎）</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="hud-bar">
+        <div class="stat-pill sun-pill">☀ 阳光：<strong id="sun-count">100</strong></div>
+        <div class="card-tray" id="card-tray"></div>
+        <div class="controls">
+          <select id="level-select" class="ctrl-select" aria-label="选择关卡"></select>
+          <span class="stat-pill" id="wave-label">波次 1 / 3</span>
+          <span class="stat-pill backend-pill" id="backend-label">后端检测中…</span>
+          <button type="button" id="speed-btn" class="ctrl-btn">1× 速度</button>
+          <button type="button" id="pause-btn" class="ctrl-btn">暂停</button>
+          <button type="button" id="restart-btn" class="ctrl-btn">重开</button>
+        </div>
+      </header>
+      <main class="stage-wrap">
+        <div id="canvas-host" class="canvas-host"></div>
+        <div id="banner" class="banner hidden">
+          <div id="banner-text" class="banner-text"></div>
+          <div class="banner-actions">
+            <button type="button" id="banner-next-btn" class="ctrl-btn primary-btn hidden">进入下一关</button>
+            <button type="button" id="banner-retry-btn" class="ctrl-btn">重试本关</button>
+          </div>
+        </div>
+      </main>
+      <footer class="hint-bar">
+        左键：选卡种植 / 拾取阳光 ｜ 右键：取消当前选卡或铲子 ｜ 快捷键：1-4 选植物，5 铲子，Space 暂停
+      </footer>
+    </div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

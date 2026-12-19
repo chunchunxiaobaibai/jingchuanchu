@@ -76,6 +76,12 @@ export function createActions<A extends ActionEntries>(options: {
   const preventPointer = Object.values(definition.entries).some(
     (entry) => entry.kind === 'button' && entry.pointer === 'primary' && entry.preventDefault,
   );
+  const hasSecondaryPointer = Object.values(definition.entries).some(
+    (entry) => entry.kind === 'button' && entry.pointer === 'secondary',
+  );
+  const preventSecondaryPointer = Object.values(definition.entries).some(
+    (entry) => entry.kind === 'button' && entry.pointer === 'secondary' && entry.preventDefault,
+  );
   for (const entry of Object.values(definition.entries)) {
     if (!entry.preventDefault) continue;
     for (const code of entry.kind === 'axis'
@@ -229,6 +235,35 @@ export function createActions<A extends ActionEntries>(options: {
     on(document, 'compositionend', () => {
       composing = false;
     });
+    on(canvas, 'pointermove', (event) => {
+      const move = event as PointerEvent;
+      if (!move.isPrimary || move.buttons !== 0 || !available()) return;
+      const point = viewport.toGamePoint(move);
+      if (point.inside) sampler.setHover(point);
+    });
+    if (hasSecondaryPointer) {
+      on(canvas, 'pointerdown', (event) => {
+        const down = event as PointerEvent;
+        if (!down.isPrimary || down.button !== 2) return;
+        if (!available() || down.composedPath().some(interactive)) return;
+        const point = viewport.toGamePoint(down);
+        if (!point.inside) return;
+        canvas.focus({ preventScroll: true });
+        if (!allowed()) return;
+        if (preventSecondaryPointer) down.preventDefault();
+        sampler.setSecondaryPointer(point, true);
+      });
+      on(view, 'pointerup', (event) => {
+        const up = event as PointerEvent;
+        if (!up.isPrimary || up.button !== 2) return;
+        sampler.setSecondaryPointer(viewport.toGamePoint(up), false);
+      });
+      if (preventSecondaryPointer) {
+        on(canvas, 'contextmenu', (event) => {
+          if (available()) event.preventDefault();
+        });
+      }
+    }
     bind();
   } catch (error) {
     try {

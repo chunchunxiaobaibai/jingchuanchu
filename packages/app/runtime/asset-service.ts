@@ -142,6 +142,7 @@ export class AssetService implements AssetContextProvider {
       batch = this.loader.start(group, {
         signal,
         ...(options.onProgress ? { onProgress: options.onProgress } : {}),
+        ...(options.priority ? { priority: options.priority } : {}),
       });
       if (invalid()) batch.release();
       else for (const old of previous) old.release();

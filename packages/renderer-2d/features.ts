@@ -1,4 +1,4 @@
-import { component, type Entity, type World } from '@xiaobaibaifqy/jingchuanchu-ecs';
+import { component, resource, type Entity, type World } from '@xiaobaibaifqy/jingchuanchu-ecs';
 import type { EngineModule } from '@xiaobaibaifqy/jingchuanchu-core';
 import { Position2D, type Point } from './components.js';
 export type Matrix2D = readonly [number, number, number, number, number, number];
@@ -120,12 +120,15 @@ export class Camera2D {
     return transformPoint(inverse(this.matrix), point);
   }
 }
+/** Optional world resource automatically forwarded to drawWorld by GameCanvas. */
+export const ActiveCamera2D = resource<Camera2D>('ActiveCamera2D');
 export interface SpriteFrame {
   x: number;
   y: number;
   width: number;
   height: number;
 }
+export type BlendMode = 'normal' | 'additive';
 export interface Sprite {
   image: CanvasImageSource;
   width: number;
@@ -136,6 +139,8 @@ export interface Sprite {
   flipX?: boolean;
   flipY?: boolean;
   opacity?: number;
+  tint?: string;
+  blendMode?: BlendMode;
   layer?: number;
 }
 export const Sprite2D = component<Sprite>('Sprite2D');

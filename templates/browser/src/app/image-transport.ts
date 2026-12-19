@@ -21,7 +21,17 @@ export function createImageTransport(createImage = () => new Image()): AssetTran
             reject(error);
           } else resolve({ source: image, width: image.naturalWidth, height: image.naturalHeight });
         };
-        image.onload = () => finish();
+        image.onload = () => {
+          // Pre-decode during loading so the first rendered frame avoids main-thread image decode stalls.
+          if (typeof image.decode === 'function') {
+            void image.decode().then(
+              () => finish(),
+              () => finish(),
+            );
+          } else {
+            finish();
+          }
+        };
         image.onerror = () => finish(new Error(`Image failed: ${entry.url}`));
         unsubscribe = signal.subscribe(() =>
           finish(signal.reason ?? new Error('Image load cancelled')),

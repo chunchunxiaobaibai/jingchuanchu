@@ -1,6 +1,12 @@
 import type { World } from '@xiaobaibaifqy/jingchuanchu-ecs';
 import type { Point } from './components.js';
-import { TransformFrameCache, identity, type Camera2D, type Matrix2D } from './features.js';
+import {
+  TransformFrameCache,
+  identity,
+  type BlendMode,
+  type Camera2D,
+  type Matrix2D,
+} from './features.js';
 import { visitWorldDrawItems } from './draw-world.js';
 import {
   checkWebGLError,
@@ -51,13 +57,22 @@ export interface WebGL2Renderer {
   dispose(): void;
 }
 
+export interface WebGL2RendererOptions {
+  /** Frames an unused texture stays cached before deletion. Defaults to 0 for legacy compatibility. */
+  readonly textureTtlFrames?: number;
+}
+
 /** Creates a WebGL 2 renderer for a canvas. Compatible with GameCanvasOptions.createRenderer. */
 export function createWebGL2Renderer(
   canvas: HTMLCanvasElement,
   width = 960,
   height = 600,
   pixelRatio = canvas.ownerDocument.defaultView?.devicePixelRatio || 1,
+  options: WebGL2RendererOptions = {},
 ): WebGL2Renderer {
+  const textureTtlFrames = options.textureTtlFrames ?? 0;
+  if (!Number.isFinite(textureTtlFrames) || textureTtlFrames < 0)
+    throw new Error('Invalid textureTtlFrames');
   const gl = canvas.getContext('webgl2', { depth: false });
   if (!gl) throw new Error('WebGL 2 is unavailable on this canvas');
 
@@ -186,8 +201,10 @@ export function createWebGL2Renderer(
     frame++;
     let used = 0;
     let batch = active.solid;
+    let batchBlend: BlendMode = 'normal';
     const flush = () => {
       if (!used) return;
+      gl.blendFunc(gl.ONE, batchBlend === 'additive' ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA);
       gl.bindTexture(gl.TEXTURE_2D, batch);
       gl.bufferData(gl.ARRAY_BUFFER, vertices.subarray(0, used), gl.STREAM_DRAW);
       gl.drawArrays(gl.TRIANGLES, 0, used / vertexSize);
@@ -205,9 +222,11 @@ export function createWebGL2Renderer(
       uv: RGBA,
       bounds: RGBA,
       circle = false,
+      blendMode: BlendMode = 'normal',
     ) => {
-      if (batch !== texture || used === vertices.length) flush();
+      if (batch !== texture || batchBlend !== blendMode || used === vertices.length) flush();
       batch = texture;
+      batchBlend = blendMode;
       const [a, b, c, d, tx, ty] = transform;
       for (const corner of corners) {
         const px = corner & 1 ? x + w : x;
@@ -223,88 +242,99 @@ export function createWebGL2Renderer(
       }
     };
     try {
-      visitWorldDrawItems(world, cache, camera, (item, matrix) => {
-        try {
-          if ('shape' in item) {
-            const { shape, position } = item;
-            const circle = shape.kind === 'circle';
-            if (!circle && shape.kind !== 'rect')
-              throw new Error(`Unsupported shape '${shape.kind}'`);
-            const x = matrix ? 0 : position.x;
-            const y = matrix ? 0 : position.y;
-            // Canvas2D uses width as the circle diameter and position as its center.
-            const radius = circle ? shape.width / 2 : 0;
-            if (circle) {
-              if (!Number.isFinite(radius) || radius === 0) return;
-              if (radius < 0) throw new Error('Circle radius must be nonnegative');
+      visitWorldDrawItems(
+        world,
+        cache,
+        camera,
+        (item, matrix) => {
+          try {
+            if ('shape' in item) {
+              const { shape, position } = item;
+              const circle = shape.kind === 'circle';
+              if (!circle && shape.kind !== 'rect')
+                throw new Error(`Unsupported shape '${shape.kind}'`);
+              const x = matrix ? 0 : position.x;
+              const y = matrix ? 0 : position.y;
+              // Canvas2D uses width as the circle diameter and position as its center.
+              const radius = circle ? shape.width / 2 : 0;
+              if (circle) {
+                if (!Number.isFinite(radius) || radius === 0) return;
+                if (radius < 0) throw new Error('Circle radius must be nonnegative');
+              }
+              quad(
+                active.solid,
+                matrix ?? identity,
+                x - radius,
+                y - radius,
+                shape.width,
+                circle ? shape.width : shape.height,
+                parseColor(shape.color),
+                fullUV,
+                fullUV,
+                circle,
+              );
+              return;
             }
+            const { sprite } = item;
+            if (sprite.width <= 0 || sprite.height <= 0) return;
+            const texture = getTexture(sprite.image);
+            texture.lastFrame = frame;
+            let uv = fullUV;
+            let bounds = fullUV;
+            if (sprite.frame) {
+              const { x, y, width: w, height: h } = sprite.frame;
+              const { width: tw, height: th } = texture;
+              if (
+                ![x, y, w, h].every(Number.isFinite) ||
+                x < 0 ||
+                y < 0 ||
+                w <= 0 ||
+                h <= 0 ||
+                x + w > tw ||
+                y + h > th
+              )
+                throw new Error('Sprite frame is outside its texture');
+              uv = [x / tw, y / th, (x + w) / tw, (y + h) / th];
+              const insetX = Math.min(0.5, w / 2);
+              const insetY = Math.min(0.5, h / 2);
+              bounds = [
+                (x + insetX) / tw,
+                (y + insetY) / th,
+                (x + w - insetX) / tw,
+                (y + h - insetY) / th,
+              ];
+            }
+            const opacity = Math.max(0, Math.min(1, sprite.opacity ?? 1));
+            const alpha = Number.isNaN(opacity) ? 1 : opacity;
+            const tintRgba = sprite.tint ? parseColor(sprite.tint) : white;
+            const flipX = sprite.flipX ? -1 : 1;
+            const flipY = sprite.flipY ? -1 : 1;
             quad(
-              active.solid,
-              matrix ?? identity,
-              x - radius,
-              y - radius,
-              shape.width,
-              circle ? shape.width : shape.height,
-              parseColor(shape.color),
-              fullUV,
-              fullUV,
-              circle,
+              texture.handle,
+              matrix!,
+              -(sprite.anchorX ?? 0) * sprite.width * flipX,
+              -(sprite.anchorY ?? 0) * sprite.height * flipY,
+              sprite.width * flipX,
+              sprite.height * flipY,
+              [tintRgba[0], tintRgba[1], tintRgba[2], tintRgba[3] * alpha],
+              uv,
+              bounds,
+              false,
+              sprite.blendMode ?? 'normal',
             );
-            return;
+          } catch (cause) {
+            throw new Error(
+              `Cannot draw entity ${item.entity.index}:${item.entity.generation} in WebGL 2: ${cause instanceof Error ? cause.message : String(cause)}`,
+              { cause },
+            );
           }
-          const { sprite } = item;
-          if (sprite.width <= 0 || sprite.height <= 0) return;
-          const texture = getTexture(sprite.image);
-          texture.lastFrame = frame;
-          let uv = fullUV;
-          let bounds = fullUV;
-          if (sprite.frame) {
-            const { x, y, width: w, height: h } = sprite.frame;
-            const { width: tw, height: th } = texture;
-            if (
-              ![x, y, w, h].every(Number.isFinite) ||
-              x < 0 ||
-              y < 0 ||
-              w <= 0 ||
-              h <= 0 ||
-              x + w > tw ||
-              y + h > th
-            )
-              throw new Error('Sprite frame is outside its texture');
-            uv = [x / tw, y / th, (x + w) / tw, (y + h) / th];
-            const insetX = Math.min(0.5, w / 2);
-            const insetY = Math.min(0.5, h / 2);
-            bounds = [
-              (x + insetX) / tw,
-              (y + insetY) / th,
-              (x + w - insetX) / tw,
-              (y + h - insetY) / th,
-            ];
-          }
-          const opacity = Math.max(0, Math.min(1, sprite.opacity ?? 1));
-          const flipX = sprite.flipX ? -1 : 1;
-          const flipY = sprite.flipY ? -1 : 1;
-          quad(
-            texture.handle,
-            matrix!,
-            -(sprite.anchorX ?? 0) * sprite.width * flipX,
-            -(sprite.anchorY ?? 0) * sprite.height * flipY,
-            sprite.width * flipX,
-            sprite.height * flipY,
-            [1, 1, 1, Number.isNaN(opacity) ? 1 : opacity],
-            uv,
-            bounds,
-          );
-        } catch (cause) {
-          throw new Error(
-            `Cannot draw entity ${item.entity.index}:${item.entity.generation} in WebGL 2: ${cause instanceof Error ? cause.message : String(cause)}`,
-            { cause },
-          );
-        }
-      });
+        },
+        { width, height },
+      );
       flush();
+      if (batchBlend !== 'normal') gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       for (const [source, texture] of textures) {
-        if (texture.lastFrame === frame) continue;
+        if (frame - texture.lastFrame <= textureTtlFrames) continue;
         gl.deleteTexture(texture.handle);
         textures.delete(source);
       }

@@ -2,7 +2,7 @@ import { Scope } from '@xiaobaibaifqy/jingchuanchu-core';
 import type { SceneContext } from '@xiaobaibaifqy/jingchuanchu-core/scenes';
 import type { GameSceneDefinition } from './game-scene.js';
 import type { BrowserDriver } from '@xiaobaibaifqy/jingchuanchu-browser';
-import { Canvas2D } from '@xiaobaibaifqy/jingchuanchu-renderer-2d';
+import { ActiveCamera2D, Canvas2D } from '@xiaobaibaifqy/jingchuanchu-renderer-2d';
 import { createViewport } from './viewport.js';
 import { createBrowserViewportDriver } from './browser-viewport.js';
 import { createActions, type Actions } from './browser-actions.js';
@@ -166,7 +166,10 @@ export function createCanvasRuntime(options: {
       update({ world }) {
         if (!viewport.layout().active) return;
         renderer.clear(options.background ?? '#ffffff');
-        renderer.drawWorld(world);
+        const camera = world.hasResource(ActiveCamera2D)
+          ? world.getResource(ActiveCamera2D)
+          : undefined;
+        renderer.drawWorld(world, camera);
       },
     });
     return Object.freeze({

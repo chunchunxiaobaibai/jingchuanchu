@@ -3,7 +3,15 @@ import type { Point, Stroke } from './components.js';
 import { TransformFrameCache, type Camera2D } from './features.js';
 import { visitWorldDrawItems } from './draw-world.js';
 export { Position2D, Shape2D, type Point, type Stroke } from './components.js';
-export { Transform2D, Sprite2D, Camera2D, TransformFrameCache, type Sprite } from './features.js';
+export {
+  Transform2D,
+  Sprite2D,
+  Camera2D,
+  ActiveCamera2D,
+  TransformFrameCache,
+  type BlendMode,
+  type Sprite,
+} from './features.js';
 export class Canvas2D {
   readonly context: CanvasRenderingContext2D;
   private logicalWidth: number;
@@ -92,49 +100,56 @@ export class Canvas2D {
     ctx.stroke();
   }
   drawWorld(world: World, camera?: Camera2D): void {
-    visitWorldDrawItems(world, this.frameCache, camera, (item, matrix) => {
-      const ctx = this.context;
-      if (matrix) {
-        ctx.save();
-        ctx.transform(...matrix);
-      }
-      try {
-        if ('shape' in item) {
-          const { shape, position } = item;
-          const x = matrix ? 0 : position.x,
-            y = matrix ? 0 : position.y;
-          ctx.fillStyle = shape.color;
-          if (shape.kind === 'rect') ctx.fillRect(x, y, shape.width, shape.height);
-          else {
-            ctx.beginPath();
-            ctx.arc(x, y, shape.width / 2, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        } else {
-          const sprite = item.sprite;
-          if (sprite.width <= 0 || sprite.height <= 0) return;
-          ctx.globalAlpha = Math.max(0, Math.min(1, sprite.opacity ?? 1));
-          ctx.scale(sprite.flipX ? -1 : 1, sprite.flipY ? -1 : 1);
-          const x = -(sprite.anchorX ?? 0) * sprite.width,
-            y = -(sprite.anchorY ?? 0) * sprite.height;
-          if (sprite.frame) {
-            const frame = sprite.frame;
-            ctx.drawImage(
-              sprite.image,
-              frame.x,
-              frame.y,
-              frame.width,
-              frame.height,
-              x,
-              y,
-              sprite.width,
-              sprite.height,
-            );
-          } else ctx.drawImage(sprite.image, x, y, sprite.width, sprite.height);
+    visitWorldDrawItems(
+      world,
+      this.frameCache,
+      camera,
+      (item, matrix) => {
+        const ctx = this.context;
+        if (matrix) {
+          ctx.save();
+          ctx.transform(...matrix);
         }
-      } finally {
-        if (matrix) ctx.restore();
-      }
-    });
+        try {
+          if ('shape' in item) {
+            const { shape, position } = item;
+            const x = matrix ? 0 : position.x,
+              y = matrix ? 0 : position.y;
+            ctx.fillStyle = shape.color;
+            if (shape.kind === 'rect') ctx.fillRect(x, y, shape.width, shape.height);
+            else {
+              ctx.beginPath();
+              ctx.arc(x, y, shape.width / 2, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          } else {
+            const sprite = item.sprite;
+            if (sprite.width <= 0 || sprite.height <= 0) return;
+            ctx.globalAlpha = Math.max(0, Math.min(1, sprite.opacity ?? 1));
+            if (sprite.blendMode === 'additive') ctx.globalCompositeOperation = 'lighter';
+            ctx.scale(sprite.flipX ? -1 : 1, sprite.flipY ? -1 : 1);
+            const x = -(sprite.anchorX ?? 0) * sprite.width,
+              y = -(sprite.anchorY ?? 0) * sprite.height;
+            if (sprite.frame) {
+              const frame = sprite.frame;
+              ctx.drawImage(
+                sprite.image,
+                frame.x,
+                frame.y,
+                frame.width,
+                frame.height,
+                x,
+                y,
+                sprite.width,
+                sprite.height,
+              );
+            } else ctx.drawImage(sprite.image, x, y, sprite.width, sprite.height);
+          }
+        } finally {
+          if (matrix) ctx.restore();
+        }
+      },
+      { width: this.width, height: this.height },
+    );
   }
 }
