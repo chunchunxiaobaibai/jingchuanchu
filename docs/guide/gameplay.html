@@ -407,6 +407,126 @@ game-canvas {
             <a href="../guide/services.html">资源与应用服务</a>。基础精灵/动画、碰撞与变换见
             <a href="../guide/rendering.html">渲染与碰撞</a>，完整参考玩法见模板 pages/play。
           </p>
+          <h2 id="physics-2d-3d">2D 与 3D 碰撞解算及射线拾取</h2>
+          <p>
+            需要角色贴墙滑动、单向平台站立或射线命中检测时，可在基础碰撞检测之上按需引入 2D 或 3D
+            物理子入口，两者均不引入重型刚体引擎，保持确定性固定步更新：
+          </p>
+          <ul>
+            <li>
+              <strong>2D 碰撞解算与射线</strong
+              >（<code>@xiaobaibaifqy/jingchuanchu-renderer-2d/physics</code>）：复用
+              <code>Collider2D</code>，提供 <code>detectCollisionContacts</code>（精确 MTV
+              分离向量与法线）、<code>moveAndSlide</code>（支持 <code>solidMask</code>、单向平台
+              <code>oneWayMask</code>、返回 <code>grounded</code> / <code>hitCeiling</code> /
+              <code>hitWallLeft</code> / <code>hitWallRight</code>）与 <code>raycast2D</code>（支持
+              <code>mask</code
+              >、<code>ignore</code>、<code>all</code>）。需要点/圆/矩形范围检索时可搭配
+              <code>renderer-2d/collision</code> 的 <code>queryPoint</code> /
+              <code>queryCircle</code> / <code>queryRect</code>。
+            </li>
+            <li>
+              <strong>3D 碰撞解算与射线拾取</strong
+              >（<code>@xiaobaibaifqy/jingchuanchu-renderer-3d/physics</code>）：通过
+              <code>Collider3D</code>（<code>box</code> 或 <code>sphere</code>，可配置
+              <code>group</code> / <code>mask</code> / <code>solid</code>）驱动
+              <code>detectCollisionContacts3D</code
+              >、<code>moveAndSlide3D</code>（内置防穿薄墙扫掠与 <code>grounded</code> /
+              <code>hitCeiling</code> / <code>hitWall</code> 判定）和 <code>raycast3D</code>（配合
+              <code>Camera3D.screenToRay</code> 完成点击拾取与射击判定）。
+            </li>
+          </ul>
+          <div class="code-block">
+            <div class="code-label">ts</div>
+            <pre><code>import { moveAndSlide, raycast2D } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/physics';
+import { moveAndSlide3D, raycast3D } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/physics';
+
+// 2D：平台角色移动与射线探测
+const res2d = moveAndSlide(world2d, player2d, vx * delta, vy * delta, {
+  solidMask: 0b001,
+  oneWayMask: 0b010,
+});
+const hits2d = raycast2D(world2d, { x: res2d.x, y: res2d.y }, { x: 1, y: 0 }, 320, {
+  ignore: player2d,
+});
+
+// 3D：角色碰撞滑动与鼠标射线拾取
+const res3d = moveAndSlide3D(world3d, player3d, vx * delta, vy * delta, vz * delta);
+const ray = camera3d.screenToRay(pointer.x, pointer.y, { width: 960, height: 540 });
+const [picked] = raycast3D(world3d, ray, 200, { ignore: player3d });</code></pre>
+          </div>
+          <p>
+            完整碰撞与物理签名见 <a href="../api/renderer-2d.html">2D 渲染器 API</a> 与
+            <a href="../api/renderer-3d.html">3D 渲染器 API</a>。
+          </p>
+          <h2 id="multitouch-gamepad-pointer-lock">多点触控、手柄与指针锁定输入</h2>
+          <p>
+            除常规键盘与单指针动作外，<code>@xiaobaibaifqy/jingchuanchu-input</code> 提供 3
+            个按需导入的独立子入口，统一由 <code>Scope</code> 管理监听清理：
+          </p>
+          <ul>
+            <li>
+              <strong>多点触控与虚拟摇杆</strong
+              >（<code>@xiaobaibaifqy/jingchuanchu-input/multitouch</code>）：<code
+                >bindMultiTouch(canvas, handlers, scope)</code
+              >
+              按 <code>pointerId</code> 独立跟踪多根手指并在失焦、取消或销毁时自动清理；配合
+              <code>computeVirtualStick(point, maxRadius, deadzone)</code>
+              将任意触点位移转换为带径向死区的归一化摇杆向量。
+            </li>
+            <li>
+              <strong>单玩家标准手柄</strong
+              >（<code>@xiaobaibaifqy/jingchuanchu-input/gamepad</code>）：<code
+                >createGamepadInput(options, scope)</code
+              >
+              搭配 <code>StandardGamepadButton</code>，提供左右摇杆径向死区、按键
+              <code>down / pressed / released / value</code> 边沿检测、热插拔回调，以及
+              <code>setActive(false / true)</code> 暂停恢复时的防幽灵边沿机制。
+            </li>
+            <li>
+              <strong>指针锁定视角控制</strong
+              >（<code>@xiaobaibaifqy/jingchuanchu-input/pointer-lock</code>）：<code
+                >bindPointerLock(canvas, handlers, scope, options)</code
+              >
+              封装浏览器 Pointer Lock API，支持 <code>request()</code> /
+              <code>exit()</code>、灵敏度与单步增量上限（<code>sensitivity</code> /
+              <code>maxDelta</code>），在固定步调用 <code>consumeDelta()</code> 与
+              <code>consumeWheel()</code> 消费鼠标相对移动和滚轮缩放，适合第一/第三人称 3D 视角。
+            </li>
+          </ul>
+          <div class="code-block">
+            <div class="code-label">ts</div>
+            <pre><code>import { bindMultiTouch, computeVirtualStick } from '@xiaobaibaifqy/jingchuanchu-input/multitouch';
+import { createGamepadInput, StandardGamepadButton } from '@xiaobaibaifqy/jingchuanchu-input/gamepad';
+import { bindPointerLock } from '@xiaobaibaifqy/jingchuanchu-input/pointer-lock';
+
+const touch = bindMultiTouch(canvas, {
+  move(point) {
+    const stick = computeVirtualStick(point, 64, 0.15);
+    if (stick.active) movePlayer(stick.x, stick.y);
+  },
+}, context.scope);
+
+const gamepad = createGamepadInput({ deadzone: 0.15 }, context.scope);
+const pointerLock = bindPointerLock(canvas, {
+  onLockChange(locked) {
+    setCrosshairVisible(locked);
+  },
+}, context.scope, { sensitivity: 0.0025 });
+
+// 在固定逻辑步中读取
+const pad = gamepad.poll();
+if (pad.connected &amp;&amp; pad.buttons[StandardGamepadButton.A]?.pressed) jump();
+if (pointerLock.locked) {
+  const { dx, dy } = pointerLock.consumeDelta();
+  rotateCamera(dx, dy);
+}</code></pre>
+          </div>
+          <p>
+            所有输入控制器、选项与事件类型见 <a href="../api/input.html">输入 API</a>；需要搭配
+            2D/3D 渲染与拾取时可查阅 <a href="../api/renderer-2d.html">2D 渲染器 API</a> 与
+            <a href="../api/renderer-3d.html">3D 渲染器 API</a>。
+          </p>
           <p>
             此教程说明 API 使用，不代表浏览器手感、触控、后台恢复或性能已验收；这些仍按
             <a href="../engineering/workflow.html">人工验收清单</a> 记录。
@@ -429,7 +549,9 @@ game-canvas {
             ><a href="#页面拥有-gamecanvas">页面拥有 GameCanvas</a
             ><a href="#传入关卡参数与控制句柄">传入关卡参数与控制句柄</a
             ><a href="#动作-指针与虚拟按钮">动作、指针与虚拟按钮</a
-            ><a href="#时钟-缓动-暂停与离页">时钟、缓动、暂停与离页</a>
+            ><a href="#时钟-缓动-暂停与离页">时钟、缓动、暂停与离页</a
+            ><a href="#physics-2d-3d">2D 与 3D 碰撞解算及射线拾取</a
+            ><a href="#multitouch-gamepad-pointer-lock">多点触控、手柄与指针锁定输入</a>
           </nav>
           <div class="outline-note">
             <span>BUILD SOMETHING</span>

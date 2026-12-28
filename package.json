@@ -43,6 +43,7 @@
     "@xiaobaibaifqy/jingchuanchu-net": "^0.6.0",
     "@xiaobaibaifqy/jingchuanchu-net-server": "^0.6.0",
     "@xiaobaibaifqy/jingchuanchu-renderer-2d": "^0.6.0",
+    "@xiaobaibaifqy/jingchuanchu-renderer-3d": "^0.6.0",
     "@xiaobaibaifqy/jingchuanchu-app": "^0.6.0"
   },
   "devDependencies": {

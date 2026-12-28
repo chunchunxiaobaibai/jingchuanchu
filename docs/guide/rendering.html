@@ -115,6 +115,75 @@
           <p>从可运行代码开始，理解模块边界与完整接入流程。</p>
         </div>
         <article data-doc-content>
+          <h2 id="webgpu-2d">2D WebGPU 首选后端与自动降级</h2>
+          <p>
+            需要更高 2D 绘制吞吐时，可从
+            <code>@xiaobaibaifqy/jingchuanchu-renderer-2d/webgpu</code> 使用
+            <code>preparePreferredRendererFactory</code>。它会按严格顺序探测运行环境并在
+            <code>WebGPU → WebGL 2 → Canvas 2D</code>
+            之间自动降级，返回一个同步的 <code>createRenderer</code> 工厂，可直接交给
+            <code>GameCanvas</code>，不改变既有 Canvas 2D 默认行为。
+          </p>
+          <div class="code-block">
+            <div class="code-label">ts</div>
+            <pre><code>import { preparePreferredRendererFactory } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/webgpu';
+import { ActiveCamera2D, Camera2D, Sprite2D } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/features';
+
+const controller = new AbortController();
+const preferred = await preparePreferredRendererFactory({
+  powerPreference: 'high-performance',
+  textureTtlFrames: 180,
+  signal: controller.signal,
+});
+
+// preferred.backend 为 'webgpu' | 'webgl2' | 'canvas2d'
+const gameCanvasOptions = {
+  width: 960,
+  height: 540,
+  background: '#182031',
+  createRenderer: preferred.createRenderer,
+};
+
+// 精灵调色（tint）与加色发光（blendMode）在三后端保持语义一致
+world.set(fxEntity, Sprite2D, {
+  image: glowImage,
+  width: 64,
+  height: 64,
+  tint: '#ffcf6e',
+  blendMode: 'additive',
+  layer: 4,
+});
+
+// 注册 ActiveCamera2D 后，GameCanvas 自动透传相机并按屏幕空间 AABB 执行视锥剔除
+world.setResource(ActiveCamera2D, new Camera2D(0, 0, 1));
+
+// 退出页面或销毁宿主时释放异步申请的 GPU 设备
+scope.own(() =&gt; preferred.dispose());</code></pre>
+          </div>
+          <ul>
+            <li>
+              <strong>合批与资源回收</strong>：WebGPU 2D 后端采用 WGSL 4 顶点实例化展开与最多 8
+              个纹理槽位合批，支持纹理 TTL（<code>textureTtlFrames</code>）自动淘汰与
+              <code>device.lost</code> 监听；底层也可直接调用 <code>requestWebGPUDevice</code> 与
+              <code>createWebGPURenderer</code>。
+            </li>
+            <li>
+              <strong>调色与混合模式</strong>：<code>Sprite2D</code> 支持可选
+              <code>tint</code>（<code>#RRGGBB</code> / <code>#RRGGBBAA</code>）与
+              <code>blendMode: 'normal' | 'additive'</code>，WebGPU、WebGL 2 与 Canvas 2D
+              三后端同步生效。
+            </li>
+            <li>
+              <strong>视锥剔除（Frustum Culling）</strong>：传入 <code>Camera2D</code>（或在
+              <code>World</code> 中设置
+              <code>ActiveCamera2D</code
+              >）后，绘制遍历会自动跳过完全位于逻辑视口外的实体，降低大地图场景的提交开销。
+            </li>
+          </ul>
+          <p>
+            完整参数、诊断字段（<code>diagnostics</code>）与生命周期约定见
+            <a href="../api/renderer-2d.html">2D 渲染器 API</a>。
+          </p>
           <h2 id="webgl2">为现有游戏启用 WebGL 2</h2>
           <p>
             0.6.0 的默认后端仍为 Canvas
@@ -284,6 +353,112 @@ renderer.drawWorld(engine.world, camera);</code></pre>
               >transform</a
             >。
           </p>
+          <h2 id="sprite-animation-tilemap-bitmap-text">精灵状态机动画、瓦片地图与位图文字</h2>
+          <p>
+            除基础 <code>Animation2D</code> 外，<code>renderer-2d</code> 提供 3 个面向完整 2D
+            玩法的子入口，均基于 <code>Sprite2D</code> 与 <code>Transform2D</code>，可直接参与
+            WebGPU、WebGL 2 与 Canvas 2D 三后端合批：
+          </p>
+          <ul>
+            <li>
+              <strong>精灵帧动画状态机</strong
+              >（<code>@xiaobaibaifqy/jingchuanchu-renderer-2d/animation</code>）：使用
+              <code>SpriteAnimator2D</code>、<code>createSpriteAnimator</code>、<code
+                >playAnimation</code
+              >
+              与 <code>spriteAnimationModule</code>（或手动
+              <code>stepSpriteAnimations</code
+              >），支持多状态剪辑（<code>clips</code>）、逐帧时长（<code>frameDurations</code>）、播放倍速（<code>speed</code>）、单次播完回调（<code>onComplete</code>）与关键帧事件（<code
+                >events</code
+              >
+              / <code>onEvent</code>，单步跨越多帧时按序触发）。
+            </li>
+            <li>
+              <strong>瓦片地图与视口裁剪渲染</strong
+              >（<code>@xiaobaibaifqy/jingchuanchu-renderer-2d/tilemap</code>）：<code
+                >Tilemap2D</code
+              >
+              管理多图层紧凑网格、<code>worldToTile</code> / <code>tileToWorld</code>、<code
+                >getTile</code
+              >
+              / <code>setTile</code>、<code>isSolidTile</code> 以及扫掠式
+              <code>resolveRectCollision</code>；<code>TilemapRenderer</code> 绑定单个
+              <code>World</code>，每次通过 <code>sync(world, viewport)</code>
+              仅将当前视口内的可见瓦片同步到复用的精灵实体池，离开场景时调用
+              <code>dispose(world)</code>。
+            </li>
+            <li>
+              <strong>画布位图文字</strong
+              >（<code>@xiaobaibaifqy/jingchuanchu-renderer-2d/bitmap-text</code>）：通过
+              <code>createGridBitmapFont</code> 构建等格字图字体，<code>measureText</code>
+              计算多行尺寸，<code>BitmapTextPool.setText(world, options)</code>
+              复用精灵实体池绘制对齐文本（支持
+              <code>align</code
+              >、<code>scale</code>、<code>tint</code>、<code>blendMode</code>、<code
+                >letterSpacing</code
+              >
+              与 <code>lineSpacing</code>），适合伤害跳字、计分板与像素 HUD。
+            </li>
+          </ul>
+          <div class="code-block">
+            <div class="code-label">ts</div>
+            <pre><code>import {
+  SpriteAnimator2D,
+  createSpriteAnimator,
+  playAnimation,
+  spriteAnimationModule,
+} from '@xiaobaibaifqy/jingchuanchu-renderer-2d/animation';
+import { Tilemap2D, TilemapRenderer } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/tilemap';
+import {
+  BitmapTextPool,
+  createGridBitmapFont,
+} from '@xiaobaibaifqy/jingchuanchu-renderer-2d/bitmap-text';
+
+// 1) 状态机动画
+engine.install([
+  spriteAnimationModule({
+    onEvent({ entity, event }) {
+      if (event === 'hit') triggerAttack(entity);
+    },
+    onComplete({ entity, state }) {
+      if (state === 'attack') playAnimation(world.require(entity, SpriteAnimator2D), 'idle');
+    },
+  }),
+]);
+world.set(
+  hero,
+  SpriteAnimator2D,
+  createSpriteAnimator(
+    {
+      idle: { frames: idleFrames, fps: 6, loop: true },
+      attack: { frames: atkFrames, fps: 12, loop: false, events: { 2: 'hit' } },
+    },
+    'idle',
+  ),
+);
+
+// 2) 瓦片地图视口同步与防穿墙碰撞
+const map = new Tilemap2D({
+  width: 64,
+  height: 32,
+  tileWidth: 32,
+  tileHeight: 32,
+  tileset: { image: tilesetImage, tileWidth: 32, tileHeight: 32, columns: 8 },
+  layers: [{ name: 'ground', data: groundGids, solid: true, layer: 0 }],
+});
+const mapRenderer = new TilemapRenderer(map);
+mapRenderer.sync(world, { x: camera.x, y: camera.y, width: 960, height: 540 });
+const moved = map.resolveRectCollision(px, py, 24, 32, vx * delta, vy * delta);
+
+// 3) 复用实体池的画布位图文字
+const font = createGridBitmapFont(fontImage, '0123456789:+-%', 16, 16, { columns: 14 });
+const scoreText = new BitmapTextPool();
+scoreText.setText(world, { font, text: 'SCORE: 1280', x: 24, y: 20, scale: 1.5, layer: 10 });</code></pre>
+          </div>
+          <p>
+            三个子入口的完整类型签名与边界校验见
+            <a href="../api/renderer-2d.html">2D 渲染器 API</a>。
+          </p>
           <h2 id="场景生命周期">场景生命周期</h2>
           <p>
             从 <code>@xiaobaibaifqy/jingchuanchu-core/scenes</code> 引用 SceneManager，仍不增加 npm
@@ -346,6 +521,154 @@ await scenes.switchTo({
             Entity handle，使用前检查 World.isAlive；复用 index 的新 generation
             不会误判为原碰撞。检测不自动移动实体或提供刚体响应。
           </p>
+          <h2 id="renderer-3d">独立 3D WebGPU 渲染与 2D/3D 交织</h2>
+          <p>
+            3D 渲染通过独立包 <code>@xiaobaibaifqy/jingchuanchu-renderer-3d</code> 演进，以 WebGPU
+            作为主力后端，与 <code>renderer-2d</code> 平级解耦且零互相依赖，复用同一套
+            <code>ecs</code>、<code>core</code>、<code>app</code> 与 <code>input</code> 生态。
+          </p>
+          <div class="code-block">
+            <div class="code-label">ts</div>
+            <pre><code>import {
+  ActiveCamera3D,
+  AmbientLight3D,
+  Billboard3D,
+  Camera3D,
+  DirectionalLight3D,
+  Mesh3D,
+  Transform3D,
+  createBoxGeometry,
+  instantiateGltf,
+  parseGlb,
+  prepareWebGPU3DRendererFactory,
+} from '@xiaobaibaifqy/jingchuanchu-renderer-3d';
+
+const factory = await prepareWebGPU3DRendererFactory({ powerPreference: 'high-performance' });
+const renderer = factory.create(canvas, 960, 540, Math.min(window.devicePixelRatio || 1, 2));
+
+const camera = new Camera3D({ x: 0, y: 6, z: 12, targetY: 1, fov: Math.PI / 3 });
+world.setResource(ActiveCamera3D, camera);
+
+// 环境光与方向光
+const light = world.create();
+world.set(light, AmbientLight3D, { color: '#9ab4ff', intensity: 0.35 });
+world.set(light, DirectionalLight3D, { dirX: -0.6, dirY: -1, dirZ: -0.4, color: '#fff5e0', intensity: 1.1 });
+
+// 共享同一 MeshGeometry 的不透明 Mesh3D 会自动通过 GPU 实例化合批
+const cubeGeo = createBoxGeometry(1, 1, 1);
+for (let i = 0; i &lt; 100; i++) {
+  const block = world.create();
+  world.set(block, Transform3D, { x: (i % 10) * 2 - 9, y: 0.5, z: Math.floor(i / 10) * 2 - 9 });
+  world.set(block, Mesh3D, { geometry: cubeGeo, material: { color: '#58b4ff', shininess: 32 } });
+}
+
+// 参与真实 3D 深度遮挡的 2D 精灵（Billboard3D）
+const aura = world.create();
+world.set(aura, Transform3D, { x: 0, y: 2.2, z: 0 });
+world.set(aura, Billboard3D, {
+  image: glowSprite,
+  width: 1.8,
+  height: 1.8,
+  mode: 'spherical',
+  blendMode: 'additive',
+  tint: '#80e5ff',
+});
+
+// 零外部依赖解析 GLB 2.0 并实例化到 ECS
+const gltfScene = parseGlb(glbArrayBuffer);
+instantiateGltf(world, gltfScene, { x: 0, y: 0, z: -4, scale: 1.2 });
+
+renderer.clear('#0e1424');
+renderer.drawWorld(world); // 自动读取 ActiveCamera3D</code></pre>
+          </div>
+          <ul>
+            <li>
+              <strong>场景组件与裁剪</strong>：<code>Transform3D</code>
+              支持父子层级与四元数/欧拉旋转；<code>Camera3D</code>
+              支持透视（<code>perspective</code>）与正交（<code>orthographic</code>）投影、WebGPU
+              <code>[0, 1]</code> 深度映射及 6 平面视锥裁剪；光照由
+              <code>DirectionalLight3D</code> 与 <code>AmbientLight3D</code> 驱动，材质支持
+              <code>color</code
+              >、<code>texture</code>、<code>opacity</code>、<code>doubleSided</code>、<code
+                >unlit</code
+              >
+              与高光参数（<code>shininess</code> / <code>specularStrength</code>）。
+            </li>
+            <li>
+              <strong>GPU 实例化合批（GPU Instancing）</strong>：具有相同
+              <code>MeshGeometry</code>、纹理与双面设置的不透明 <code>Mesh3D</code>
+              由管线自动打包进只读 Storage Buffer 合并提交，显著降低 DrawCall（可通过
+              <code>renderer.lastDrawCalls</code> 与 <code>renderer.lastCulledCount</code> 观测）。
+            </li>
+            <li>
+              <strong>GLB 2.0 加载</strong>：<code
+                >@xiaobaibaifqy/jingchuanchu-renderer-3d/gltf</code
+              >
+              提供零外部依赖的 <code>parseGlb</code> 与 <code>instantiateGltf</code>，不依赖 Node
+              <code>Buffer</code>，可在纯浏览器包直接消费。
+            </li>
+          </ul>
+          <h3 id="interop-2d-3d">2D 与 3D 交织的 4 种标准模式</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>模式</th>
+                  <th>适用场景</th>
+                  <th>接入方式</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>1. 画布宿主 + DOM HUD</strong></td>
+                  <td>主界面、血条、背包、技能栏、暂停菜单与结算弹窗</td>
+                  <td>
+                    在页面内挂载 3D 渲染画布（或配合 <code>GameCanvas</code> 宿主模式），UI
+                    由应用层响应式组件叠加渲染；暂停仅冻结玩法循环，HUD 持续响应。
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong
+                      >2. <code>worldToScreen</code> / <code>screenToRay</code> 坐标互转</strong
+                    >
+                  </td>
+                  <td>3D 目标头顶标牌、任务指引图标、鼠标点选与地面寻路</td>
+                  <td>
+                    用 <code>camera.worldToScreen(point, viewport)</code> 投影 3D 坐标为 2D
+                    逻辑像素（检查 <code>visible</code> 过滤相机背面与屏外点）；用
+                    <code>camera.screenToRay(x, y, viewport)</code> 配合
+                    <code>raycast3D</code> 完成精确拾取。
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>3. 深度遮挡 <code>Billboard3D</code></strong>
+                  </td>
+                  <td>粒子火花、发光光环、纸片角色（HD-2D）与世界内血条</td>
+                  <td>
+                    使用 <code>@xiaobaibaifqy/jingchuanchu-renderer-3d/billboard</code>，支持
+                    <code>spherical</code> / <code>cylindrical</code> 模式、图集
+                    <code>frame</code> 与 <code>additive</code> 混合，直接共享 3D
+                    深度缓冲完成真实前后遮挡。
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>4. 可选双画布叠加（Dual-Canvas）</strong></td>
+                  <td>全屏 2D 矢量战术指示、雷达小地图或独立 2D Canvas 过场特效</td>
+                  <td>
+                    在 3D WebGPU 画布上方叠加一层透明背景的 2D 画布（CSS
+                    <code>pointer-events: none</code>），两套渲染器各自运行且保持包级零依赖。
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            完整 3D 数学、内置几何体、管线选项与子入口详见
+            <a href="../api/renderer-3d.html">3D 渲染器 API</a>；2D 渲染能力见
+            <a href="../api/renderer-2d.html">2D 渲染器 API</a>。
+          </p>
           <h2 id="网络可选策略">网络可选策略</h2>
           <p>
             BrowserConnection 与 networkModule
@@ -405,10 +728,13 @@ await scenes.switchTo({
         <div class="outline-inner">
           <h2>本页目录</h2>
           <nav>
-            <a href="#webgl2">为现有游戏启用 WebGL 2</a
+            <a href="#webgpu-2d">2D WebGPU 首选后端与自动降级</a
+            ><a href="#webgl2">为现有游戏启用 WebGL 2</a
             ><a href="#调度-诊断与错误">调度、诊断与错误</a><a href="#资源与取消">资源与取消</a
             ><a href="#transform-camera-sprite-animation">Transform、Camera、Sprite、Animation</a
+            ><a href="#sprite-animation-tilemap-bitmap-text">精灵状态机动画、瓦片地图与位图文字</a
             ><a href="#场景生命周期">场景生命周期</a><a href="#基础碰撞">基础碰撞</a
+            ><a href="#renderer-3d">独立 3D WebGPU 渲染与 2D/3D 交织</a
             ><a href="#网络可选策略">网络可选策略</a>
           </nav>
           <div class="outline-note">

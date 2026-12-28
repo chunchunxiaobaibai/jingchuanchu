@@ -287,3 +287,16 @@ Batch 2 实际验证：`npm run typecheck`（0 errors）、32/32 定向与回归
 | [x] | B3-06 单玩家标准手柄输入 | 新增 `@xiaobaibaifqy/jingchuanchu-input/gamepad`（`GamepadInput`、`createGamepadInput`、`StandardGamepadButton`），支持标准映射、径向死区、按键边沿、热插拔与暂停恢复 |
 
 Batch 3 实际验证：`npm run typecheck`（0 errors）、`npm run build:packages`（10/10 包构建通过）、47/47 定向与回归测试通过（`sprite-animation`、`physics-2d`、`tilemap-and-text`、`input-multitouch-gamepad`、`collision`、`webgpu`、`webgl2`、`pvz-example`）、原生 Node ESM 消费 6 个新子入口全部通过。未执行真实浏览器、移动端真机触控或实体手柄硬件验收。
+
+## 3D 独立渲染包迭代（M1–M4，WebGPU 主力后端，与 2D 零破坏解耦）
+
+新增与 `renderer-2d` 平级的独立包 `@xiaobaibaifqy/jingchuanchu-renderer-3d` 与 `@xiaobaibaifqy/jingchuanchu-input/pointer-lock`，完成 M1–M4 全周期实现、审查自修复闭环与 PC 浏览器实机验证：
+
+| 状态 | 阶段 | 核心交付与审查闭环结果 |
+| --- | --- | --- |
+| [x] | M1 核心数学、几何体与 WebGPU 3D 管线 | `math.ts`、`primitives.ts`、`features.ts`、`webgpu-types.ts`、`webgpu-pipeline.ts`、`webgpu.ts`；PC 浏览器实测通过（0 报错）；Neon 审查发现 1 P1 + 5 P2 全部修复并补充 13 条回归测试 |
+| [x] | M2 2D/3D 交织、3D 物理与 PointerLock | `billboard.ts`（深度缓冲共享与 `additive` 惰性管线）、`physics-3d.ts`（MTV / 防穿薄墙扫掠 / `raycast3D` 拾取）、`input/pointer-lock.ts`；Neon 审查 0 P1 + 4 P2 全部修复并补充 28 条回归测试 |
+| [x] | M3 glTF/GLB 加载器与 GPU 实例化合批 | `gltf.ts`（零依赖 GLB 2.0 解析与 `instantiateGltf`）、`webgpu-pipeline.ts` + `webgpu.ts`（只读 Storage Buffer 自动合批，100 个同几何体仅 1 次 DrawCall）；Neon 审查 0 P1 + 3 P2 全部修复，移除 Node `Buffer` 依赖保证浏览器纯包构建 |
+| [x] | M4 全能力 3D+2D 混合可玩示例与全仓验收 | `examples/demo-3d/` 串联 M1–M3 全部能力；PC 桌面浏览器实测 73 个 3D 实体仅 17 DrawCalls、GLB 水晶碑、加色 `Billboard3D`、WASD+Space 移动跳跃、射线点选收集与重置全部通过且 0 报错 |
+
+3D M1–M4 最终全量验证：`npm run typecheck`（0 errors）、`npm run build:packages`（11/11 包全部通过）、51/51 3D 与架构边界单元测试通过、`npm run docs:build` & `npm run docs:check`（51 页 / 38 个包入口 / 617 项公开导出通过）、`examples/demo-3d` Vite 静态构建与 PC 浏览器 WebGPU 实机验证通过。移动端真机测试留待后续。

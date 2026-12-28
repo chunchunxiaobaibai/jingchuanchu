@@ -174,3 +174,14 @@ npx tsx --conditions=source --test tests/router.test.ts tests/router-loading.tes
 ## 历史清理边界
 
 删除已被 SPEC 取代的长篇 RFC、旧项目结构规格、旧审查方向和重复的已完成任务清单。0.4.0 的 API 使用手册、更新/验证记录与已发布附件继续保留，它们描述已存在的行为，不再用来约束下一版架构。AGENTS 仅保留有效工作约定并指向 SPEC，不重复存放框架设计。
+
+## 独立 3D 渲染包迭代：M1–M4
+
+依据工作约定，在不修改既有 2D 内核且保持 `renderer-2d` 与 `renderer-3d` 零互相依赖的前提下，通过独立包 `@xiaobaibaifqy/jingchuanchu-renderer-3d`（WebGPU 主力后端）与 `@xiaobaibaifqy/jingchuanchu-input/pointer-lock` 分四个里程碑增量交付 3D 渲染与 2D/3D 混合能力；详细完成状态与审查回归记录见 [todo](todo.md)，公开接口见 [3D 渲染器 API](../docs/api/renderer-3d.html)。
+
+| 顺序 | 里程碑 | 主要范围 | 验证门槛 |
+| --- | --- | --- | --- |
+| M1 | 核心数学、几何体与 WebGPU 3D 管线 | `renderer-3d/math.ts`、`primitives.ts`、`features.ts`、`webgpu-types.ts`、`webgpu-pipeline.ts`、`webgpu.ts` | 右手系矩阵/视锥裁剪单测、WebGPU 3D 深度与光照渲染及 PC 浏览器实机验证 |
+| M2 | 2D/3D 交织、3D 物理与指针锁定 | `renderer-3d/billboard.ts`、`physics-3d.ts`、`input/pointer-lock.ts` | 深度遮挡 `Billboard3D`、防穿薄墙 `moveAndSlide3D`、`raycast3D` 拾取与 `bindPointerLock` 定向测试 |
+| M3 | glTF/GLB 加载器与 GPU 实例化合批 | `renderer-3d/gltf.ts`、`webgpu-pipeline.ts`、`webgpu.ts` | 零外部依赖 GLB 2.0 解析/实例化、只读 Storage Buffer 自动合批及纯浏览器无 Node `Buffer` 依赖校验 |
+| M4 | 全能力混合示例与文档/全仓验收 | `examples/demo-3d`、完整 3D 示例及文档站更新 | `typecheck`、11 包独立构建、3D 与架构边界单测、`docs:build` / `docs:check` 与桌面浏览器实机验证 |

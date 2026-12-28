@@ -16,7 +16,7 @@ function run(command: string, args: string[], directory: string): void {
 }
 for (const selection of [
   ['ecs', 'core'],
-  ['ecs', 'core', 'browser', 'input', 'renderer-2d', 'assets'],
+  ['ecs', 'core', 'browser', 'input', 'renderer-2d', 'renderer-3d', 'assets'],
 ]) {
   const directory = await mkdtemp(join(tmpdir(), 'xiaobaibaifqy-jingchuanchu-consumer-'));
   try {
@@ -73,6 +73,22 @@ featureEngine.install([animationModule()]);featureEngine.start();featureEngine.a
 if(featureEngine.world.require(sprite,Sprite2D).frame?.x!==16)throw new Error('Packaged animation failed');
 if(detectCollisions(featureEngine.world).length!==0)throw new Error('Packaged collision failed');
 if(new Camera2D(10,0,2).screenToWorld({x:20,y:0}).x!==20)throw new Error('Packaged camera failed');
+import { preparePreferredRendererFactory } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/webgpu';
+import { spriteAnimationModule } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/animation';
+import { moveAndSlide, raycast2D } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/physics';
+import { Tilemap2D } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/tilemap';
+import { BitmapTextPool } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/bitmap-text';
+import { bindMultiTouch } from '@xiaobaibaifqy/jingchuanchu-input/multitouch';
+import { createGamepadInput } from '@xiaobaibaifqy/jingchuanchu-input/gamepad';
+import { bindPointerLock } from '@xiaobaibaifqy/jingchuanchu-input/pointer-lock';
+import { Camera3D, createBoxGeometry, createWebGPU3DRenderer } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';
+import { Billboard3D } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/billboard';
+import { moveAndSlide3D, raycast3D } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/physics';
+import { parseGlb, instantiateGltf } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/gltf';
+if (![preparePreferredRendererFactory, spriteAnimationModule, moveAndSlide, raycast2D, Tilemap2D, BitmapTextPool, bindMultiTouch, createGamepadInput, bindPointerLock, createWebGPU3DRenderer, moveAndSlide3D, raycast3D, parseGlb, instantiateGltf].every(v => typeof v === 'function')) throw new Error('Missing new 2D/3D subpath export');
+if (!Billboard3D || createBoxGeometry(1, 1, 1).indexCount !== 36) throw new Error('Packaged 3D primitives failed');
+const cam3d = new Camera3D({ x: 0, y: 2, z: 5 });
+if (!cam3d.worldToScreen({ x: 0, y: 0, z: 0 }, { width: 800, height: 600 }).visible) throw new Error('Packaged Camera3D failed');
 const assets=new AssetCache(async(url:string)=>url);const lease=assets.retain('sprite');await lease.promise;assets.clear();if(assets.getStatus('sprite')!=='ready')throw new Error('Packaged retain failed');lease.release();assets.dispose();featureEngine.dispose();`
     : ''
 }

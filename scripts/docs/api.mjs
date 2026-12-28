@@ -31,6 +31,11 @@ const guidance = {
     'guide/engine-modules.html',
   ],
   'renderer-2d': ['2D 渲染', 'Canvas、形状、精灵、变换、相机与动画。', 'guide/rendering.html'],
+  'renderer-3d': [
+    '3D 渲染',
+    'WebGPU 3D 网格光照、深度缓冲、实例化合批、Billboard3D、3D 碰撞拾取与 glTF/GLB 加载。',
+    'guide/rendering.html',
+  ],
   input: ['键盘与指针', '键盘状态、指针捕获和模块化输入接入。', 'guide/gameplay.html'],
   assets: [
     '资源缓存',

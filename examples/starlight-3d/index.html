@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>星轨突围 · Starlight Dash 3D | 镜川初 WebGPU 3D</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <div class="stage" id="stage">
+        <canvas id="canvas"></canvas>
+
+        <!-- 3D→2D 投影层：敌人血条、Boss 标签、跃迁门提示与伤害/得分飘字 -->
+        <div class="overlay" id="overlay" aria-hidden="true"></div>
+
+        <!-- 瞄准准星（指针锁定模式激活） -->
+        <div class="crosshair" id="crosshair" aria-hidden="true"></div>
+
+        <!-- 顶部战斗 HUD -->
+        <header class="hud-top hidden" id="hud-top">
+          <div class="hud-group hud-left">
+            <div class="hp-panel">
+              <span class="hud-label">护盾生命</span>
+              <div class="hp-bars" id="hp-bars" aria-label="生命值"></div>
+            </div>
+            <div class="ability-panel">
+              <div class="ability-pill" id="dash-pill">
+                <span>SHIFT 冲刺</span>
+                <div class="ability-track"><div class="ability-fill" id="dash-fill"></div></div>
+              </div>
+              <div class="ability-pill" id="jump-pill">二段跳：2/2</div>
+            </div>
+          </div>
+
+          <div class="hud-group hud-center">
+            <div class="level-title-row">
+              <span class="level-badge" id="level-name">第一关 · 霓虹前哨</span>
+              <span class="score-pill" id="score-pill">SCORE 0</span>
+              <span class="combo-pill hidden" id="combo-pill">×2 COMBO</span>
+            </div>
+            <div class="objective-text" id="objective-text">
+              收集星核 0/5 · 击毁哨兵 0/3
+            </div>
+            <div class="boss-bar hidden" id="boss-bar">
+              <div class="boss-bar-head">
+                <span id="boss-name">星核守护者 · APEX-09</span>
+                <span id="boss-hp-text">200 / 200</span>
+              </div>
+              <div class="boss-track">
+                <div class="boss-fill" id="boss-fill"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-group hud-right">
+            <div class="telemetry-pill" id="telemetry">WebGPU 3D · 初始化中...</div>
+            <div class="hud-buttons">
+              <button type="button" class="hud-btn" id="mute-btn" title="静音切换">音效：开</button>
+              <button type="button" class="hud-btn" id="lock-btn" title="鼠标指针锁定">锁定视角</button>
+              <button type="button" class="hud-btn" id="pause-btn" title="暂停 (P)">暂停</button>
+            </div>
+          </div>
+        </header>
+
+        <!-- 底部快捷操控提示 -->
+        <div class="hud-footer hidden" id="hud-footer">
+          WASD / 方向键移动 · 空格二段跳 · Shift 冲刺 · 左键或 F 射击 · 拖拽 / 锁定转动视角 · 滚轮缩放 · P 暂停
+        </div>
+
+        <!-- 开始界面 -->
+        <section class="modal-backdrop" id="menu-overlay">
+          <div class="modal-card menu-card">
+            <div class="eyebrow">JINGCHUANCHU 3D · WEBGPU ACTION ARENA</div>
+            <h1 class="game-title">星轨突围 <span>Starlight Dash 3D</span></h1>
+            <p class="game-lead">
+              在霓虹科幻竞技场中高速机动、二段跳闪避弹幕，使用 3D 射线激光击毁哨兵与 GLB 守护核心 Boss。
+            </p>
+
+            <div class="level-grid" id="level-grid" role="radiogroup" aria-label="选择关卡"></div>
+
+            <div class="modal-actions">
+              <button type="button" class="btn-primary" id="start-btn">开始出击</button>
+              <button type="button" class="btn-secondary" id="menu-mute-btn">音效：开</button>
+            </div>
+
+            <div class="controls-strip">
+              <span><b>WASD / 方向键</b> 移动</span>
+              <span><b>Space</b> 二段跳</span>
+              <span><b>Shift</b> 冲刺无敌</span>
+              <span><b>鼠标左键 / F</b> 激光射击</span>
+              <span><b>拖拽 / 锁定</b> 旋转视角</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 暂停界面 -->
+        <section class="modal-backdrop hidden" id="pause-overlay">
+          <div class="modal-card compact-card">
+            <div class="eyebrow">SYSTEM PAUSED</div>
+            <h2>任务已暂停</h2>
+            <p class="modal-desc" id="pause-summary">随时返回战局或重新挑战当前关卡。</p>
+            <div class="modal-actions">
+              <button type="button" class="btn-primary" id="resume-btn">继续战斗</button>
+              <button type="button" class="btn-secondary" id="pause-restart-btn">重玩本关</button>
+              <button type="button" class="btn-ghost" id="pause-menu-btn">返回主菜单</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 关卡突破 / 胜利 / 战败结算界面 -->
+        <section class="modal-backdrop hidden" id="result-overlay">
+          <div class="modal-card compact-card">
+            <div class="eyebrow" id="result-eyebrow">STAGE CLEAR</div>
+            <h2 id="result-title">跃迁成功！</h2>
+            <p class="modal-desc" id="result-desc"></p>
+            <div class="result-stats">
+              <div class="stat-box">
+                <span class="stat-label">本局得分</span>
+                <strong id="result-score">0</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">最高纪录</span>
+                <strong id="result-high">0</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">用时</span>
+                <strong id="result-time">0.0s</strong>
+              </div>
+            </div>
+            <div class="modal-actions">
+              <button type="button" class="btn-primary" id="result-primary-btn">下一关</button>
+              <button type="button" class="btn-secondary" id="result-secondary-btn">重新挑战</button>
+              <button type="button" class="btn-ghost" id="result-menu-btn">返回主菜单</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- WebGPU 不可用降级提示 -->
+        <section class="modal-backdrop hidden" id="error-overlay">
+          <div class="modal-card compact-card">
+            <div class="eyebrow">WEBGPU UNAVAILABLE</div>
+            <h2>当前浏览器不支持 WebGPU 3D</h2>
+            <p class="modal-desc" id="error-text"></p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

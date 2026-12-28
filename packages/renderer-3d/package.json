@@ -1,0 +1,91 @@
+{
+  "name": "@xiaobaibaifqy/jingchuanchu-renderer-3d",
+  "version": "0.6.0",
+  "description": "Jingchuanchu (镜川初) TypeScript engine WebGPU renderer-3d module",
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "source": {
+        "types": "./index.ts",
+        "default": "./index.ts"
+      },
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./math": {
+      "source": {
+        "types": "./math.ts",
+        "default": "./math.ts"
+      },
+      "types": "./dist/math.d.ts",
+      "default": "./dist/math.js"
+    },
+    "./features": {
+      "source": {
+        "types": "./features.ts",
+        "default": "./features.ts"
+      },
+      "types": "./dist/features.d.ts",
+      "default": "./dist/features.js"
+    },
+    "./primitives": {
+      "source": {
+        "types": "./primitives.ts",
+        "default": "./primitives.ts"
+      },
+      "types": "./dist/primitives.d.ts",
+      "default": "./dist/primitives.js"
+    },
+    "./webgpu": {
+      "source": {
+        "types": "./webgpu.ts",
+        "default": "./webgpu.ts"
+      },
+      "types": "./dist/webgpu.d.ts",
+      "default": "./dist/webgpu.js"
+    },
+    "./billboard": {
+      "source": {
+        "types": "./billboard.ts",
+        "default": "./billboard.ts"
+      },
+      "types": "./dist/billboard.d.ts",
+      "default": "./dist/billboard.js"
+    },
+    "./physics": {
+      "source": {
+        "types": "./physics-3d.ts",
+        "default": "./physics-3d.ts"
+      },
+      "types": "./dist/physics-3d.d.ts",
+      "default": "./dist/physics-3d.js"
+    },
+    "./gltf": {
+      "source": {
+        "types": "./gltf.ts",
+        "default": "./gltf.ts"
+      },
+      "types": "./dist/gltf.d.ts",
+      "default": "./dist/gltf.js"
+    }
+  },
+  "files": [
+    "dist",
+    "*.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@xiaobaibaifqy/jingchuanchu-core": "^0.6.0",
+    "@xiaobaibaifqy/jingchuanchu-ecs": "^0.6.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

@@ -1,0 +1,3482 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=1280" />
+    <title>3D 渲染 | 镜川初文档</title>
+    <meta
+      name="description"
+      content="WebGPU 3D 网格光照、深度缓冲、实例化合批、Billboard3D、3D 碰撞拾取与 glTF/GLB 加载。"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="../assets/logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../assets/docs.css" />
+    <script src="../assets/theme.js"></script>
+    <script src="../assets/search-index.js" defer></script>
+    <script src="../assets/docs.js" defer></script>
+  </head>
+  <body data-base="../" data-page="api/renderer-3d.html" class="article-page">
+    <a class="skip-link" href="#main-content">跳转到内容</a>
+    <header class="topbar">
+      <a class="brand" href="../index.html"
+        ><img src="../assets/logo.svg" alt="" width="30" height="30" /><span
+          >镜川初<small>JINGCHUANCHU</small></span
+        ><span class="version">0.6.0</span></a
+      ><button class="search-trigger" type="button" data-open-search>
+        <span aria-hidden="true">⌕</span> 搜索文档 <kbd>Ctrl K</kbd>
+      </button>
+      <nav aria-label="顶部导航">
+        <a href="../guide/quick-start.html">指南</a
+        ><a href="../api/index.html" aria-current="page">API</a
+        ><a href="../engineering/project-structure.html">工程</a>
+      </nav>
+      <span class="header-divider"></span
+      ><button id="theme-toggle" type="button" aria-label="切换深浅主题" title="切换深浅主题">
+        ◐</button
+      ><a
+        class="source-link"
+        href="https://github.com/chunchunxiaobaibai/jingchuanchu"
+        target="_blank"
+        rel="noopener noreferrer"
+        >GitHub ↗</a
+      >
+    </header>
+    <aside class="sidebar" aria-label="文档导航">
+      <div class="sidebar-heading">开发者手册 <span>DOCS</span></div>
+      <nav>
+        <section>
+          <h2>API 参考</h2>
+          <a href="../api/index.html">API 参考</a
+          ><a href="../api/application-contracts.html">应用 API 使用契约</a>
+        </section>
+        <section>
+          <h2>按包查阅</h2>
+          <a href="../api/app.html">应用与游戏能力</a><a href="../api/core.html">引擎与作用域</a
+          ><a href="../api/ecs.html">实体与组件</a><a href="../api/browser.html">浏览器运行</a
+          ><a href="../api/renderer-2d.html">2D 渲染</a
+          ><a href="../api/renderer-3d.html" class="selected" aria-current="page">3D 渲染</a
+          ><a href="../api/input.html">键盘与指针</a><a href="../api/assets.html">资源缓存</a
+          ><a href="../api/net.html">网络客户端</a><a href="../api/net-server.html">网络服务端</a
+          ><a href="../api/tooling.html">CLI 与构建工具</a>
+        </section>
+        <details>
+          <summary>模块契约 <span>16</span></summary>
+          <a href="../specs/access-policy.html">权限策略与路由集成</a
+          ><a href="../specs/application-services.html">应用和作用域</a
+          ><a href="../specs/asset-loading.html">分组资源加载与持有</a
+          ><a href="../specs/audio.html">背景音乐、音效与音量</a
+          ><a href="../specs/auth-session.html">可选账号会话适配</a
+          ><a href="../specs/canvas-host.html">页面内的 2D 游戏能力</a
+          ><a href="../specs/component-model.html">组件、模板与绑定</a
+          ><a href="../specs/game-feedback.html">游戏计时和反馈缓动</a
+          ><a href="../specs/page-router.html">导航、懒加载和预加载</a
+          ><a href="../specs/project-tooling.html">项目、代码生成和构建</a
+          ><a href="../specs/reactive-core.html">响应式基础</a
+          ><a href="../specs/reference-game.html">完整轻量 2D 游戏与交付</a
+          ><a href="../specs/save-data.html">游戏进度和偏好</a
+          ><a href="../specs/state-store.html">按业务共享状态</a
+          ><a href="../specs/theme-assets.html">主题与语义资源</a
+          ><a href="../specs/viewport-input.html">画布尺寸、坐标与输入动作</a>
+        </details>
+      </nav>
+      <div class="sidebar-footer">
+        <span class="status-dot"></span> 网页 2D · 原生 TypeScript<small
+          >清晰构建，自由创造。</small
+        >
+      </div>
+    </aside>
+    <div class="workspace">
+      <main id="main-content" tabindex="-1">
+        <div class="breadcrumb"><a href="../index.html">文档</a><span>/</span><span>API</span></div>
+        <div class="page-heading">
+          <p class="eyebrow">API REFERENCE</p>
+          <h1>3D 渲染</h1>
+          <p>
+            WebGPU 3D 网格光照、深度缓冲、实例化合批、Billboard3D、3D 碰撞拾取与 glTF/GLB 加载。
+          </p>
+        </div>
+        <article data-doc-content>
+          <p class="lead">
+            WebGPU 3D 网格光照、深度缓冲、实例化合批、Billboard3D、3D 碰撞拾取与 glTF/GLB 加载。
+          </p>
+          <aside class="callout">
+            <strong>使用方式</strong>
+            <p>
+              先阅读<a href="../guide/rendering.html">接入指南</a
+              >，再查阅下方当前源码的导出签名。类型名称对应所属入口；源码位置按仓库相对路径标注。应用语义详见<a
+                href="application-contracts.html"
+                >应用 API 使用契约</a
+              >。
+            </p>
+          </aside>
+          <section class="api-entry">
+            <h2 id="root">@xiaobaibaifqy/jingchuanchu-renderer-3d</h2>
+            <p><span class="tag">91 项导出</span></p>
+            <div class="symbol-index">
+              <a href="#root-computeBillboardMatrix">computeBillboardMatrix</a
+              ><a href="#root-createBillboardQuadGeometry">createBillboardQuadGeometry</a
+              ><a href="#root-createBoxGeometry">createBoxGeometry</a
+              ><a href="#root-createCylinderGeometry">createCylinderGeometry</a
+              ><a href="#root-createPlaneGeometry">createPlaneGeometry</a
+              ><a href="#root-createSphereGeometry">createSphereGeometry</a
+              ><a href="#root-createTransform3DResolver">createTransform3DResolver</a
+              ><a href="#root-createWebGPU3DRenderer">createWebGPU3DRenderer</a
+              ><a href="#root-detectCollisionContacts3D">detectCollisionContacts3D</a
+              ><a href="#root-extractFrustum">extractFrustum</a
+              ><a href="#root-instantiateGltf">instantiateGltf</a
+              ><a href="#root-isSphereInFrustum">isSphereInFrustum</a
+              ><a href="#root-mat4ComposeTRS">mat4ComposeTRS</a
+              ><a href="#root-mat4Identity">mat4Identity</a><a href="#root-mat4Invert">mat4Invert</a
+              ><a href="#root-mat4LookAt">mat4LookAt</a><a href="#root-mat4Multiply">mat4Multiply</a
+              ><a href="#root-mat4Orthographic">mat4Orthographic</a
+              ><a href="#root-mat4Perspective">mat4Perspective</a
+              ><a href="#root-mat4TransformDirection">mat4TransformDirection</a
+              ><a href="#root-mat4TransformPoint">mat4TransformPoint</a
+              ><a href="#root-mat4Transpose">mat4Transpose</a
+              ><a href="#root-moveAndSlide3D">moveAndSlide3D</a><a href="#root-parseGlb">parseGlb</a
+              ><a href="#root-prepareWebGPU3DRendererFactory">prepareWebGPU3DRendererFactory</a
+              ><a href="#root-quatFromAxisAngle">quatFromAxisAngle</a
+              ><a href="#root-quatFromEuler">quatFromEuler</a
+              ><a href="#root-quatIdentity">quatIdentity</a
+              ><a href="#root-quatMultiply">quatMultiply</a
+              ><a href="#root-quatNormalize">quatNormalize</a><a href="#root-raycast3D">raycast3D</a
+              ><a href="#root-requestWebGPU3DDevice">requestWebGPU3DDevice</a
+              ><a href="#root-vec3">vec3</a><a href="#root-vec3Add">vec3Add</a
+              ><a href="#root-vec3Cross">vec3Cross</a><a href="#root-vec3Dot">vec3Dot</a
+              ><a href="#root-vec3Length">vec3Length</a
+              ><a href="#root-vec3Normalize">vec3Normalize</a><a href="#root-vec3Scale">vec3Scale</a
+              ><a href="#root-vec3Sub">vec3Sub</a><a href="#root-Camera3D">Camera3D</a
+              ><a href="#root-Transform3DFrameCache">Transform3DFrameCache</a
+              ><a href="#root-AABB3">AABB3</a
+              ><a href="#root-AmbientLight3DData">AmbientLight3DData</a
+              ><a href="#root-Billboard3DData">Billboard3DData</a
+              ><a href="#root-BillboardBlendMode">BillboardBlendMode</a
+              ><a href="#root-BillboardFrame">BillboardFrame</a
+              ><a href="#root-BillboardMode">BillboardMode</a
+              ><a href="#root-Camera3DOptions">Camera3DOptions</a
+              ><a href="#root-Camera3DProjection">Camera3DProjection</a
+              ><a href="#root-Collider3DData">Collider3DData</a
+              ><a href="#root-CollisionContact3D">CollisionContact3D</a
+              ><a href="#root-DirectionalLight3DData">DirectionalLight3DData</a
+              ><a href="#root-Frustum">Frustum</a><a href="#root-FrustumPlane">FrustumPlane</a
+              ><a href="#root-GltfNode">GltfNode</a><a href="#root-GltfPrimitive">GltfPrimitive</a
+              ><a href="#root-GltfSceneData">GltfSceneData</a><a href="#root-GPU3D">GPU3D</a
+              ><a href="#root-GPUAdapter3D">GPUAdapter3D</a
+              ><a href="#root-GPUCanvasContext3D">GPUCanvasContext3D</a
+              ><a href="#root-GPUDevice3D">GPUDevice3D</a
+              ><a href="#root-GPUDeviceLostInfo3D">GPUDeviceLostInfo3D</a
+              ><a href="#root-InstantiatedGltf">InstantiatedGltf</a
+              ><a href="#root-InstantiateGltfOptions">InstantiateGltfOptions</a
+              ><a href="#root-Mat4">Mat4</a><a href="#root-Material3D">Material3D</a
+              ><a href="#root-Mesh3DData">Mesh3DData</a><a href="#root-MeshGeometry">MeshGeometry</a
+              ><a href="#root-MoveAndSlide3DOptions">MoveAndSlide3DOptions</a
+              ><a href="#root-MoveAndSlide3DResult">MoveAndSlide3DResult</a
+              ><a href="#root-Quat">Quat</a><a href="#root-Ray3">Ray3</a
+              ><a href="#root-Raycast3DOptions">Raycast3DOptions</a
+              ><a href="#root-RaycastHit3D">RaycastHit3D</a
+              ><a href="#root-RequestWebGPU3DDeviceOptions">RequestWebGPU3DDeviceOptions</a
+              ><a href="#root-ScreenPoint3D">ScreenPoint3D</a
+              ><a href="#root-Transform3DData">Transform3DData</a><a href="#root-Vec3">Vec3</a
+              ><a href="#root-Viewport3D">Viewport3D</a
+              ><a href="#root-WebGPU3DDeviceBundle">WebGPU3DDeviceBundle</a
+              ><a href="#root-WebGPU3DRenderer">WebGPU3DRenderer</a
+              ><a href="#root-WebGPU3DRendererFactory">WebGPU3DRendererFactory</a
+              ><a href="#root-WebGPU3DRendererOptions">WebGPU3DRendererOptions</a
+              ><a href="#root-ActiveCamera3D">ActiveCamera3D</a
+              ><a href="#root-AmbientLight3D">AmbientLight3D</a
+              ><a href="#root-Billboard3D">Billboard3D</a><a href="#root-Collider3D">Collider3D</a
+              ><a href="#root-DirectionalLight3D">DirectionalLight3D</a
+              ><a href="#root-Mesh3D">Mesh3D</a><a href="#root-Transform3D">Transform3D</a>
+            </div>
+            <section class="api-symbol">
+              <h3 id="root-computeBillboardMatrix">
+                <code>computeBillboardMatrix</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Computes a column-major world transform matrix that orients a unit XY quad
+                (`[-0.5..0.5]`, facing `+Z`) toward the camera at `worldPos`, scaled to `(width,
+                height)` and shifted by `(anchorX, anchorY)` (default `0.5, 0.5` centered).
+              </p>
+              <p class="source-location">packages/renderer-3d/billboard.ts:50</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { computeBillboardMatrix } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function computeBillboardMatrix(worldPos: Vec3, cameraPos: Vec3, cameraUp: Vec3, width: number, height: number, mode: BillboardMode, anchorX?: number, anchorY?: number, out?: Mat4): Mat4;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-createBillboardQuadGeometry">
+                <code>createBillboardQuadGeometry</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Creates a unit quad on the XY plane (`[-0.5..0.5]`) facing `+Z` with CCW winding and
+                configurable UV coordinates for texture atlas cropping.
+              </p>
+              <p class="source-location">packages/renderer-3d/billboard.ts:146</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { createBillboardQuadGeometry } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function createBillboardQuadGeometry(u0?: number, v0?: number, u1?: number, v1?: number): MeshGeometry;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-createBoxGeometry">
+                <code>createBoxGeometry</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Creates an axis-aligned box with 24 vertices (crisp per-face normals &amp; UVs) and
+                36 indices.
+              </p>
+              <p class="source-location">packages/renderer-3d/primitives.ts:39</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { createBoxGeometry } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function createBoxGeometry(width?: number, height?: number, depth?: number): MeshGeometry;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-createCylinderGeometry">
+                <code>createCylinderGeometry</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Creates a cylinder (or truncated cone) centered at the origin with side wall and
+                caps.
+              </p>
+              <p class="source-location">packages/renderer-3d/primitives.ts:252</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { createCylinderGeometry } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function createCylinderGeometry(radiusTop?: number, radiusBottom?: number, height?: number, radialSegments?: number): MeshGeometry;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-createPlaneGeometry">
+                <code>createPlaneGeometry</code><span class="tag">函数</span>
+              </h3>
+              <p>Creates a subdivided plane on the XZ plane facing +Y with CCW front faces.</p>
+              <p class="source-location">packages/renderer-3d/primitives.ts:105</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { createPlaneGeometry } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function createPlaneGeometry(width?: number, depth?: number, segmentsX?: number, segmentsZ?: number): MeshGeometry;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-createSphereGeometry">
+                <code>createSphereGeometry</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Creates a UV sphere centered at the origin with outward unit normals and CCW front
+                faces.
+              </p>
+              <p class="source-location">packages/renderer-3d/primitives.ts:175</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { createSphereGeometry } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function createSphereGeometry(radius?: number, widthSegments?: number, heightSegments?: number): MeshGeometry;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-createTransform3DResolver">
+                <code>createTransform3DResolver</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Resolver cache lives for one render/query traversal so direct component mutations
+                take effect next frame.
+              </p>
+              <p class="source-location">packages/renderer-3d/features.ts:83</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { createTransform3DResolver } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function createTransform3DResolver(world: World, cache?: Transform3DFrameCache): (entity: Entity) =&gt; Mat4;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-createWebGPU3DRenderer">
+                <code>createWebGPU3DRenderer</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Creates a WebGPU 3D renderer implementing the same structural contract as
+                `CanvasRuntimeRenderer` (`canvas`, `resize`, `toPoint`, `clear`, `drawWorld`,
+                `dispose`), allowing seamless integration with `GameCanvas` and HTML HUD layers.
+              </p>
+              <p class="source-location">packages/renderer-3d/webgpu.ts:344</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { createWebGPU3DRenderer } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function createWebGPU3DRenderer(canvas: HTMLCanvasElement, width: number | undefined, height: number | undefined, pixelRatio: number | undefined, options: WebGPU3DRendererOptions): WebGPU3DRenderer;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-detectCollisionContacts3D">
+                <code>detectCollisionContacts3D</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Detects overlapping 3D collider pairs and computes MTV contacts. Uses 1D
+                sweep-and-prune for &lt;= 64 colliders and 3D spatial hashing for &gt; 64 colliders.
+              </p>
+              <p class="source-location">packages/renderer-3d/physics-3d.ts:483</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { detectCollisionContacts3D } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function detectCollisionContacts3D(world: World, cache?: Transform3DFrameCache): CollisionContact3D[];</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-extractFrustum">
+                <code>extractFrustum</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Extracts normalized frustum planes using Gribb-Hartmann adapted for WebGPU `[0, 1]`
+                Z. Plane order: `[left, right, bottom, top, near, far]`.
+              </p>
+              <p class="source-location">packages/renderer-3d/math.ts:549</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { extractFrustum } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function extractFrustum(viewProjection: Mat4): Frustum;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-instantiateGltf">
+                <code>instantiateGltf</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Instantiates a parsed `GltfSceneData` hierarchy into an ECS `World` as parent-linked
+                `Transform3D` and `Mesh3D` entities.
+              </p>
+              <p class="source-location">packages/renderer-3d/gltf.ts:1076</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { instantiateGltf } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function instantiateGltf(world: World, scene: GltfSceneData, options?: InstantiateGltfOptions): InstantiatedGltf;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-isSphereInFrustum">
+                <code>isSphereInFrustum</code><span class="tag">函数</span>
+              </h3>
+              <p>Tests whether a bounding sphere intersects or lies inside all 6 frustum planes.</p>
+              <p class="source-location">packages/renderer-3d/math.ts:585</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { isSphereInFrustum } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function isSphereInFrustum(frustum: Frustum, center: Vec3, radius: number): boolean;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-mat4ComposeTRS">
+                <code>mat4ComposeTRS</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Composes `T * R * S` column-major matrix from position, quaternion rotation, and
+                scale.
+              </p>
+              <p class="source-location">packages/renderer-3d/math.ts:219</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { mat4ComposeTRS } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function mat4ComposeTRS(pos: Vec3, rot: Quat, scale: Vec3, out?: Mat4): Mat4;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-mat4Identity"><code>mat4Identity</code><span class="tag">函数</span></h3>
+              <p class="source-location">packages/renderer-3d/math.ts:151</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { mat4Identity } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function mat4Identity(out?: Mat4): Mat4;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-mat4Invert"><code>mat4Invert</code><span class="tag">函数</span></h3>
+              <p>
+                Inverts a 4x4 matrix; returns `null` if singular or non-finite. Safe when `out ===
+                m`.
+              </p>
+              <p class="source-location">packages/renderer-3d/math.ts:270</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { mat4Invert } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function mat4Invert(m: Mat4, out?: Mat4): Mat4 | null;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-mat4LookAt"><code>mat4LookAt</code><span class="tag">函数</span></h3>
+              <p>
+                Right-handed view matrix looking from `eye` toward `target` with camera forward
+                along -Z.
+              </p>
+              <p class="source-location">packages/renderer-3d/math.ts:401</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { mat4LookAt } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function mat4LookAt(eye: Vec3, target: Vec3, up: Vec3, out?: Mat4): Mat4;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-mat4Multiply"><code>mat4Multiply</code><span class="tag">函数</span></h3>
+              <p>Computes column-major `out = a * b`. Safe when `out` aliases `a` or `b`.</p>
+              <p class="source-location">packages/renderer-3d/math.ts:161</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { mat4Multiply } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function mat4Multiply(a: Mat4, b: Mat4, out?: Mat4): Mat4;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-mat4Orthographic">
+                <code>mat4Orthographic</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Right-handed orthographic projection matrix mapping view-space depth `[-near, -far]`
+                to WebGPU clip-space Z `[0, 1]`.
+              </p>
+              <p class="source-location">packages/renderer-3d/math.ts:484</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { mat4Orthographic } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function mat4Orthographic(left: number, right: number, bottom: number, top: number, near: number, far: number, out?: Mat4): Mat4;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-mat4Perspective">
+                <code>mat4Perspective</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Right-handed perspective projection matrix mapping view-space depth `[-near, -far]`
+                to WebGPU clip-space Z `[0, 1]`.
+              </p>
+              <p class="source-location">packages/renderer-3d/math.ts:448</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { mat4Perspective } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function mat4Perspective(fovYRadians: number, aspect: number, near: number, far: number, out?: Mat4): Mat4;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-mat4TransformDirection">
+                <code>mat4TransformDirection</code><span class="tag">函数</span>
+              </h3>
+              <p>Transforms a 3D direction vector `(d.x, d.y, d.z, 0)` without translation.</p>
+              <p class="source-location">packages/renderer-3d/math.ts:530</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { mat4TransformDirection } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function mat4TransformDirection(m: Mat4, d: Vec3): Vec3;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-mat4TransformPoint">
+                <code>mat4TransformPoint</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Transforms a 3D point `(p.x, p.y, p.z, 1)` with perspective divide when `w !== 1`.
+              </p>
+              <p class="source-location">packages/renderer-3d/math.ts:517</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { mat4TransformPoint } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function mat4TransformPoint(m: Mat4, p: Vec3): Vec3;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-mat4Transpose">
+                <code>mat4Transpose</code><span class="tag">函数</span>
+              </h3>
+              <p>Transposes a 4x4 matrix. Safe when `out === m`.</p>
+              <p class="source-location">packages/renderer-3d/math.ts:371</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { mat4Transpose } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function mat4Transpose(m: Mat4, out?: Mat4): Mat4;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-moveAndSlide3D">
+                <code>moveAndSlide3D</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Moves an entity by world-space displacement `(dx, dy, dz)` using per-axis swept
+                first-contact resolution (X, then Z, then Y) followed by iterative MTV separation.
+                In right-handed 3D (+Y up), floor contacts report `normalY &gt; 0.5` (`grounded:
+                true`) and ceiling contacts report `normalY &lt; -0.5` (`hitCeiling: true`).
+              </p>
+              <p class="source-location">packages/renderer-3d/physics-3d.ts:874</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { moveAndSlide3D } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function moveAndSlide3D(world: World, entity: Entity, dx: number, dy: number, dz: number, options?: MoveAndSlide3DOptions): MoveAndSlide3DResult;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-parseGlb"><code>parseGlb</code><span class="tag">函数</span></h3>
+              <p>
+                Parses a binary glTF 2.0 (`.glb`) buffer into a structured scene graph of
+                right-handed `MeshGeometry` + `Material3D` primitives.
+              </p>
+              <p class="source-location">packages/renderer-3d/gltf.ts:469</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { parseGlb } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function parseGlb(buffer: ArrayBuffer | Uint8Array): GltfSceneData;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-prepareWebGPU3DRendererFactory">
+                <code>prepareWebGPU3DRendererFactory</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Prepares a synchronous `GameCanvas`-compatible 3D WebGPU renderer factory. Throws a
+                clear error if WebGPU is unavailable on the current platform.
+              </p>
+              <p class="source-location">packages/renderer-3d/webgpu.ts:304</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { prepareWebGPU3DRendererFactory } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function prepareWebGPU3DRendererFactory(options?: RequestWebGPU3DDeviceOptions &amp; { readonly textureTtlFrames?: number; readonly initialObjects?: number; readonly onDeviceLost?: (info: GPUDeviceLostInfo3D) =&gt; void; }): Promise&lt;WebGPU3DRendererFactory&gt;;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-quatFromAxisAngle">
+                <code>quatFromAxisAngle</code><span class="tag">函数</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/math.ts:122</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { quatFromAxisAngle } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function quatFromAxisAngle(axis: Vec3, angle: number): Quat;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-quatFromEuler">
+                <code>quatFromEuler</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Builds a unit quaternion from Euler angles in radians using intrinsic YXZ order (yaw
+                `ry` around Y, then pitch `rx` around local X, then roll `rz` around local Z;
+                equivalent to `qy * qx * qz`).
+              </p>
+              <p class="source-location">packages/renderer-3d/math.ts:104</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { quatFromEuler } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function quatFromEuler(rx: number, ry: number, rz: number): Quat;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-quatIdentity"><code>quatIdentity</code><span class="tag">函数</span></h3>
+              <p class="source-location">packages/renderer-3d/math.ts:95</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { quatIdentity } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function quatIdentity(): Quat;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-quatMultiply"><code>quatMultiply</code><span class="tag">函数</span></h3>
+              <p class="source-location">packages/renderer-3d/math.ts:135</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { quatMultiply } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function quatMultiply(a: Quat, b: Quat): Quat;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-quatNormalize">
+                <code>quatNormalize</code><span class="tag">函数</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/math.ts:144</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { quatNormalize } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function quatNormalize(q: Quat): Quat;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-raycast3D"><code>raycast3D</code><span class="tag">函数</span></h3>
+              <p>
+                Casts a 3D ray (e.g. from `Camera3D.screenToRay(...)`) against all matching 3D
+                colliders. Returns hits sorted by ascending distance (nearest only unless
+                `options.all` is true).
+              </p>
+              <p class="source-location">packages/renderer-3d/physics-3d.ts:1254</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { raycast3D } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function raycast3D(world: World, ray: Ray3, maxDistance: number, options?: Raycast3DOptions): RaycastHit3D[];</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-requestWebGPU3DDevice">
+                <code>requestWebGPU3DDevice</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Requests a WebGPU device for 3D rendering, returning `null` if unavailable. Respects
+                `AbortSignal` and destroys acquired devices if aborted mid-flight.
+              </p>
+              <p class="source-location">packages/renderer-3d/webgpu.ts:271</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { requestWebGPU3DDevice } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function requestWebGPU3DDevice(options?: RequestWebGPU3DDeviceOptions): Promise&lt;WebGPU3DDeviceBundle | null&gt;;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-vec3"><code>vec3</code><span class="tag">函数</span></h3>
+              <p class="source-location">packages/renderer-3d/math.ts:56</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { vec3 } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function vec3(x: number, y: number, z: number): Vec3;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-vec3Add"><code>vec3Add</code><span class="tag">函数</span></h3>
+              <p class="source-location">packages/renderer-3d/math.ts:60</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { vec3Add } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function vec3Add(a: Vec3, b: Vec3): Vec3;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-vec3Cross"><code>vec3Cross</code><span class="tag">函数</span></h3>
+              <p class="source-location">packages/renderer-3d/math.ts:76</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { vec3Cross } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function vec3Cross(a: Vec3, b: Vec3): Vec3;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-vec3Dot"><code>vec3Dot</code><span class="tag">函数</span></h3>
+              <p class="source-location">packages/renderer-3d/math.ts:72</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { vec3Dot } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function vec3Dot(a: Vec3, b: Vec3): number;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-vec3Length"><code>vec3Length</code><span class="tag">函数</span></h3>
+              <p class="source-location">packages/renderer-3d/math.ts:84</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { vec3Length } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function vec3Length(v: Vec3): number;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-vec3Normalize">
+                <code>vec3Normalize</code><span class="tag">函数</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/math.ts:88</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { vec3Normalize } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function vec3Normalize(v: Vec3): Vec3;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-vec3Scale"><code>vec3Scale</code><span class="tag">函数</span></h3>
+              <p class="source-location">packages/renderer-3d/math.ts:68</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { vec3Scale } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function vec3Scale(v: Vec3, s: number): Vec3;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-vec3Sub"><code>vec3Sub</code><span class="tag">函数</span></h3>
+              <p class="source-location">packages/renderer-3d/math.ts:64</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { vec3Sub } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function vec3Sub(a: Vec3, b: Vec3): Vec3;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-Camera3D"><code>Camera3D</code><span class="tag">类</span></h3>
+              <p class="source-location">packages/renderer-3d/features.ts:147</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { Camera3D } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>class Camera3D {
+  constructor(options?: Camera3DOptions);
+  projection: Camera3DProjection;
+  x: number;
+  y: number;
+  z: number;
+  targetX: number;
+  targetY: number;
+  targetZ: number;
+  upX: number;
+  upY: number;
+  upZ: number;
+  fov: number;
+  size: number;
+  near: number;
+  far: number;
+  lookAt: (x: number, y: number, z: number) =&gt; Camera3D;
+  getViewMatrix: () =&gt; Mat4;
+  getProjectionMatrix: (aspect: number) =&gt; Mat4;
+  getViewProjectionMatrix: (aspect: number) =&gt; Mat4;
+  worldToScreen: (point: Vec3, viewport: Viewport3D) =&gt; ScreenPoint3D;
+  screenToRay: (screenX: number, screenY: number, viewport: Viewport3D) =&gt; Ray3;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-Transform3DFrameCache">
+                <code>Transform3DFrameCache</code><span class="tag">类</span>
+              </h3>
+              <p>
+                Frame-level cache for resolved 3D world transform matrices to avoid redundant
+                hierarchy traversal.
+              </p>
+              <p class="source-location">packages/renderer-3d/features.ts:39</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { Transform3DFrameCache } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>class Transform3DFrameCache {
+  constructor();
+  get: (entity: Entity) =&gt; Mat4 | undefined;
+  set: (entity: Entity, matrix: Mat4) =&gt; void;
+  clear: () =&gt; void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-AABB3"><code>AABB3</code><span class="tag">类型</span></h3>
+              <p class="source-location">packages/renderer-3d/math.ts:31</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type AABB3 } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface AABB3 {
+  readonly min: Vec3;
+  readonly max: Vec3;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-AmbientLight3DData">
+                <code>AmbientLight3DData</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/features.ts:316</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type AmbientLight3DData } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface AmbientLight3DData {
+  color?: string;
+  intensity?: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-Billboard3DData">
+                <code>Billboard3DData</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/billboard.ts:24</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type Billboard3DData } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface Billboard3DData {
+  image?: CanvasImageSource;
+  width: number;
+  height: number;
+  frame?: BillboardFrame;
+  tint?: string;
+  opacity?: number;
+  blendMode?: BillboardBlendMode;
+  mode?: BillboardMode;
+  /** Horizontal anchor in `[0..1]` (`0` = left edge, `0.5` = center, `1` = right edge). Default `0.5`. */
+  anchorX?: number;
+  /** Vertical anchor in `[0..1]` (`0` = bottom edge, `0.5` = center, `1` = top edge). Default `0.5`. */
+  anchorY?: number;
+  visible?: boolean;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-BillboardBlendMode">
+                <code>BillboardBlendMode</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/billboard.ts:20</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type BillboardBlendMode } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>type BillboardBlendMode = 'normal' | 'additive';</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-BillboardFrame">
+                <code>BillboardFrame</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/billboard.ts:13</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type BillboardFrame } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface BillboardFrame {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-BillboardMode">
+                <code>BillboardMode</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/billboard.ts:22</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type BillboardMode } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>type BillboardMode = 'spherical' | 'cylindrical';</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-Camera3DOptions">
+                <code>Camera3DOptions</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/features.ts:116</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type Camera3DOptions } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface Camera3DOptions {
+  projection?: Camera3DProjection;
+  x?: number;
+  y?: number;
+  z?: number;
+  targetX?: number;
+  targetY?: number;
+  targetZ?: number;
+  upX?: number;
+  upY?: number;
+  upZ?: number;
+  /** Vertical field of view in radians for perspective projection (default `Math.PI / 3`). */
+  fov?: number;
+  /** Full vertical view height in world units for orthographic projection (default `10`). */
+  size?: number;
+  near?: number;
+  far?: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-Camera3DProjection">
+                <code>Camera3DProjection</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/features.ts:114</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type Camera3DProjection } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>type Camera3DProjection = 'perspective' | 'orthographic';</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-Collider3DData">
+                <code>Collider3DData</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/physics-3d.ts:15</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type Collider3DData } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>type Collider3DData = (
+  | {
+      readonly kind: 'box';
+      readonly width: number;
+      readonly height: number;
+      readonly depth: number;
+    }
+  | {
+      readonly kind: 'sphere';
+      readonly radius: number;
+    }
+) &amp; {
+  readonly offsetX?: number;
+  readonly offsetY?: number;
+  readonly offsetZ?: number;
+  readonly group?: number;
+  readonly mask?: number;
+  readonly solid?: boolean;
+};</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-CollisionContact3D">
+                <code>CollisionContact3D</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/physics-3d.ts:37</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type CollisionContact3D } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface CollisionContact3D {
+  readonly a: Entity;
+  readonly b: Entity;
+  /** Unit normal pointing from b toward a. */
+  readonly normalX: number;
+  readonly normalY: number;
+  readonly normalZ: number;
+  readonly penetration: number;
+  /** Minimum translation vector to separate a out of b: normal * penetration. */
+  readonly mtvX: number;
+  readonly mtvY: number;
+  readonly mtvZ: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-DirectionalLight3DData">
+                <code>DirectionalLight3DData</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/features.ts:306</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type DirectionalLight3DData } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface DirectionalLight3DData {
+  dirX: number;
+  dirY: number;
+  dirZ: number;
+  color?: string;
+  intensity?: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-Frustum"><code>Frustum</code><span class="tag">类型</span></h3>
+              <p>Six frustum planes ordered as [left, right, bottom, top, near, far].</p>
+              <p class="source-location">packages/renderer-3d/math.ts:45</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type Frustum } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>type Frustum = readonly [
+  FrustumPlane,
+  FrustumPlane,
+  FrustumPlane,
+  FrustumPlane,
+  FrustumPlane,
+  FrustumPlane,
+];</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-FrustumPlane"><code>FrustumPlane</code><span class="tag">类型</span></h3>
+              <p>
+                Normalized plane equation `nx*x + ny*y + nz*z + d = 0` with inward-pointing normal.
+              </p>
+              <p class="source-location">packages/renderer-3d/math.ts:37</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type FrustumPlane } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface FrustumPlane {
+  readonly nx: number;
+  readonly ny: number;
+  readonly nz: number;
+  readonly d: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-GltfNode"><code>GltfNode</code><span class="tag">类型</span></h3>
+              <p class="source-location">packages/renderer-3d/gltf.ts:23</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type GltfNode } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface GltfNode {
+  readonly name: string;
+  readonly translation: Vec3;
+  readonly rotation: Quat;
+  readonly scale: Vec3;
+  readonly primitives: readonly GltfPrimitive[];
+  readonly children: readonly GltfNode[];
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-GltfPrimitive">
+                <code>GltfPrimitive</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/gltf.ts:18</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type GltfPrimitive } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface GltfPrimitive {
+  readonly geometry: MeshGeometry;
+  readonly material: Material3D;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-GltfSceneData">
+                <code>GltfSceneData</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/gltf.ts:32</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type GltfSceneData } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface GltfSceneData {
+  readonly name: string;
+  readonly roots: readonly GltfNode[];
+  readonly meshCount: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-GPU3D"><code>GPU3D</code><span class="tag">类型</span></h3>
+              <p class="source-location">packages/renderer-3d/webgpu-types.ts:330</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type GPU3D } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface GPU3D {
+  requestAdapter(options?: {
+    readonly powerPreference?: 'low-power' | 'high-performance';
+  }): Promise&lt;GPUAdapter3D | null&gt;;
+  getPreferredCanvasFormat(): string;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-GPUAdapter3D"><code>GPUAdapter3D</code><span class="tag">类型</span></h3>
+              <p class="source-location">packages/renderer-3d/webgpu-types.ts:326</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type GPUAdapter3D } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface GPUAdapter3D {
+  requestDevice(descriptor?: Record&lt;string, unknown&gt;): Promise&lt;GPUDevice3D | null&gt;;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-GPUCanvasContext3D">
+                <code>GPUCanvasContext3D</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/webgpu-types.ts:337</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type GPUCanvasContext3D } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface GPUCanvasContext3D {
+  configure(configuration: {
+    readonly device: GPUDevice3D;
+    readonly format: string;
+    readonly alphaMode?: 'opaque' | 'premultiplied';
+  }): void;
+  getCurrentTexture(): GPUTexture3D;
+  unconfigure?(): void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-GPUDevice3D"><code>GPUDevice3D</code><span class="tag">类型</span></h3>
+              <p class="source-location">packages/renderer-3d/webgpu-types.ts:300</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type GPUDevice3D } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface GPUDevice3D {
+  readonly queue: GPUQueue3D;
+  readonly lost: Promise&lt;GPUDeviceLostInfo3D&gt;;
+  readonly limits?: {
+    readonly minUniformBufferOffsetAlignment?: number;
+    readonly maxBufferSize?: number;
+  };
+  createShaderModule(descriptor: { readonly code: string }): GPUShaderModule3D;
+  createBindGroupLayout(descriptor: {
+    readonly entries: ReadonlyArray&lt;GPUBindGroupLayoutEntry3D&gt;;
+  }): GPUBindGroupLayout3D;
+  createPipelineLayout(descriptor: {
+    readonly bindGroupLayouts: ReadonlyArray&lt;GPUBindGroupLayout3D&gt;;
+  }): GPUPipelineLayout3D;
+  createRenderPipeline(descriptor: GPURenderPipelineDescriptor3D): GPURenderPipeline3D;
+  createBuffer(descriptor: GPUBufferDescriptor3D): GPUBuffer3D;
+  createTexture(descriptor: GPUTextureDescriptor3D): GPUTexture3D;
+  createSampler(descriptor?: GPUSamplerDescriptor3D): GPUSampler3D;
+  createBindGroup(descriptor: {
+    readonly layout: GPUBindGroupLayout3D;
+    readonly entries: ReadonlyArray&lt;GPUBindGroupEntry3D&gt;;
+  }): GPUBindGroup3D;
+  createCommandEncoder(): GPUCommandEncoder3D;
+  destroy(): void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-GPUDeviceLostInfo3D">
+                <code>GPUDeviceLostInfo3D</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/webgpu-types.ts:60</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type GPUDeviceLostInfo3D } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface GPUDeviceLostInfo3D {
+  readonly reason: string;
+  readonly message: string;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-InstantiatedGltf">
+                <code>InstantiatedGltf</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/gltf.ts:46</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type InstantiatedGltf } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface InstantiatedGltf {
+  readonly root: Entity;
+  readonly entities: readonly Entity[];
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-InstantiateGltfOptions">
+                <code>InstantiateGltfOptions</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/gltf.ts:38</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type InstantiateGltfOptions } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface InstantiateGltfOptions {
+  readonly parent?: Entity;
+  readonly x?: number;
+  readonly y?: number;
+  readonly z?: number;
+  readonly scale?: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-Mat4"><code>Mat4</code><span class="tag">类型</span></h3>
+              <p>Column-major 4x4 matrix stored as a 16-element Float32Array.</p>
+              <p class="source-location">packages/renderer-3d/math.ts:24</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type Mat4 } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>type Mat4 = Float32Array;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-Material3D"><code>Material3D</code><span class="tag">类型</span></h3>
+              <p class="source-location">packages/renderer-3d/features.ts:288</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type Material3D } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface Material3D {
+  color?: string;
+  texture?: CanvasImageSource;
+  opacity?: number;
+  doubleSided?: boolean;
+  unlit?: boolean;
+  shininess?: number;
+  specularStrength?: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-Mesh3DData"><code>Mesh3DData</code><span class="tag">类型</span></h3>
+              <p class="source-location">packages/renderer-3d/features.ts:298</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type Mesh3DData } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface Mesh3DData {
+  geometry: MeshGeometry;
+  material?: Material3D;
+  visible?: boolean;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-MeshGeometry"><code>MeshGeometry</code><span class="tag">类型</span></h3>
+              <p>
+                Procedural 3D primitive mesh generators. All geometries use right-handed
+                coordinates, outward unit normals, and CCW front faces.
+              </p>
+              <p class="source-location">packages/renderer-3d/primitives.ts:6</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type MeshGeometry } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface MeshGeometry {
+  readonly positions: Float32Array;
+  readonly normals: Float32Array;
+  readonly uvs: Float32Array;
+  readonly indices: Uint16Array | Uint32Array;
+  readonly vertexCount: number;
+  readonly indexCount: number;
+  readonly boundingRadius: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-MoveAndSlide3DOptions">
+                <code>MoveAndSlide3DOptions</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/physics-3d.ts:51</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type MoveAndSlide3DOptions } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface MoveAndSlide3DOptions {
+  readonly solidMask?: number;
+  readonly maxIterations?: number;
+  readonly cache?: Transform3DFrameCache;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-MoveAndSlide3DResult">
+                <code>MoveAndSlide3DResult</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/physics-3d.ts:57</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type MoveAndSlide3DResult } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface MoveAndSlide3DResult {
+  /** Resolved world-space X coordinate of the entity origin. */
+  readonly x: number;
+  /** Resolved world-space Y coordinate of the entity origin. */
+  readonly y: number;
+  /** Resolved world-space Z coordinate of the entity origin. */
+  readonly z: number;
+  readonly grounded: boolean;
+  readonly hitCeiling: boolean;
+  readonly hitWall: boolean;
+  readonly contacts: readonly CollisionContact3D[];
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-Quat"><code>Quat</code><span class="tag">类型</span></h3>
+              <p class="source-location">packages/renderer-3d/math.ts:16</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type Quat } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface Quat {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly w: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-Ray3"><code>Ray3</code><span class="tag">类型</span></h3>
+              <p class="source-location">packages/renderer-3d/math.ts:26</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type Ray3 } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface Ray3 {
+  readonly origin: Vec3;
+  readonly direction: Vec3;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-Raycast3DOptions">
+                <code>Raycast3DOptions</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/physics-3d.ts:77</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type Raycast3DOptions } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface Raycast3DOptions {
+  readonly mask?: number;
+  readonly ignore?: Entity;
+  readonly all?: boolean;
+  readonly cache?: Transform3DFrameCache;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-RaycastHit3D"><code>RaycastHit3D</code><span class="tag">类型</span></h3>
+              <p class="source-location">packages/renderer-3d/physics-3d.ts:70</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type RaycastHit3D } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface RaycastHit3D {
+  readonly entity: Entity;
+  readonly distance: number;
+  readonly point: Vec3;
+  readonly normal: Vec3;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-RequestWebGPU3DDeviceOptions">
+                <code>RequestWebGPU3DDeviceOptions</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/webgpu.ts:68</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type RequestWebGPU3DDeviceOptions } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface RequestWebGPU3DDeviceOptions {
+  readonly powerPreference?: 'low-power' | 'high-performance';
+  readonly signal?: AbortSignal;
+  readonly gpu?: GPU3D;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-ScreenPoint3D">
+                <code>ScreenPoint3D</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/features.ts:140</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type ScreenPoint3D } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface ScreenPoint3D {
+  readonly x: number;
+  readonly y: number;
+  readonly depth: number;
+  readonly visible: boolean;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-Transform3DData">
+                <code>Transform3DData</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/features.ts:22</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type Transform3DData } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface Transform3DData {
+  x: number;
+  y: number;
+  z: number;
+  rx?: number;
+  ry?: number;
+  rz?: number;
+  rotation?: Quat;
+  scaleX?: number;
+  scaleY?: number;
+  scaleZ?: number;
+  parent?: Entity;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-Vec3"><code>Vec3</code><span class="tag">类型</span></h3>
+              <p>
+                3D math primitives for WebGPU rendering. Conventions: - Right-handed coordinate
+                system (+X right, +Y up, -Z forward). - Column-major 4x4 matrices (`Float32Array` of
+                length 16) matching WGSL `mat4x4&lt;f32&gt;`. - WebGPU clip-space depth range `[0,
+                1]`.
+              </p>
+              <p class="source-location">packages/renderer-3d/math.ts:10</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type Vec3 } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface Vec3 {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-Viewport3D"><code>Viewport3D</code><span class="tag">类型</span></h3>
+              <p class="source-location">packages/renderer-3d/features.ts:135</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type Viewport3D } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface Viewport3D {
+  readonly width: number;
+  readonly height: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-WebGPU3DDeviceBundle">
+                <code>WebGPU3DDeviceBundle</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/webgpu.ts:63</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebGPU3DDeviceBundle } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebGPU3DDeviceBundle {
+  readonly device: GPUDevice3D;
+  readonly format: string;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-WebGPU3DRenderer">
+                <code>WebGPU3DRenderer</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/webgpu.ts:82</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebGPU3DRenderer } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebGPU3DRenderer {
+  readonly canvas: HTMLCanvasElement;
+  readonly width: number;
+  readonly height: number;
+  readonly lastDrawCalls: number;
+  readonly lastCulledCount: number;
+  readonly lost: boolean;
+  resize(width?: number, height?: number, pixelRatio?: number): void;
+  toPoint(clientX: number, clientY: number): { readonly x: number; readonly y: number };
+  clear(color?: string): void;
+  drawWorld(world: World, camera?: Camera3D): void;
+  dispose(): void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-WebGPU3DRendererFactory">
+                <code>WebGPU3DRendererFactory</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/webgpu.ts:96</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebGPU3DRendererFactory } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebGPU3DRendererFactory {
+  readonly backend: 'webgpu-3d';
+  create(
+    canvas: HTMLCanvasElement,
+    width: number,
+    height: number,
+    pixelRatio: number,
+  ): WebGPU3DRenderer;
+  dispose(): void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-WebGPU3DRendererOptions">
+                <code>WebGPU3DRendererOptions</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/webgpu.ts:74</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebGPU3DRendererOptions } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebGPU3DRendererOptions {
+  readonly device: GPUDevice3D;
+  readonly format: string;
+  readonly textureTtlFrames?: number;
+  readonly initialObjects?: number;
+  readonly onDeviceLost?: (info: GPUDeviceLostInfo3D) =&gt; void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-ActiveCamera3D">
+                <code>ActiveCamera3D</code><span class="tag">值</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/features.ts:286</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { ActiveCamera3D } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>const ActiveCamera3D: Token&lt;Camera3D&gt;;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-AmbientLight3D">
+                <code>AmbientLight3D</code><span class="tag">值</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/features.ts:321</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { AmbientLight3D } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>const AmbientLight3D: Token&lt;AmbientLight3DData&gt;;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-Billboard3D"><code>Billboard3D</code><span class="tag">值</span></h3>
+              <p class="source-location">packages/renderer-3d/billboard.ts:40</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { Billboard3D } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>const Billboard3D: Token&lt;Billboard3DData&gt;;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-Collider3D"><code>Collider3D</code><span class="tag">值</span></h3>
+              <p class="source-location">packages/renderer-3d/physics-3d.ts:35</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { Collider3D } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>const Collider3D: Token&lt;Collider3DData&gt;;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-DirectionalLight3D">
+                <code>DirectionalLight3D</code><span class="tag">值</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/features.ts:314</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { DirectionalLight3D } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>const DirectionalLight3D: Token&lt;DirectionalLight3DData&gt;;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-Mesh3D"><code>Mesh3D</code><span class="tag">值</span></h3>
+              <p class="source-location">packages/renderer-3d/features.ts:304</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { Mesh3D } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>const Mesh3D: Token&lt;Mesh3DData&gt;;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="root-Transform3D"><code>Transform3D</code><span class="tag">值</span></h3>
+              <p class="source-location">packages/renderer-3d/features.ts:36</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { Transform3D } from '@xiaobaibaifqy/jingchuanchu-renderer-3d';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>const Transform3D: Token&lt;Transform3DData&gt;;</code></pre>
+              </div>
+            </section>
+          </section>
+          <section class="api-entry">
+            <h2 id="math">@xiaobaibaifqy/jingchuanchu-renderer-3d/math</h2>
+            <p><span class="tag">32 项导出</span></p>
+            <div class="symbol-index">
+              <a href="#math-extractFrustum">extractFrustum</a
+              ><a href="#math-isSphereInFrustum">isSphereInFrustum</a
+              ><a href="#math-mat4ComposeTRS">mat4ComposeTRS</a
+              ><a href="#math-mat4Identity">mat4Identity</a><a href="#math-mat4Invert">mat4Invert</a
+              ><a href="#math-mat4LookAt">mat4LookAt</a><a href="#math-mat4Multiply">mat4Multiply</a
+              ><a href="#math-mat4Orthographic">mat4Orthographic</a
+              ><a href="#math-mat4Perspective">mat4Perspective</a
+              ><a href="#math-mat4TransformDirection">mat4TransformDirection</a
+              ><a href="#math-mat4TransformPoint">mat4TransformPoint</a
+              ><a href="#math-mat4Transpose">mat4Transpose</a
+              ><a href="#math-quatFromAxisAngle">quatFromAxisAngle</a
+              ><a href="#math-quatFromEuler">quatFromEuler</a
+              ><a href="#math-quatIdentity">quatIdentity</a
+              ><a href="#math-quatMultiply">quatMultiply</a
+              ><a href="#math-quatNormalize">quatNormalize</a><a href="#math-vec3">vec3</a
+              ><a href="#math-vec3Add">vec3Add</a><a href="#math-vec3Cross">vec3Cross</a
+              ><a href="#math-vec3Dot">vec3Dot</a><a href="#math-vec3Length">vec3Length</a
+              ><a href="#math-vec3Normalize">vec3Normalize</a><a href="#math-vec3Scale">vec3Scale</a
+              ><a href="#math-vec3Sub">vec3Sub</a><a href="#math-AABB3">AABB3</a
+              ><a href="#math-Frustum">Frustum</a><a href="#math-FrustumPlane">FrustumPlane</a
+              ><a href="#math-Mat4">Mat4</a><a href="#math-Quat">Quat</a
+              ><a href="#math-Ray3">Ray3</a><a href="#math-Vec3">Vec3</a>
+            </div>
+            <section class="api-symbol">
+              <h3 id="math-extractFrustum">
+                <code>extractFrustum</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Extracts normalized frustum planes using Gribb-Hartmann adapted for WebGPU `[0, 1]`
+                Z. Plane order: `[left, right, bottom, top, near, far]`.
+              </p>
+              <p class="source-location">packages/renderer-3d/math.ts:549</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { extractFrustum } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/math';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function extractFrustum(viewProjection: Mat4): Frustum;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="math-isSphereInFrustum">
+                <code>isSphereInFrustum</code><span class="tag">函数</span>
+              </h3>
+              <p>Tests whether a bounding sphere intersects or lies inside all 6 frustum planes.</p>
+              <p class="source-location">packages/renderer-3d/math.ts:585</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { isSphereInFrustum } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/math';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function isSphereInFrustum(frustum: Frustum, center: Vec3, radius: number): boolean;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="math-mat4ComposeTRS">
+                <code>mat4ComposeTRS</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Composes `T * R * S` column-major matrix from position, quaternion rotation, and
+                scale.
+              </p>
+              <p class="source-location">packages/renderer-3d/math.ts:219</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { mat4ComposeTRS } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/math';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function mat4ComposeTRS(pos: Vec3, rot: Quat, scale: Vec3, out?: Mat4): Mat4;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="math-mat4Identity"><code>mat4Identity</code><span class="tag">函数</span></h3>
+              <p class="source-location">packages/renderer-3d/math.ts:151</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { mat4Identity } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/math';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function mat4Identity(out?: Mat4): Mat4;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="math-mat4Invert"><code>mat4Invert</code><span class="tag">函数</span></h3>
+              <p>
+                Inverts a 4x4 matrix; returns `null` if singular or non-finite. Safe when `out ===
+                m`.
+              </p>
+              <p class="source-location">packages/renderer-3d/math.ts:270</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { mat4Invert } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/math';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function mat4Invert(m: Mat4, out?: Mat4): Mat4 | null;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="math-mat4LookAt"><code>mat4LookAt</code><span class="tag">函数</span></h3>
+              <p>
+                Right-handed view matrix looking from `eye` toward `target` with camera forward
+                along -Z.
+              </p>
+              <p class="source-location">packages/renderer-3d/math.ts:401</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { mat4LookAt } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/math';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function mat4LookAt(eye: Vec3, target: Vec3, up: Vec3, out?: Mat4): Mat4;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="math-mat4Multiply"><code>mat4Multiply</code><span class="tag">函数</span></h3>
+              <p>Computes column-major `out = a * b`. Safe when `out` aliases `a` or `b`.</p>
+              <p class="source-location">packages/renderer-3d/math.ts:161</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { mat4Multiply } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/math';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function mat4Multiply(a: Mat4, b: Mat4, out?: Mat4): Mat4;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="math-mat4Orthographic">
+                <code>mat4Orthographic</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Right-handed orthographic projection matrix mapping view-space depth `[-near, -far]`
+                to WebGPU clip-space Z `[0, 1]`.
+              </p>
+              <p class="source-location">packages/renderer-3d/math.ts:484</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { mat4Orthographic } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/math';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function mat4Orthographic(left: number, right: number, bottom: number, top: number, near: number, far: number, out?: Mat4): Mat4;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="math-mat4Perspective">
+                <code>mat4Perspective</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Right-handed perspective projection matrix mapping view-space depth `[-near, -far]`
+                to WebGPU clip-space Z `[0, 1]`.
+              </p>
+              <p class="source-location">packages/renderer-3d/math.ts:448</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { mat4Perspective } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/math';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function mat4Perspective(fovYRadians: number, aspect: number, near: number, far: number, out?: Mat4): Mat4;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="math-mat4TransformDirection">
+                <code>mat4TransformDirection</code><span class="tag">函数</span>
+              </h3>
+              <p>Transforms a 3D direction vector `(d.x, d.y, d.z, 0)` without translation.</p>
+              <p class="source-location">packages/renderer-3d/math.ts:530</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { mat4TransformDirection } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/math';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function mat4TransformDirection(m: Mat4, d: Vec3): Vec3;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="math-mat4TransformPoint">
+                <code>mat4TransformPoint</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Transforms a 3D point `(p.x, p.y, p.z, 1)` with perspective divide when `w !== 1`.
+              </p>
+              <p class="source-location">packages/renderer-3d/math.ts:517</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { mat4TransformPoint } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/math';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function mat4TransformPoint(m: Mat4, p: Vec3): Vec3;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="math-mat4Transpose">
+                <code>mat4Transpose</code><span class="tag">函数</span>
+              </h3>
+              <p>Transposes a 4x4 matrix. Safe when `out === m`.</p>
+              <p class="source-location">packages/renderer-3d/math.ts:371</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { mat4Transpose } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/math';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function mat4Transpose(m: Mat4, out?: Mat4): Mat4;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="math-quatFromAxisAngle">
+                <code>quatFromAxisAngle</code><span class="tag">函数</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/math.ts:122</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { quatFromAxisAngle } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/math';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function quatFromAxisAngle(axis: Vec3, angle: number): Quat;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="math-quatFromEuler">
+                <code>quatFromEuler</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Builds a unit quaternion from Euler angles in radians using intrinsic YXZ order (yaw
+                `ry` around Y, then pitch `rx` around local X, then roll `rz` around local Z;
+                equivalent to `qy * qx * qz`).
+              </p>
+              <p class="source-location">packages/renderer-3d/math.ts:104</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { quatFromEuler } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/math';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function quatFromEuler(rx: number, ry: number, rz: number): Quat;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="math-quatIdentity"><code>quatIdentity</code><span class="tag">函数</span></h3>
+              <p class="source-location">packages/renderer-3d/math.ts:95</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { quatIdentity } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/math';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function quatIdentity(): Quat;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="math-quatMultiply"><code>quatMultiply</code><span class="tag">函数</span></h3>
+              <p class="source-location">packages/renderer-3d/math.ts:135</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { quatMultiply } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/math';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function quatMultiply(a: Quat, b: Quat): Quat;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="math-quatNormalize">
+                <code>quatNormalize</code><span class="tag">函数</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/math.ts:144</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { quatNormalize } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/math';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function quatNormalize(q: Quat): Quat;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="math-vec3"><code>vec3</code><span class="tag">函数</span></h3>
+              <p class="source-location">packages/renderer-3d/math.ts:56</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { vec3 } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/math';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function vec3(x: number, y: number, z: number): Vec3;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="math-vec3Add"><code>vec3Add</code><span class="tag">函数</span></h3>
+              <p class="source-location">packages/renderer-3d/math.ts:60</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { vec3Add } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/math';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function vec3Add(a: Vec3, b: Vec3): Vec3;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="math-vec3Cross"><code>vec3Cross</code><span class="tag">函数</span></h3>
+              <p class="source-location">packages/renderer-3d/math.ts:76</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { vec3Cross } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/math';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function vec3Cross(a: Vec3, b: Vec3): Vec3;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="math-vec3Dot"><code>vec3Dot</code><span class="tag">函数</span></h3>
+              <p class="source-location">packages/renderer-3d/math.ts:72</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { vec3Dot } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/math';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function vec3Dot(a: Vec3, b: Vec3): number;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="math-vec3Length"><code>vec3Length</code><span class="tag">函数</span></h3>
+              <p class="source-location">packages/renderer-3d/math.ts:84</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { vec3Length } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/math';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function vec3Length(v: Vec3): number;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="math-vec3Normalize">
+                <code>vec3Normalize</code><span class="tag">函数</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/math.ts:88</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { vec3Normalize } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/math';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function vec3Normalize(v: Vec3): Vec3;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="math-vec3Scale"><code>vec3Scale</code><span class="tag">函数</span></h3>
+              <p class="source-location">packages/renderer-3d/math.ts:68</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { vec3Scale } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/math';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function vec3Scale(v: Vec3, s: number): Vec3;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="math-vec3Sub"><code>vec3Sub</code><span class="tag">函数</span></h3>
+              <p class="source-location">packages/renderer-3d/math.ts:64</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { vec3Sub } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/math';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function vec3Sub(a: Vec3, b: Vec3): Vec3;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="math-AABB3"><code>AABB3</code><span class="tag">类型</span></h3>
+              <p class="source-location">packages/renderer-3d/math.ts:31</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type AABB3 } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/math';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface AABB3 {
+  readonly min: Vec3;
+  readonly max: Vec3;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="math-Frustum"><code>Frustum</code><span class="tag">类型</span></h3>
+              <p>Six frustum planes ordered as [left, right, bottom, top, near, far].</p>
+              <p class="source-location">packages/renderer-3d/math.ts:45</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type Frustum } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/math';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>type Frustum = readonly [
+  FrustumPlane,
+  FrustumPlane,
+  FrustumPlane,
+  FrustumPlane,
+  FrustumPlane,
+  FrustumPlane,
+];</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="math-FrustumPlane"><code>FrustumPlane</code><span class="tag">类型</span></h3>
+              <p>
+                Normalized plane equation `nx*x + ny*y + nz*z + d = 0` with inward-pointing normal.
+              </p>
+              <p class="source-location">packages/renderer-3d/math.ts:37</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type FrustumPlane } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/math';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface FrustumPlane {
+  readonly nx: number;
+  readonly ny: number;
+  readonly nz: number;
+  readonly d: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="math-Mat4"><code>Mat4</code><span class="tag">类型</span></h3>
+              <p>Column-major 4x4 matrix stored as a 16-element Float32Array.</p>
+              <p class="source-location">packages/renderer-3d/math.ts:24</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type Mat4 } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/math';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>type Mat4 = Float32Array;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="math-Quat"><code>Quat</code><span class="tag">类型</span></h3>
+              <p class="source-location">packages/renderer-3d/math.ts:16</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type Quat } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/math';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface Quat {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly w: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="math-Ray3"><code>Ray3</code><span class="tag">类型</span></h3>
+              <p class="source-location">packages/renderer-3d/math.ts:26</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type Ray3 } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/math';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface Ray3 {
+  readonly origin: Vec3;
+  readonly direction: Vec3;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="math-Vec3"><code>Vec3</code><span class="tag">类型</span></h3>
+              <p>
+                3D math primitives for WebGPU rendering. Conventions: - Right-handed coordinate
+                system (+X right, +Y up, -Z forward). - Column-major 4x4 matrices (`Float32Array` of
+                length 16) matching WGSL `mat4x4&lt;f32&gt;`. - WebGPU clip-space depth range `[0,
+                1]`.
+              </p>
+              <p class="source-location">packages/renderer-3d/math.ts:10</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type Vec3 } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/math';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface Vec3 {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+}</code></pre>
+              </div>
+            </section>
+          </section>
+          <section class="api-entry">
+            <h2 id="features">@xiaobaibaifqy/jingchuanchu-renderer-3d/features</h2>
+            <p><span class="tag">17 项导出</span></p>
+            <div class="symbol-index">
+              <a href="#features-createTransform3DResolver">createTransform3DResolver</a
+              ><a href="#features-Camera3D">Camera3D</a
+              ><a href="#features-Transform3DFrameCache">Transform3DFrameCache</a
+              ><a href="#features-AmbientLight3DData">AmbientLight3DData</a
+              ><a href="#features-Camera3DOptions">Camera3DOptions</a
+              ><a href="#features-Camera3DProjection">Camera3DProjection</a
+              ><a href="#features-DirectionalLight3DData">DirectionalLight3DData</a
+              ><a href="#features-Material3D">Material3D</a
+              ><a href="#features-Mesh3DData">Mesh3DData</a
+              ><a href="#features-ScreenPoint3D">ScreenPoint3D</a
+              ><a href="#features-Transform3DData">Transform3DData</a
+              ><a href="#features-Viewport3D">Viewport3D</a
+              ><a href="#features-ActiveCamera3D">ActiveCamera3D</a
+              ><a href="#features-AmbientLight3D">AmbientLight3D</a
+              ><a href="#features-DirectionalLight3D">DirectionalLight3D</a
+              ><a href="#features-Mesh3D">Mesh3D</a><a href="#features-Transform3D">Transform3D</a>
+            </div>
+            <section class="api-symbol">
+              <h3 id="features-createTransform3DResolver">
+                <code>createTransform3DResolver</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Resolver cache lives for one render/query traversal so direct component mutations
+                take effect next frame.
+              </p>
+              <p class="source-location">packages/renderer-3d/features.ts:83</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { createTransform3DResolver } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/features';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function createTransform3DResolver(world: World, cache?: Transform3DFrameCache): (entity: Entity) =&gt; Mat4;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="features-Camera3D"><code>Camera3D</code><span class="tag">类</span></h3>
+              <p class="source-location">packages/renderer-3d/features.ts:147</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { Camera3D } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/features';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>class Camera3D {
+  constructor(options?: Camera3DOptions);
+  projection: Camera3DProjection;
+  x: number;
+  y: number;
+  z: number;
+  targetX: number;
+  targetY: number;
+  targetZ: number;
+  upX: number;
+  upY: number;
+  upZ: number;
+  fov: number;
+  size: number;
+  near: number;
+  far: number;
+  lookAt: (x: number, y: number, z: number) =&gt; Camera3D;
+  getViewMatrix: () =&gt; Mat4;
+  getProjectionMatrix: (aspect: number) =&gt; Mat4;
+  getViewProjectionMatrix: (aspect: number) =&gt; Mat4;
+  worldToScreen: (point: Vec3, viewport: Viewport3D) =&gt; ScreenPoint3D;
+  screenToRay: (screenX: number, screenY: number, viewport: Viewport3D) =&gt; Ray3;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="features-Transform3DFrameCache">
+                <code>Transform3DFrameCache</code><span class="tag">类</span>
+              </h3>
+              <p>
+                Frame-level cache for resolved 3D world transform matrices to avoid redundant
+                hierarchy traversal.
+              </p>
+              <p class="source-location">packages/renderer-3d/features.ts:39</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { Transform3DFrameCache } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/features';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>class Transform3DFrameCache {
+  constructor();
+  get: (entity: Entity) =&gt; Mat4 | undefined;
+  set: (entity: Entity, matrix: Mat4) =&gt; void;
+  clear: () =&gt; void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="features-AmbientLight3DData">
+                <code>AmbientLight3DData</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/features.ts:316</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type AmbientLight3DData } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/features';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface AmbientLight3DData {
+  color?: string;
+  intensity?: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="features-Camera3DOptions">
+                <code>Camera3DOptions</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/features.ts:116</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type Camera3DOptions } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/features';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface Camera3DOptions {
+  projection?: Camera3DProjection;
+  x?: number;
+  y?: number;
+  z?: number;
+  targetX?: number;
+  targetY?: number;
+  targetZ?: number;
+  upX?: number;
+  upY?: number;
+  upZ?: number;
+  /** Vertical field of view in radians for perspective projection (default `Math.PI / 3`). */
+  fov?: number;
+  /** Full vertical view height in world units for orthographic projection (default `10`). */
+  size?: number;
+  near?: number;
+  far?: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="features-Camera3DProjection">
+                <code>Camera3DProjection</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/features.ts:114</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type Camera3DProjection } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/features';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>type Camera3DProjection = 'perspective' | 'orthographic';</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="features-DirectionalLight3DData">
+                <code>DirectionalLight3DData</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/features.ts:306</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type DirectionalLight3DData } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/features';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface DirectionalLight3DData {
+  dirX: number;
+  dirY: number;
+  dirZ: number;
+  color?: string;
+  intensity?: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="features-Material3D"><code>Material3D</code><span class="tag">类型</span></h3>
+              <p class="source-location">packages/renderer-3d/features.ts:288</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type Material3D } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/features';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface Material3D {
+  color?: string;
+  texture?: CanvasImageSource;
+  opacity?: number;
+  doubleSided?: boolean;
+  unlit?: boolean;
+  shininess?: number;
+  specularStrength?: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="features-Mesh3DData"><code>Mesh3DData</code><span class="tag">类型</span></h3>
+              <p class="source-location">packages/renderer-3d/features.ts:298</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type Mesh3DData } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/features';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface Mesh3DData {
+  geometry: MeshGeometry;
+  material?: Material3D;
+  visible?: boolean;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="features-ScreenPoint3D">
+                <code>ScreenPoint3D</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/features.ts:140</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type ScreenPoint3D } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/features';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface ScreenPoint3D {
+  readonly x: number;
+  readonly y: number;
+  readonly depth: number;
+  readonly visible: boolean;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="features-Transform3DData">
+                <code>Transform3DData</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/features.ts:22</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type Transform3DData } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/features';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface Transform3DData {
+  x: number;
+  y: number;
+  z: number;
+  rx?: number;
+  ry?: number;
+  rz?: number;
+  rotation?: Quat;
+  scaleX?: number;
+  scaleY?: number;
+  scaleZ?: number;
+  parent?: Entity;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="features-Viewport3D"><code>Viewport3D</code><span class="tag">类型</span></h3>
+              <p class="source-location">packages/renderer-3d/features.ts:135</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type Viewport3D } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/features';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface Viewport3D {
+  readonly width: number;
+  readonly height: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="features-ActiveCamera3D">
+                <code>ActiveCamera3D</code><span class="tag">值</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/features.ts:286</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { ActiveCamera3D } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/features';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>const ActiveCamera3D: Token&lt;Camera3D&gt;;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="features-AmbientLight3D">
+                <code>AmbientLight3D</code><span class="tag">值</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/features.ts:321</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { AmbientLight3D } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/features';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>const AmbientLight3D: Token&lt;AmbientLight3DData&gt;;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="features-DirectionalLight3D">
+                <code>DirectionalLight3D</code><span class="tag">值</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/features.ts:314</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { DirectionalLight3D } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/features';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>const DirectionalLight3D: Token&lt;DirectionalLight3DData&gt;;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="features-Mesh3D"><code>Mesh3D</code><span class="tag">值</span></h3>
+              <p class="source-location">packages/renderer-3d/features.ts:304</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { Mesh3D } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/features';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>const Mesh3D: Token&lt;Mesh3DData&gt;;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="features-Transform3D"><code>Transform3D</code><span class="tag">值</span></h3>
+              <p class="source-location">packages/renderer-3d/features.ts:36</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { Transform3D } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/features';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>const Transform3D: Token&lt;Transform3DData&gt;;</code></pre>
+              </div>
+            </section>
+          </section>
+          <section class="api-entry">
+            <h2 id="primitives">@xiaobaibaifqy/jingchuanchu-renderer-3d/primitives</h2>
+            <p><span class="tag">5 项导出</span></p>
+            <div class="symbol-index">
+              <a href="#primitives-createBoxGeometry">createBoxGeometry</a
+              ><a href="#primitives-createCylinderGeometry">createCylinderGeometry</a
+              ><a href="#primitives-createPlaneGeometry">createPlaneGeometry</a
+              ><a href="#primitives-createSphereGeometry">createSphereGeometry</a
+              ><a href="#primitives-MeshGeometry">MeshGeometry</a>
+            </div>
+            <section class="api-symbol">
+              <h3 id="primitives-createBoxGeometry">
+                <code>createBoxGeometry</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Creates an axis-aligned box with 24 vertices (crisp per-face normals &amp; UVs) and
+                36 indices.
+              </p>
+              <p class="source-location">packages/renderer-3d/primitives.ts:39</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { createBoxGeometry } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/primitives';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function createBoxGeometry(width?: number, height?: number, depth?: number): MeshGeometry;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="primitives-createCylinderGeometry">
+                <code>createCylinderGeometry</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Creates a cylinder (or truncated cone) centered at the origin with side wall and
+                caps.
+              </p>
+              <p class="source-location">packages/renderer-3d/primitives.ts:252</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { createCylinderGeometry } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/primitives';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function createCylinderGeometry(radiusTop?: number, radiusBottom?: number, height?: number, radialSegments?: number): MeshGeometry;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="primitives-createPlaneGeometry">
+                <code>createPlaneGeometry</code><span class="tag">函数</span>
+              </h3>
+              <p>Creates a subdivided plane on the XZ plane facing +Y with CCW front faces.</p>
+              <p class="source-location">packages/renderer-3d/primitives.ts:105</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { createPlaneGeometry } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/primitives';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function createPlaneGeometry(width?: number, depth?: number, segmentsX?: number, segmentsZ?: number): MeshGeometry;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="primitives-createSphereGeometry">
+                <code>createSphereGeometry</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Creates a UV sphere centered at the origin with outward unit normals and CCW front
+                faces.
+              </p>
+              <p class="source-location">packages/renderer-3d/primitives.ts:175</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { createSphereGeometry } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/primitives';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function createSphereGeometry(radius?: number, widthSegments?: number, heightSegments?: number): MeshGeometry;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="primitives-MeshGeometry">
+                <code>MeshGeometry</code><span class="tag">类型</span>
+              </h3>
+              <p>
+                Procedural 3D primitive mesh generators. All geometries use right-handed
+                coordinates, outward unit normals, and CCW front faces.
+              </p>
+              <p class="source-location">packages/renderer-3d/primitives.ts:6</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type MeshGeometry } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/primitives';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface MeshGeometry {
+  readonly positions: Float32Array;
+  readonly normals: Float32Array;
+  readonly uvs: Float32Array;
+  readonly indices: Uint16Array | Uint32Array;
+  readonly vertexCount: number;
+  readonly indexCount: number;
+  readonly boundingRadius: number;
+}</code></pre>
+              </div>
+            </section>
+          </section>
+          <section class="api-entry">
+            <h2 id="webgpu">@xiaobaibaifqy/jingchuanchu-renderer-3d/webgpu</h2>
+            <p><span class="tag">8 项导出</span></p>
+            <div class="symbol-index">
+              <a href="#webgpu-createWebGPU3DRenderer">createWebGPU3DRenderer</a
+              ><a href="#webgpu-prepareWebGPU3DRendererFactory">prepareWebGPU3DRendererFactory</a
+              ><a href="#webgpu-requestWebGPU3DDevice">requestWebGPU3DDevice</a
+              ><a href="#webgpu-RequestWebGPU3DDeviceOptions">RequestWebGPU3DDeviceOptions</a
+              ><a href="#webgpu-WebGPU3DDeviceBundle">WebGPU3DDeviceBundle</a
+              ><a href="#webgpu-WebGPU3DRenderer">WebGPU3DRenderer</a
+              ><a href="#webgpu-WebGPU3DRendererFactory">WebGPU3DRendererFactory</a
+              ><a href="#webgpu-WebGPU3DRendererOptions">WebGPU3DRendererOptions</a>
+            </div>
+            <section class="api-symbol">
+              <h3 id="webgpu-createWebGPU3DRenderer">
+                <code>createWebGPU3DRenderer</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Creates a WebGPU 3D renderer implementing the same structural contract as
+                `CanvasRuntimeRenderer` (`canvas`, `resize`, `toPoint`, `clear`, `drawWorld`,
+                `dispose`), allowing seamless integration with `GameCanvas` and HTML HUD layers.
+              </p>
+              <p class="source-location">packages/renderer-3d/webgpu.ts:344</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { createWebGPU3DRenderer } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/webgpu';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function createWebGPU3DRenderer(canvas: HTMLCanvasElement, width: number | undefined, height: number | undefined, pixelRatio: number | undefined, options: WebGPU3DRendererOptions): WebGPU3DRenderer;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="webgpu-prepareWebGPU3DRendererFactory">
+                <code>prepareWebGPU3DRendererFactory</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Prepares a synchronous `GameCanvas`-compatible 3D WebGPU renderer factory. Throws a
+                clear error if WebGPU is unavailable on the current platform.
+              </p>
+              <p class="source-location">packages/renderer-3d/webgpu.ts:304</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { prepareWebGPU3DRendererFactory } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/webgpu';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function prepareWebGPU3DRendererFactory(options?: RequestWebGPU3DDeviceOptions &amp; { readonly textureTtlFrames?: number; readonly initialObjects?: number; readonly onDeviceLost?: (info: GPUDeviceLostInfo3D) =&gt; void; }): Promise&lt;WebGPU3DRendererFactory&gt;;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="webgpu-requestWebGPU3DDevice">
+                <code>requestWebGPU3DDevice</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Requests a WebGPU device for 3D rendering, returning `null` if unavailable. Respects
+                `AbortSignal` and destroys acquired devices if aborted mid-flight.
+              </p>
+              <p class="source-location">packages/renderer-3d/webgpu.ts:271</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { requestWebGPU3DDevice } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/webgpu';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function requestWebGPU3DDevice(options?: RequestWebGPU3DDeviceOptions): Promise&lt;WebGPU3DDeviceBundle | null&gt;;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="webgpu-RequestWebGPU3DDeviceOptions">
+                <code>RequestWebGPU3DDeviceOptions</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/webgpu.ts:68</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type RequestWebGPU3DDeviceOptions } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/webgpu';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface RequestWebGPU3DDeviceOptions {
+  readonly powerPreference?: 'low-power' | 'high-performance';
+  readonly signal?: AbortSignal;
+  readonly gpu?: GPU3D;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="webgpu-WebGPU3DDeviceBundle">
+                <code>WebGPU3DDeviceBundle</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/webgpu.ts:63</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebGPU3DDeviceBundle } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/webgpu';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebGPU3DDeviceBundle {
+  readonly device: GPUDevice3D;
+  readonly format: string;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="webgpu-WebGPU3DRenderer">
+                <code>WebGPU3DRenderer</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/webgpu.ts:82</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebGPU3DRenderer } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/webgpu';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebGPU3DRenderer {
+  readonly canvas: HTMLCanvasElement;
+  readonly width: number;
+  readonly height: number;
+  readonly lastDrawCalls: number;
+  readonly lastCulledCount: number;
+  readonly lost: boolean;
+  resize(width?: number, height?: number, pixelRatio?: number): void;
+  toPoint(clientX: number, clientY: number): { readonly x: number; readonly y: number };
+  clear(color?: string): void;
+  drawWorld(world: World, camera?: Camera3D): void;
+  dispose(): void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="webgpu-WebGPU3DRendererFactory">
+                <code>WebGPU3DRendererFactory</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/webgpu.ts:96</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebGPU3DRendererFactory } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/webgpu';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebGPU3DRendererFactory {
+  readonly backend: 'webgpu-3d';
+  create(
+    canvas: HTMLCanvasElement,
+    width: number,
+    height: number,
+    pixelRatio: number,
+  ): WebGPU3DRenderer;
+  dispose(): void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="webgpu-WebGPU3DRendererOptions">
+                <code>WebGPU3DRendererOptions</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/webgpu.ts:74</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebGPU3DRendererOptions } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/webgpu';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebGPU3DRendererOptions {
+  readonly device: GPUDevice3D;
+  readonly format: string;
+  readonly textureTtlFrames?: number;
+  readonly initialObjects?: number;
+  readonly onDeviceLost?: (info: GPUDeviceLostInfo3D) =&gt; void;
+}</code></pre>
+              </div>
+            </section>
+          </section>
+          <section class="api-entry">
+            <h2 id="billboard">@xiaobaibaifqy/jingchuanchu-renderer-3d/billboard</h2>
+            <p><span class="tag">7 项导出</span></p>
+            <div class="symbol-index">
+              <a href="#billboard-computeBillboardMatrix">computeBillboardMatrix</a
+              ><a href="#billboard-createBillboardQuadGeometry">createBillboardQuadGeometry</a
+              ><a href="#billboard-Billboard3DData">Billboard3DData</a
+              ><a href="#billboard-BillboardBlendMode">BillboardBlendMode</a
+              ><a href="#billboard-BillboardFrame">BillboardFrame</a
+              ><a href="#billboard-BillboardMode">BillboardMode</a
+              ><a href="#billboard-Billboard3D">Billboard3D</a>
+            </div>
+            <section class="api-symbol">
+              <h3 id="billboard-computeBillboardMatrix">
+                <code>computeBillboardMatrix</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Computes a column-major world transform matrix that orients a unit XY quad
+                (`[-0.5..0.5]`, facing `+Z`) toward the camera at `worldPos`, scaled to `(width,
+                height)` and shifted by `(anchorX, anchorY)` (default `0.5, 0.5` centered).
+              </p>
+              <p class="source-location">packages/renderer-3d/billboard.ts:50</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { computeBillboardMatrix } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/billboard';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function computeBillboardMatrix(worldPos: Vec3, cameraPos: Vec3, cameraUp: Vec3, width: number, height: number, mode: BillboardMode, anchorX?: number, anchorY?: number, out?: Mat4): Mat4;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="billboard-createBillboardQuadGeometry">
+                <code>createBillboardQuadGeometry</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Creates a unit quad on the XY plane (`[-0.5..0.5]`) facing `+Z` with CCW winding and
+                configurable UV coordinates for texture atlas cropping.
+              </p>
+              <p class="source-location">packages/renderer-3d/billboard.ts:146</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { createBillboardQuadGeometry } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/billboard';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function createBillboardQuadGeometry(u0?: number, v0?: number, u1?: number, v1?: number): MeshGeometry;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="billboard-Billboard3DData">
+                <code>Billboard3DData</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/billboard.ts:24</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type Billboard3DData } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/billboard';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface Billboard3DData {
+  image?: CanvasImageSource;
+  width: number;
+  height: number;
+  frame?: BillboardFrame;
+  tint?: string;
+  opacity?: number;
+  blendMode?: BillboardBlendMode;
+  mode?: BillboardMode;
+  /** Horizontal anchor in `[0..1]` (`0` = left edge, `0.5` = center, `1` = right edge). Default `0.5`. */
+  anchorX?: number;
+  /** Vertical anchor in `[0..1]` (`0` = bottom edge, `0.5` = center, `1` = top edge). Default `0.5`. */
+  anchorY?: number;
+  visible?: boolean;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="billboard-BillboardBlendMode">
+                <code>BillboardBlendMode</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/billboard.ts:20</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type BillboardBlendMode } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/billboard';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>type BillboardBlendMode = 'normal' | 'additive';</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="billboard-BillboardFrame">
+                <code>BillboardFrame</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/billboard.ts:13</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type BillboardFrame } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/billboard';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface BillboardFrame {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="billboard-BillboardMode">
+                <code>BillboardMode</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/billboard.ts:22</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type BillboardMode } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/billboard';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>type BillboardMode = 'spherical' | 'cylindrical';</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="billboard-Billboard3D">
+                <code>Billboard3D</code><span class="tag">值</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/billboard.ts:40</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { Billboard3D } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/billboard';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>const Billboard3D: Token&lt;Billboard3DData&gt;;</code></pre>
+              </div>
+            </section>
+          </section>
+          <section class="api-entry">
+            <h2 id="physics">@xiaobaibaifqy/jingchuanchu-renderer-3d/physics</h2>
+            <p><span class="tag">10 项导出</span></p>
+            <div class="symbol-index">
+              <a href="#physics-detectCollisionContacts3D">detectCollisionContacts3D</a
+              ><a href="#physics-moveAndSlide3D">moveAndSlide3D</a
+              ><a href="#physics-raycast3D">raycast3D</a
+              ><a href="#physics-Collider3DData">Collider3DData</a
+              ><a href="#physics-CollisionContact3D">CollisionContact3D</a
+              ><a href="#physics-MoveAndSlide3DOptions">MoveAndSlide3DOptions</a
+              ><a href="#physics-MoveAndSlide3DResult">MoveAndSlide3DResult</a
+              ><a href="#physics-Raycast3DOptions">Raycast3DOptions</a
+              ><a href="#physics-RaycastHit3D">RaycastHit3D</a
+              ><a href="#physics-Collider3D">Collider3D</a>
+            </div>
+            <section class="api-symbol">
+              <h3 id="physics-detectCollisionContacts3D">
+                <code>detectCollisionContacts3D</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Detects overlapping 3D collider pairs and computes MTV contacts. Uses 1D
+                sweep-and-prune for &lt;= 64 colliders and 3D spatial hashing for &gt; 64 colliders.
+              </p>
+              <p class="source-location">packages/renderer-3d/physics-3d.ts:483</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { detectCollisionContacts3D } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/physics';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function detectCollisionContacts3D(world: World, cache?: Transform3DFrameCache): CollisionContact3D[];</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="physics-moveAndSlide3D">
+                <code>moveAndSlide3D</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Moves an entity by world-space displacement `(dx, dy, dz)` using per-axis swept
+                first-contact resolution (X, then Z, then Y) followed by iterative MTV separation.
+                In right-handed 3D (+Y up), floor contacts report `normalY &gt; 0.5` (`grounded:
+                true`) and ceiling contacts report `normalY &lt; -0.5` (`hitCeiling: true`).
+              </p>
+              <p class="source-location">packages/renderer-3d/physics-3d.ts:874</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { moveAndSlide3D } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/physics';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function moveAndSlide3D(world: World, entity: Entity, dx: number, dy: number, dz: number, options?: MoveAndSlide3DOptions): MoveAndSlide3DResult;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="physics-raycast3D"><code>raycast3D</code><span class="tag">函数</span></h3>
+              <p>
+                Casts a 3D ray (e.g. from `Camera3D.screenToRay(...)`) against all matching 3D
+                colliders. Returns hits sorted by ascending distance (nearest only unless
+                `options.all` is true).
+              </p>
+              <p class="source-location">packages/renderer-3d/physics-3d.ts:1254</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { raycast3D } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/physics';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function raycast3D(world: World, ray: Ray3, maxDistance: number, options?: Raycast3DOptions): RaycastHit3D[];</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="physics-Collider3DData">
+                <code>Collider3DData</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/physics-3d.ts:15</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type Collider3DData } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/physics';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>type Collider3DData = (
+  | {
+      readonly kind: 'box';
+      readonly width: number;
+      readonly height: number;
+      readonly depth: number;
+    }
+  | {
+      readonly kind: 'sphere';
+      readonly radius: number;
+    }
+) &amp; {
+  readonly offsetX?: number;
+  readonly offsetY?: number;
+  readonly offsetZ?: number;
+  readonly group?: number;
+  readonly mask?: number;
+  readonly solid?: boolean;
+};</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="physics-CollisionContact3D">
+                <code>CollisionContact3D</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/physics-3d.ts:37</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type CollisionContact3D } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/physics';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface CollisionContact3D {
+  readonly a: Entity;
+  readonly b: Entity;
+  /** Unit normal pointing from b toward a. */
+  readonly normalX: number;
+  readonly normalY: number;
+  readonly normalZ: number;
+  readonly penetration: number;
+  /** Minimum translation vector to separate a out of b: normal * penetration. */
+  readonly mtvX: number;
+  readonly mtvY: number;
+  readonly mtvZ: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="physics-MoveAndSlide3DOptions">
+                <code>MoveAndSlide3DOptions</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/physics-3d.ts:51</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type MoveAndSlide3DOptions } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/physics';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface MoveAndSlide3DOptions {
+  readonly solidMask?: number;
+  readonly maxIterations?: number;
+  readonly cache?: Transform3DFrameCache;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="physics-MoveAndSlide3DResult">
+                <code>MoveAndSlide3DResult</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/physics-3d.ts:57</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type MoveAndSlide3DResult } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/physics';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface MoveAndSlide3DResult {
+  /** Resolved world-space X coordinate of the entity origin. */
+  readonly x: number;
+  /** Resolved world-space Y coordinate of the entity origin. */
+  readonly y: number;
+  /** Resolved world-space Z coordinate of the entity origin. */
+  readonly z: number;
+  readonly grounded: boolean;
+  readonly hitCeiling: boolean;
+  readonly hitWall: boolean;
+  readonly contacts: readonly CollisionContact3D[];
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="physics-Raycast3DOptions">
+                <code>Raycast3DOptions</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/physics-3d.ts:77</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type Raycast3DOptions } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/physics';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface Raycast3DOptions {
+  readonly mask?: number;
+  readonly ignore?: Entity;
+  readonly all?: boolean;
+  readonly cache?: Transform3DFrameCache;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="physics-RaycastHit3D">
+                <code>RaycastHit3D</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/physics-3d.ts:70</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type RaycastHit3D } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/physics';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface RaycastHit3D {
+  readonly entity: Entity;
+  readonly distance: number;
+  readonly point: Vec3;
+  readonly normal: Vec3;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="physics-Collider3D"><code>Collider3D</code><span class="tag">值</span></h3>
+              <p class="source-location">packages/renderer-3d/physics-3d.ts:35</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { Collider3D } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/physics';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>const Collider3D: Token&lt;Collider3DData&gt;;</code></pre>
+              </div>
+            </section>
+          </section>
+          <section class="api-entry">
+            <h2 id="gltf">@xiaobaibaifqy/jingchuanchu-renderer-3d/gltf</h2>
+            <p><span class="tag">7 项导出</span></p>
+            <div class="symbol-index">
+              <a href="#gltf-instantiateGltf">instantiateGltf</a
+              ><a href="#gltf-parseGlb">parseGlb</a><a href="#gltf-GltfNode">GltfNode</a
+              ><a href="#gltf-GltfPrimitive">GltfPrimitive</a
+              ><a href="#gltf-GltfSceneData">GltfSceneData</a
+              ><a href="#gltf-InstantiatedGltf">InstantiatedGltf</a
+              ><a href="#gltf-InstantiateGltfOptions">InstantiateGltfOptions</a>
+            </div>
+            <section class="api-symbol">
+              <h3 id="gltf-instantiateGltf">
+                <code>instantiateGltf</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                Instantiates a parsed `GltfSceneData` hierarchy into an ECS `World` as parent-linked
+                `Transform3D` and `Mesh3D` entities.
+              </p>
+              <p class="source-location">packages/renderer-3d/gltf.ts:1076</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { instantiateGltf } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/gltf';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function instantiateGltf(world: World, scene: GltfSceneData, options?: InstantiateGltfOptions): InstantiatedGltf;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="gltf-parseGlb"><code>parseGlb</code><span class="tag">函数</span></h3>
+              <p>
+                Parses a binary glTF 2.0 (`.glb`) buffer into a structured scene graph of
+                right-handed `MeshGeometry` + `Material3D` primitives.
+              </p>
+              <p class="source-location">packages/renderer-3d/gltf.ts:469</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { parseGlb } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/gltf';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function parseGlb(buffer: ArrayBuffer | Uint8Array): GltfSceneData;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="gltf-GltfNode"><code>GltfNode</code><span class="tag">类型</span></h3>
+              <p class="source-location">packages/renderer-3d/gltf.ts:23</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type GltfNode } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/gltf';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface GltfNode {
+  readonly name: string;
+  readonly translation: Vec3;
+  readonly rotation: Quat;
+  readonly scale: Vec3;
+  readonly primitives: readonly GltfPrimitive[];
+  readonly children: readonly GltfNode[];
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="gltf-GltfPrimitive">
+                <code>GltfPrimitive</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/gltf.ts:18</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type GltfPrimitive } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/gltf';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface GltfPrimitive {
+  readonly geometry: MeshGeometry;
+  readonly material: Material3D;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="gltf-GltfSceneData">
+                <code>GltfSceneData</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/gltf.ts:32</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type GltfSceneData } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/gltf';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface GltfSceneData {
+  readonly name: string;
+  readonly roots: readonly GltfNode[];
+  readonly meshCount: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="gltf-InstantiatedGltf">
+                <code>InstantiatedGltf</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/gltf.ts:46</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type InstantiatedGltf } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/gltf';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface InstantiatedGltf {
+  readonly root: Entity;
+  readonly entities: readonly Entity[];
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="gltf-InstantiateGltfOptions">
+                <code>InstantiateGltfOptions</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/renderer-3d/gltf.ts:38</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type InstantiateGltfOptions } from '@xiaobaibaifqy/jingchuanchu-renderer-3d/gltf';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface InstantiateGltfOptions {
+  readonly parent?: Entity;
+  readonly x?: number;
+  readonly y?: number;
+  readonly z?: number;
+  readonly scale?: number;
+}</code></pre>
+              </div>
+            </section>
+          </section>
+        </article>
+        <nav class="page-turn" aria-label="相邻章节">
+          <a href="../api/renderer-2d.html"><small>← 上一篇</small><strong>2D 渲染</strong></a
+          ><a href="../api/input.html"><small>下一篇 →</small><strong>键盘与指针</strong></a>
+        </nav>
+        <footer class="page-footer">
+          <span>镜川初 · Jingchuanchu Engine</span><span>MIT License · 0.6.0</span>
+        </footer>
+      </main>
+      <aside class="outline" aria-label="本页目录">
+        <div class="outline-inner">
+          <h2>本页目录</h2>
+          <nav>
+            <a href="#root">@xiaobaibaifqy/jingchuanchu-renderer-3d</a
+            ><a href="#math">@xiaobaibaifqy/jingchuanchu-renderer-3d/math</a
+            ><a href="#features">@xiaobaibaifqy/jingchuanchu-renderer-3d/features</a
+            ><a href="#primitives">@xiaobaibaifqy/jingchuanchu-renderer-3d/primitives</a
+            ><a href="#webgpu">@xiaobaibaifqy/jingchuanchu-renderer-3d/webgpu</a
+            ><a href="#billboard">@xiaobaibaifqy/jingchuanchu-renderer-3d/billboard</a
+            ><a href="#physics">@xiaobaibaifqy/jingchuanchu-renderer-3d/physics</a
+            ><a href="#gltf">@xiaobaibaifqy/jingchuanchu-renderer-3d/gltf</a>
+          </nav>
+          <div class="outline-note">
+            <span>BUILD SOMETHING</span>
+            <p>让每一份灵感<br />都有清晰的起点。</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+    <dialog id="search-dialog" aria-labelledby="search-title">
+      <form method="dialog" class="search-dialog-header">
+        <label id="search-title" for="doc-search">搜索文档</label
+        ><button type="submit" aria-label="关闭搜索">Esc</button>
+      </form>
+      <div class="search-input-wrap">
+        <span aria-hidden="true">⌕</span
+        ><input
+          id="doc-search"
+          type="search"
+          autocomplete="off"
+          placeholder="搜索指南、函数、类型或关键词…"
+        />
+      </div>
+      <div id="search-results" aria-live="polite"></div>
+      <div class="search-dialog-footer">
+        <span>↑ ↓ 选择 · Enter 打开</span><span>镜川初文档</span>
+      </div>
+    </dialog>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

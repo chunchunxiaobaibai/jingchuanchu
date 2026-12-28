@@ -53,9 +53,9 @@
           <h2>按包查阅</h2>
           <a href="../api/app.html">应用与游戏能力</a><a href="../api/core.html">引擎与作用域</a
           ><a href="../api/ecs.html">实体与组件</a><a href="../api/browser.html">浏览器运行</a
-          ><a href="../api/renderer-2d.html">2D 渲染</a><a href="../api/input.html">键盘与指针</a
-          ><a href="../api/assets.html">资源缓存</a><a href="../api/net.html">网络客户端</a
-          ><a href="../api/net-server.html">网络服务端</a
+          ><a href="../api/renderer-2d.html">2D 渲染</a><a href="../api/renderer-3d.html">3D 渲染</a
+          ><a href="../api/input.html">键盘与指针</a><a href="../api/assets.html">资源缓存</a
+          ><a href="../api/net.html">网络客户端</a><a href="../api/net-server.html">网络服务端</a
           ><a href="../api/tooling.html">CLI 与构建工具</a>
         </section>
         <details>
@@ -2152,6 +2152,914 @@
             </section>
             <section class="api-category" data-api-category="">
               <header>
+                <h2 id="3d-渲染">
+                  <a href="renderer-3d.html">3D 渲染 <span>↗</span></a>
+                </h2>
+                <code>renderer-3d</code>
+              </header>
+              <p>
+                WebGPU 3D 网格光照、深度缓冲、实例化合批、Billboard3D、3D 碰撞拾取与 glTF/GLB 加载。
+              </p>
+              <div class="api-subgroup">
+                <h3 id="根入口-6">根入口</h3>
+                <ul>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-computeBillboardMatrix"
+                      ><span>computeBillboardMatrix</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-createBillboardQuadGeometry"
+                      ><span>createBillboardQuadGeometry</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-createBoxGeometry"
+                      ><span>createBoxGeometry</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-createCylinderGeometry"
+                      ><span>createCylinderGeometry</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-createPlaneGeometry"
+                      ><span>createPlaneGeometry</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-createSphereGeometry"
+                      ><span>createSphereGeometry</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-createTransform3DResolver"
+                      ><span>createTransform3DResolver</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-createWebGPU3DRenderer"
+                      ><span>createWebGPU3DRenderer</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-detectCollisionContacts3D"
+                      ><span>detectCollisionContacts3D</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-extractFrustum"
+                      ><span>extractFrustum</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-instantiateGltf"
+                      ><span>instantiateGltf</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-isSphereInFrustum"
+                      ><span>isSphereInFrustum</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-mat4ComposeTRS"
+                      ><span>mat4ComposeTRS</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-mat4Identity"
+                      ><span>mat4Identity</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-mat4Invert"
+                      ><span>mat4Invert</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-mat4LookAt"
+                      ><span>mat4LookAt</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-mat4Multiply"
+                      ><span>mat4Multiply</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-mat4Orthographic"
+                      ><span>mat4Orthographic</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-mat4Perspective"
+                      ><span>mat4Perspective</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-mat4TransformDirection"
+                      ><span>mat4TransformDirection</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-mat4TransformPoint"
+                      ><span>mat4TransformPoint</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-mat4Transpose"
+                      ><span>mat4Transpose</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-moveAndSlide3D"
+                      ><span>moveAndSlide3D</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-parseGlb"
+                      ><span>parseGlb</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-prepareWebGPU3DRendererFactory"
+                      ><span>prepareWebGPU3DRendererFactory</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-quatFromAxisAngle"
+                      ><span>quatFromAxisAngle</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-quatFromEuler"
+                      ><span>quatFromEuler</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-quatIdentity"
+                      ><span>quatIdentity</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-quatMultiply"
+                      ><span>quatMultiply</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-quatNormalize"
+                      ><span>quatNormalize</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-raycast3D"
+                      ><span>raycast3D</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-requestWebGPU3DDevice"
+                      ><span>requestWebGPU3DDevice</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-vec3"><span>vec3</span><small>函数</small></a>
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-vec3Add"
+                      ><span>vec3Add</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-vec3Cross"
+                      ><span>vec3Cross</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-vec3Dot"
+                      ><span>vec3Dot</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-vec3Length"
+                      ><span>vec3Length</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-vec3Normalize"
+                      ><span>vec3Normalize</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-vec3Scale"
+                      ><span>vec3Scale</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-vec3Sub"
+                      ><span>vec3Sub</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-Camera3D"
+                      ><span>Camera3D</span><small>类</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-Transform3DFrameCache"
+                      ><span>Transform3DFrameCache</span><small>类</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-AABB3"><span>AABB3</span><small>类型</small></a>
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-AmbientLight3DData"
+                      ><span>AmbientLight3DData</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-Billboard3DData"
+                      ><span>Billboard3DData</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-BillboardBlendMode"
+                      ><span>BillboardBlendMode</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-BillboardFrame"
+                      ><span>BillboardFrame</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-BillboardMode"
+                      ><span>BillboardMode</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-Camera3DOptions"
+                      ><span>Camera3DOptions</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-Camera3DProjection"
+                      ><span>Camera3DProjection</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-Collider3DData"
+                      ><span>Collider3DData</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-CollisionContact3D"
+                      ><span>CollisionContact3D</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-DirectionalLight3DData"
+                      ><span>DirectionalLight3DData</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-Frustum"
+                      ><span>Frustum</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-FrustumPlane"
+                      ><span>FrustumPlane</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-GltfNode"
+                      ><span>GltfNode</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-GltfPrimitive"
+                      ><span>GltfPrimitive</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-GltfSceneData"
+                      ><span>GltfSceneData</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-GPU3D"><span>GPU3D</span><small>类型</small></a>
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-GPUAdapter3D"
+                      ><span>GPUAdapter3D</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-GPUCanvasContext3D"
+                      ><span>GPUCanvasContext3D</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-GPUDevice3D"
+                      ><span>GPUDevice3D</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-GPUDeviceLostInfo3D"
+                      ><span>GPUDeviceLostInfo3D</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-InstantiatedGltf"
+                      ><span>InstantiatedGltf</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-InstantiateGltfOptions"
+                      ><span>InstantiateGltfOptions</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-Mat4"><span>Mat4</span><small>类型</small></a>
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-Material3D"
+                      ><span>Material3D</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-Mesh3DData"
+                      ><span>Mesh3DData</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-MeshGeometry"
+                      ><span>MeshGeometry</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-MoveAndSlide3DOptions"
+                      ><span>MoveAndSlide3DOptions</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-MoveAndSlide3DResult"
+                      ><span>MoveAndSlide3DResult</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-Quat"><span>Quat</span><small>类型</small></a>
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-Ray3"><span>Ray3</span><small>类型</small></a>
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-Raycast3DOptions"
+                      ><span>Raycast3DOptions</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-RaycastHit3D"
+                      ><span>RaycastHit3D</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-RequestWebGPU3DDeviceOptions"
+                      ><span>RequestWebGPU3DDeviceOptions</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-ScreenPoint3D"
+                      ><span>ScreenPoint3D</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-Transform3DData"
+                      ><span>Transform3DData</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-Vec3"><span>Vec3</span><small>类型</small></a>
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-Viewport3D"
+                      ><span>Viewport3D</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-WebGPU3DDeviceBundle"
+                      ><span>WebGPU3DDeviceBundle</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-WebGPU3DRenderer"
+                      ><span>WebGPU3DRenderer</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-WebGPU3DRendererFactory"
+                      ><span>WebGPU3DRendererFactory</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-WebGPU3DRendererOptions"
+                      ><span>WebGPU3DRendererOptions</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-ActiveCamera3D"
+                      ><span>ActiveCamera3D</span><small>值</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-AmbientLight3D"
+                      ><span>AmbientLight3D</span><small>值</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-Billboard3D"
+                      ><span>Billboard3D</span><small>值</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-Collider3D"
+                      ><span>Collider3D</span><small>值</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-DirectionalLight3D"
+                      ><span>DirectionalLight3D</span><small>值</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-Mesh3D"><span>Mesh3D</span><small>值</small></a>
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#root-Transform3D"
+                      ><span>Transform3D</span><small>值</small></a
+                    >
+                  </li>
+                </ul>
+              </div>
+              <div class="api-subgroup">
+                <h3 id="math">math</h3>
+                <ul>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#math-extractFrustum"
+                      ><span>extractFrustum</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#math-isSphereInFrustum"
+                      ><span>isSphereInFrustum</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#math-mat4ComposeTRS"
+                      ><span>mat4ComposeTRS</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#math-mat4Identity"
+                      ><span>mat4Identity</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#math-mat4Invert"
+                      ><span>mat4Invert</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#math-mat4LookAt"
+                      ><span>mat4LookAt</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#math-mat4Multiply"
+                      ><span>mat4Multiply</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#math-mat4Orthographic"
+                      ><span>mat4Orthographic</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#math-mat4Perspective"
+                      ><span>mat4Perspective</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#math-mat4TransformDirection"
+                      ><span>mat4TransformDirection</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#math-mat4TransformPoint"
+                      ><span>mat4TransformPoint</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#math-mat4Transpose"
+                      ><span>mat4Transpose</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#math-quatFromAxisAngle"
+                      ><span>quatFromAxisAngle</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#math-quatFromEuler"
+                      ><span>quatFromEuler</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#math-quatIdentity"
+                      ><span>quatIdentity</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#math-quatMultiply"
+                      ><span>quatMultiply</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#math-quatNormalize"
+                      ><span>quatNormalize</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#math-vec3"><span>vec3</span><small>函数</small></a>
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#math-vec3Add"
+                      ><span>vec3Add</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#math-vec3Cross"
+                      ><span>vec3Cross</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#math-vec3Dot"
+                      ><span>vec3Dot</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#math-vec3Length"
+                      ><span>vec3Length</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#math-vec3Normalize"
+                      ><span>vec3Normalize</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#math-vec3Scale"
+                      ><span>vec3Scale</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#math-vec3Sub"
+                      ><span>vec3Sub</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#math-AABB3"><span>AABB3</span><small>类型</small></a>
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#math-Frustum"
+                      ><span>Frustum</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#math-FrustumPlane"
+                      ><span>FrustumPlane</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#math-Mat4"><span>Mat4</span><small>类型</small></a>
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#math-Quat"><span>Quat</span><small>类型</small></a>
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#math-Ray3"><span>Ray3</span><small>类型</small></a>
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#math-Vec3"><span>Vec3</span><small>类型</small></a>
+                  </li>
+                </ul>
+              </div>
+              <div class="api-subgroup">
+                <h3 id="features-2">features</h3>
+                <ul>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#features-createTransform3DResolver"
+                      ><span>createTransform3DResolver</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#features-Camera3D"
+                      ><span>Camera3D</span><small>类</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#features-Transform3DFrameCache"
+                      ><span>Transform3DFrameCache</span><small>类</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#features-AmbientLight3DData"
+                      ><span>AmbientLight3DData</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#features-Camera3DOptions"
+                      ><span>Camera3DOptions</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#features-Camera3DProjection"
+                      ><span>Camera3DProjection</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#features-DirectionalLight3DData"
+                      ><span>DirectionalLight3DData</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#features-Material3D"
+                      ><span>Material3D</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#features-Mesh3DData"
+                      ><span>Mesh3DData</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#features-ScreenPoint3D"
+                      ><span>ScreenPoint3D</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#features-Transform3DData"
+                      ><span>Transform3DData</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#features-Viewport3D"
+                      ><span>Viewport3D</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#features-ActiveCamera3D"
+                      ><span>ActiveCamera3D</span><small>值</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#features-AmbientLight3D"
+                      ><span>AmbientLight3D</span><small>值</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#features-DirectionalLight3D"
+                      ><span>DirectionalLight3D</span><small>值</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#features-Mesh3D"
+                      ><span>Mesh3D</span><small>值</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#features-Transform3D"
+                      ><span>Transform3D</span><small>值</small></a
+                    >
+                  </li>
+                </ul>
+              </div>
+              <div class="api-subgroup">
+                <h3 id="primitives">primitives</h3>
+                <ul>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#primitives-createBoxGeometry"
+                      ><span>createBoxGeometry</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#primitives-createCylinderGeometry"
+                      ><span>createCylinderGeometry</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#primitives-createPlaneGeometry"
+                      ><span>createPlaneGeometry</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#primitives-createSphereGeometry"
+                      ><span>createSphereGeometry</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#primitives-MeshGeometry"
+                      ><span>MeshGeometry</span><small>类型</small></a
+                    >
+                  </li>
+                </ul>
+              </div>
+              <div class="api-subgroup">
+                <h3 id="webgpu-2">webgpu</h3>
+                <ul>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#webgpu-createWebGPU3DRenderer"
+                      ><span>createWebGPU3DRenderer</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#webgpu-prepareWebGPU3DRendererFactory"
+                      ><span>prepareWebGPU3DRendererFactory</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#webgpu-requestWebGPU3DDevice"
+                      ><span>requestWebGPU3DDevice</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#webgpu-RequestWebGPU3DDeviceOptions"
+                      ><span>RequestWebGPU3DDeviceOptions</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#webgpu-WebGPU3DDeviceBundle"
+                      ><span>WebGPU3DDeviceBundle</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#webgpu-WebGPU3DRenderer"
+                      ><span>WebGPU3DRenderer</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#webgpu-WebGPU3DRendererFactory"
+                      ><span>WebGPU3DRendererFactory</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#webgpu-WebGPU3DRendererOptions"
+                      ><span>WebGPU3DRendererOptions</span><small>类型</small></a
+                    >
+                  </li>
+                </ul>
+              </div>
+              <div class="api-subgroup">
+                <h3 id="billboard">billboard</h3>
+                <ul>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#billboard-computeBillboardMatrix"
+                      ><span>computeBillboardMatrix</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#billboard-createBillboardQuadGeometry"
+                      ><span>createBillboardQuadGeometry</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#billboard-Billboard3DData"
+                      ><span>Billboard3DData</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#billboard-BillboardBlendMode"
+                      ><span>BillboardBlendMode</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#billboard-BillboardFrame"
+                      ><span>BillboardFrame</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#billboard-BillboardMode"
+                      ><span>BillboardMode</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#billboard-Billboard3D"
+                      ><span>Billboard3D</span><small>值</small></a
+                    >
+                  </li>
+                </ul>
+              </div>
+              <div class="api-subgroup">
+                <h3 id="physics-2">physics</h3>
+                <ul>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#physics-detectCollisionContacts3D"
+                      ><span>detectCollisionContacts3D</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#physics-moveAndSlide3D"
+                      ><span>moveAndSlide3D</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#physics-raycast3D"
+                      ><span>raycast3D</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#physics-Collider3DData"
+                      ><span>Collider3DData</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#physics-CollisionContact3D"
+                      ><span>CollisionContact3D</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#physics-MoveAndSlide3DOptions"
+                      ><span>MoveAndSlide3DOptions</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#physics-MoveAndSlide3DResult"
+                      ><span>MoveAndSlide3DResult</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#physics-Raycast3DOptions"
+                      ><span>Raycast3DOptions</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#physics-RaycastHit3D"
+                      ><span>RaycastHit3D</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#physics-Collider3D"
+                      ><span>Collider3D</span><small>值</small></a
+                    >
+                  </li>
+                </ul>
+              </div>
+              <div class="api-subgroup">
+                <h3 id="gltf">gltf</h3>
+                <ul>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#gltf-instantiateGltf"
+                      ><span>instantiateGltf</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#gltf-parseGlb"
+                      ><span>parseGlb</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#gltf-GltfNode"
+                      ><span>GltfNode</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#gltf-GltfPrimitive"
+                      ><span>GltfPrimitive</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#gltf-GltfSceneData"
+                      ><span>GltfSceneData</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#gltf-InstantiatedGltf"
+                      ><span>InstantiatedGltf</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="renderer-3d.html#gltf-InstantiateGltfOptions"
+                      ><span>InstantiateGltfOptions</span><small>类型</small></a
+                    >
+                  </li>
+                </ul>
+              </div>
+            </section>
+            <section class="api-category" data-api-category="">
+              <header>
                 <h2 id="键盘与指针">
                   <a href="input.html">键盘与指针 <span>↗</span></a>
                 </h2>
@@ -2159,7 +3067,7 @@
               </header>
               <p>键盘状态、指针捕获和模块化输入接入。</p>
               <div class="api-subgroup">
-                <h3 id="根入口-6">根入口</h3>
+                <h3 id="根入口-7">根入口</h3>
                 <ul>
                   <li data-api-item="">
                     <a href="input.html#root-bindPointer"
@@ -2286,6 +3194,36 @@
                   </li>
                 </ul>
               </div>
+              <div class="api-subgroup">
+                <h3 id="pointer-lock">pointer-lock</h3>
+                <ul>
+                  <li data-api-item="">
+                    <a href="input.html#pointer-lock-bindPointerLock"
+                      ><span>bindPointerLock</span><small>函数</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="input.html#pointer-lock-PointerLockController"
+                      ><span>PointerLockController</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="input.html#pointer-lock-PointerLockDelta"
+                      ><span>PointerLockDelta</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="input.html#pointer-lock-PointerLockHandlers"
+                      ><span>PointerLockHandlers</span><small>类型</small></a
+                    >
+                  </li>
+                  <li data-api-item="">
+                    <a href="input.html#pointer-lock-PointerLockOptions"
+                      ><span>PointerLockOptions</span><small>类型</small></a
+                    >
+                  </li>
+                </ul>
+              </div>
             </section>
             <section class="api-category" data-api-category="">
               <header>
@@ -2296,7 +3234,7 @@
               </header>
               <p>共享加载、引用持有、取消与释放。应用资源组另见 app/application。</p>
               <div class="api-subgroup">
-                <h3 id="根入口-7">根入口</h3>
+                <h3 id="根入口-8">根入口</h3>
                 <ul>
                   <li data-api-item="">
                     <a href="assets.html#root-AssetCache"
@@ -2335,7 +3273,7 @@
               </header>
               <p>连接、消息解析、限流与房间目录，不包含游戏协议。</p>
               <div class="api-subgroup">
-                <h3 id="根入口-8">根入口</h3>
+                <h3 id="根入口-9">根入口</h3>
                 <ul>
                   <li data-api-item="">
                     <a href="net.html#root-BrowserConnection"
@@ -2398,7 +3336,7 @@
               </header>
               <p>Node WebSocket 承载与连接管理，业务权限由服务端验证。</p>
               <div class="api-subgroup">
-                <h3 id="根入口-9">根入口</h3>
+                <h3 id="根入口-10">根入口</h3>
                 <ul>
                   <li data-api-item="">
                     <a href="net-server.html#root-WebSocketHost"
@@ -2417,7 +3355,7 @@
               </header>
               <p>项目检查、三文件编译、Vite 插件；仅作为开发依赖。</p>
               <div class="api-subgroup">
-                <h3 id="根入口-10">根入口</h3>
+                <h3 id="根入口-11">根入口</h3>
                 <ul>
                   <li data-api-item="">
                     <a href="tooling.html#root-default"><span>default</span><small>函数</small></a>

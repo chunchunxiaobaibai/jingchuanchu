@@ -37,6 +37,14 @@
       },
       "types": "./dist/gamepad.d.ts",
       "default": "./dist/gamepad.js"
+    },
+    "./pointer-lock": {
+      "source": {
+        "types": "./pointer-lock.ts",
+        "default": "./pointer-lock.ts"
+      },
+      "types": "./dist/pointer-lock.d.ts",
+      "default": "./dist/pointer-lock.js"
     }
   },
   "files": [
