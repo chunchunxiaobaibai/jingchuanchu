@@ -34,12 +34,10 @@ try {
   const cli = join(tool, 'node_modules/@xiaobaibaifqy/jingchuanchu-tooling/dist/cli.mjs');
   for (const [preset, style] of [
     ['core', 'css'],
-    ['server', 'css'],
     ['singleplayer', 'css'],
     ['singleplayer', 'less'],
-    ['client', 'css'],
   ] as const) {
-    if (process.argv.includes('--browser-only') && ['core', 'server'].includes(preset)) continue;
+    if (process.argv.includes('--browser-only') && preset === 'core') continue;
     const project = join(temporary, `${preset}-${style}`);
     run(
       process.execPath,
@@ -59,7 +57,7 @@ try {
       tool,
     );
     run(npm, ['install', '--ignore-scripts', '--no-audit', '--no-fund'], project);
-    const browser = ['singleplayer', 'client'].includes(preset);
+    const browser = preset === 'singleplayer';
     if (browser) {
       const localCli = join(
         project,
@@ -82,7 +80,7 @@ try {
     >)
       if (name.startsWith('node_modules/@xiaobaibaifqy/jingchuanchu-'))
         assert.ok(entry.resolved?.startsWith('file:'), name);
-    if (preset !== 'server') assert.equal('node_modules/ws' in lock.packages, false);
+    assert.equal('node_modules/ws' in lock.packages, false);
     if (preset === 'core') assert.equal('node_modules/less' in lock.packages, false);
     if (browser)
       assert.ok((await readFile(join(project, 'dist/index.html'), 'utf8')).includes('game-app'));

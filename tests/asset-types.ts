@@ -14,6 +14,8 @@ const group = defineAssetGroup({
       parse: (raw: unknown) => ({ count: Number(raw) }),
     },
     image: { kind: 'image', url: '/image.png' },
+    binary: { kind: 'binary', url: '/data.bin' },
+    text: { kind: 'text', url: '/story.txt' },
     optional: { kind: 'audio', url: '/sound.ogg', optional: true },
     atlas: {
       kind: 'atlas',
@@ -64,10 +66,28 @@ void leaseTypes;
 async function contextTypes(context: AssetContext) {
   const lease = await context.load(group);
   const count: number = lease.get('levels').count;
+  const bytes: ArrayBuffer = lease.get('binary');
+  const script: string = lease.get('text');
   // @ts-expect-error context.load retains logical key types
   lease.get('missing');
   lease.release();
+  const keyLease = await context.loadKey(group, 'binary');
+  const binarySize: number = keyLease.value.byteLength;
+  const textLease = await context.loadKey(group, 'text');
+  const textValue: string = textLease.value;
+  const optionalLease = await context.loadKey(group, 'optional');
+  // @ts-expect-error optional loadKey value requires a presence check
+  optionalLease.value.byteLength;
+  // @ts-expect-error context.loadKey rejects unknown keys
+  await context.loadKey(group, 'missing');
+  keyLease.release();
+  textLease.release();
+  optionalLease.release();
   void count;
+  void bytes;
+  void script;
+  void binarySize;
+  void textValue;
 }
 void contextTypes;
 const idle: AssetGroupProgress = { status: 'idle', total: 0, completed: 0, failed: 0, pending: 0 };

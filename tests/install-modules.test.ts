@@ -34,8 +34,8 @@ async function fixture(run: (project: string, bundle: string) => Promise<void>) 
       ecs: {},
       core: { [prefix + 'ecs']: '^1.0.0' },
       assets: { [prefix + 'core']: '^1.0.0' },
-      net: { [prefix + 'core']: '^1.0.0' },
-      'net-server': { [prefix + 'net']: '^1.0.0' },
+      input: { [prefix + 'core']: '^1.0.0' },
+      'renderer-2d': { [prefix + 'input']: '^1.0.0' },
       tooling: { typescript: '^5.9.0' },
     };
     const packages = [];
@@ -61,10 +61,10 @@ async function fixture(run: (project: string, bundle: string) => Promise<void>) 
 
 test('add selects internal closure, writes relative vendor dependencies and records, preserves business/lockfile and is repeatable', async () =>
   fixture(async (project, bundle) => {
-    const result = await addModules({ project, bundle, modules: 'assets,net' });
+    const result = await addModules({ project, bundle, modules: 'assets,input' });
     assert.deepEqual(
       result.modules,
-      ['assets', 'core', 'ecs', 'net'].map((name) => prefix + name),
+      ['assets', 'core', 'ecs', 'input'].map((name) => prefix + name),
     );
     const pkg = JSON.parse(await readFile(join(project, 'package.json'), 'utf8'));
     assert.equal(pkg.dependencies['existing-library'], '^1.0.0');
@@ -82,11 +82,11 @@ test('add selects internal closure, writes relative vendor dependencies and reco
     assert.equal(records.schemaVersion, 1);
     assert.equal(records.packages[prefix + 'assets'].file, 'vendor/assets-1.0.0.tgz');
     assert.equal((await readdir(join(project, 'vendor'))).length, 4);
-    assert.deepEqual((await addModules({ project, bundle, modules: ['assets', 'net'] })).files, []);
+    assert.deepEqual((await addModules({ project, bundle, modules: ['assets', 'input'] })).files, []);
     assert.equal(result.next, 'npm install');
   }));
 
-test('CLI --all includes server/runtime modules and puts tooling only in development dependencies', async () =>
+test('CLI --all includes all runtime modules and puts tooling only in development dependencies', async () =>
   fixture(async (project, bundle) => {
     const result = spawnSync(
       process.execPath,
@@ -104,7 +104,7 @@ test('CLI --all includes server/runtime modules and puts tooling only in develop
     assert.equal(result.status, 0, result.stderr);
     assert.match(result.stdout, /not run automatically/);
     const pkg = JSON.parse(await readFile(join(project, 'package.json'), 'utf8'));
-    assert.ok(pkg.dependencies[prefix + 'net-server']);
+    assert.ok(pkg.dependencies[prefix + 'renderer-2d']);
     assert.ok(pkg.devDependencies[prefix + 'tooling']);
     assert.equal(prefix + 'tooling' in pkg.dependencies, false);
     assert.equal((await readdir(join(project, 'vendor'))).length, 6);
@@ -114,13 +114,13 @@ test('CLI --all includes server/runtime modules and puts tooling only in develop
 test('digest failures, invalid selection and vendor conflicts leave the project unchanged', async () =>
   fixture(async (project, bundle) => {
     const before = await readFile(join(project, 'package.json'), 'utf8');
-    await assert.rejects(addModules({ project, bundle, all: true, modules: ['net'] }), /OR --all/);
+    await assert.rejects(addModules({ project, bundle, all: true, modules: ['input'] }), /OR --all/);
     await assert.rejects(
       addModules({ project, bundle, modules: ['missing'] }),
       /missing from bundle/,
     );
-    await writeFile(join(bundle, 'packages/net-1.0.0.tgz'), 'tampered');
-    await assert.rejects(addModules({ project, bundle, modules: ['net'] }), /Checksum mismatch/);
+    await writeFile(join(bundle, 'packages/input-1.0.0.tgz'), 'tampered');
+    await assert.rejects(addModules({ project, bundle, modules: ['input'] }), /Checksum mismatch/);
     assert.equal(await readFile(join(project, 'package.json'), 'utf8'), before);
     await assert.rejects(access(join(project, 'vendor')));
     await mkdir(join(project, 'vendor'));

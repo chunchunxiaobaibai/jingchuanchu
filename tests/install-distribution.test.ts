@@ -18,13 +18,13 @@ const modules: Record<string, { dependencies: Record<string, string>; source: st
     dependencies: { [prefix + 'core']: '^1.0.0' },
     source: `import {core} from '${prefix}core'; export const assets = core + '/assets';`,
   },
-  net: {
+  input: {
     dependencies: { [prefix + 'core']: '^1.0.0' },
-    source: `import {core} from '${prefix}core'; export const net = core + '/net';`,
+    source: `import {core} from '${prefix}core'; export const input = core + '/input';`,
   },
-  'net-server': {
-    dependencies: { [prefix + 'net']: '^1.0.0' },
-    source: `import {net} from '${prefix}net'; export const server = net + '/server';`,
+  'renderer-2d': {
+    dependencies: { [prefix + 'input']: '^1.0.0' },
+    source: `import {input} from '${prefix}input'; export const renderer = input + '/renderer-2d';`,
   },
   tooling: { dependencies: {}, source: "export const tooling = 'fixture-tooling';" },
 };
@@ -99,7 +99,7 @@ test('actual tgz add selections install and relocated vendor/lockfiles support o
         JSON.stringify({ name: 'fixture-consumer-' + name, private: true, type: 'module' }),
       );
       await addModules(
-        all ? { project, bundle, all: true } : { project, bundle, modules: ['assets', 'net'] },
+        all ? { project, bundle, all: true } : { project, bundle, modules: ['assets', 'input'] },
       );
       run(
         [
@@ -137,25 +137,25 @@ test('actual tgz add selections install and relocated vendor/lockfiles support o
         ],
         relocated,
       );
-      const source = `import {assets} from '${prefix}assets'; import {net} from '${prefix}net'; console.log(assets + '|' + net);`;
+      const source = `import {assets} from '${prefix}assets'; import {input} from '${prefix}input'; console.log(assets + '|' + input);`;
       assert.equal(
         run(['--input-type=module', '-e', source], relocated).trim(),
-        'ecs/core/assets|ecs/core/net',
+        'ecs/core/assets|ecs/core/input',
       );
       if (all) {
         const pkg = JSON.parse(await readFile(join(relocated, 'package.json'), 'utf8'));
         assert.ok(pkg.devDependencies[prefix + 'tooling']);
-        assert.ok(pkg.dependencies[prefix + 'net-server']);
+        assert.ok(pkg.dependencies[prefix + 'renderer-2d']);
         assert.equal(
           run(
             [
               '--input-type=module',
               '-e',
-              `import {server} from '${prefix}net-server'; import {tooling} from '${prefix}tooling'; console.log(server + '|' + tooling);`,
+              `import {renderer} from '${prefix}renderer-2d'; import {tooling} from '${prefix}tooling'; console.log(renderer + '|' + tooling);`,
             ],
             relocated,
           ).trim(),
-          'ecs/core/net/server|fixture-tooling',
+          'ecs/core/input/renderer-2d|fixture-tooling',
         );
       }
       assert.equal(await readFile(join(relocated, 'package-lock.json'), 'utf8'), lockText);

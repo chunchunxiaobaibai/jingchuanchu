@@ -39,6 +39,9 @@ function fixture(scene = PlayScene, audio?: AudioControls) {
       load: async () => {
         throw new Error('No assets configured in this scene fixture');
       },
+      loadKey: async () => {
+        throw new Error('No assets configured in this scene fixture');
+      },
     },
     useStore: (definition) => owner.resolve('stores', definition),
     useTheme: () => {

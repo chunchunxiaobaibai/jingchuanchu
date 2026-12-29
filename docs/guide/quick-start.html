@@ -18,7 +18,7 @@
       <a class="brand" href="../index.html"
         ><img src="../assets/logo.svg" alt="" width="30" height="30" /><span
           >镜川初<small>JINGCHUANCHU</small></span
-        ><span class="version">0.6.0</span></a
+        ><span class="version">0.7.0</span></a
       ><button class="search-trigger" type="button" data-open-search>
         <span aria-hidden="true">⌕</span> 搜索文档 <kbd>Ctrl K</kbd>
       </button>
@@ -58,8 +58,7 @@
           <a href="../guide/gameplay.html">场景与游戏循环</a
           ><a href="../guide/ecs.html">ECS 与游戏循环</a
           ><a href="../guide/rendering.html">渲染、碰撞与引擎能力</a
-          ><a href="../guide/engine-modules.html">自定义模块</a
-          ><a href="../guide/networking.html">联网接入</a>
+          ><a href="../guide/engine-modules.html">自定义模块</a>
         </section>
         <section>
           <h2>工具与工程</h2>
@@ -133,7 +132,7 @@
 npm run dist:release</code></pre>
           </div>
           <p>
-            这会检查类型、构建并打包 10 个工作区包、检查模板，并生成本地套件。套件目录位于
+            这会检查类型、构建并打包 8 个工作区包、检查模板，并生成本地套件。套件目录位于
             <code>dist/releases/jingchuanchu-engine-0.6.0/</code>。详细过程见<a
               href="build-from-source.html"
               >从源码到独立游戏</a
@@ -231,7 +230,8 @@ npm run preview</code></pre>
           <p>
             <code>build</code> 先检查目录、模板与类型，再由 Vite 输出游戏的
             <code>dist/</code>。将其中内容部署到静态网站服务。默认使用 hash 路由；history
-            模式需配置入口回退和 base。联网服务端需独立部署。
+            模式需配置入口回退和
+            base。引擎保持纯浏览器端、后端语言无关；如需联机后端请自行独立部署。
           </p>
           <aside class="callout">
             <strong>保存可以重建的项目</strong>
@@ -257,7 +257,7 @@ npm run preview</code></pre>
           >
         </nav>
         <footer class="page-footer">
-          <span>镜川初 · Jingchuanchu Engine</span><span>MIT License · 0.6.0</span>
+          <span>镜川初 · Jingchuanchu Engine</span><span>MIT License · 0.7.0</span>
         </footer>
       </main>
       <aside class="outline" aria-label="本页目录">

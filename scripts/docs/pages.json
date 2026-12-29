@@ -24,12 +24,6 @@
     "description": "从可运行代码开始，理解模块边界与完整接入流程。"
   },
   {
-    "path": "guide/networking.html",
-    "title": "联网接入",
-    "section": "开发指南",
-    "description": "从可运行代码开始，理解模块边界与完整接入流程。"
-  },
-  {
     "path": "guide/engine-modules.html",
     "title": "自定义模块",
     "section": "开发指南",

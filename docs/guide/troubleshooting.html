@@ -18,7 +18,7 @@
       <a class="brand" href="../index.html"
         ><img src="../assets/logo.svg" alt="" width="30" height="30" /><span
           >镜川初<small>JINGCHUANCHU</small></span
-        ><span class="version">0.6.0</span></a
+        ><span class="version">0.7.0</span></a
       ><button class="search-trigger" type="button" data-open-search>
         <span aria-hidden="true">⌕</span> 搜索文档 <kbd>Ctrl K</kbd>
       </button>
@@ -58,8 +58,7 @@
           <a href="../guide/gameplay.html">场景与游戏循环</a
           ><a href="../guide/ecs.html">ECS 与游戏循环</a
           ><a href="../guide/rendering.html">渲染、碰撞与引擎能力</a
-          ><a href="../guide/engine-modules.html">自定义模块</a
-          ><a href="../guide/networking.html">联网接入</a>
+          ><a href="../guide/engine-modules.html">自定义模块</a>
         </section>
         <section>
           <h2>工具与工程</h2>
@@ -281,8 +280,9 @@
           <h2 id="esm-nodenext-和-bundler-的区别">ESM、NodeNext 和 Bundler 的区别</h2>
           <p>
             浏览器 Vite 项目用 module=ESNext、moduleResolution=Bundler。Node TS 项目用 NodeNext
-            并设置 package.json type=module，源码相对导入写 .js 扩展名。 不要在浏览器导入
-            net-server，它依赖 node:http、node:crypto 与 ws。
+            并设置 package.json type=module，源码相对导入写 .js 扩展名。引擎已移除 Node.js
+            服务端包，纯浏览器端 8 个包均不含 <code>node:http</code>、<code>node:crypto</code> 或
+            <code>ws</code> 依赖。
           </p>
           <h2 id="已安装模块但没有画面">已安装模块但没有画面</h2>
           <p>
@@ -303,25 +303,10 @@
             不可重复；运行状态先 pause/stop 再 install。 没有单模块卸载；要更换整套组合，dispose 旧
             Engine 后创建新实例。
           </p>
-          <h2 id="pause-后网络仍然收到消息">pause 后网络仍然收到消息</h2>
-          <p>
-            这是当前契约：pause 停逻辑/绘制驱动，不关闭网络。暂停时仍可能更新 UI
-            或接收权威状态。要关闭网络用 stop 或显式 connection.close，并由游戏处理状态恢复。
-          </p>
-          <h2 id="websocket-send-返回-false">WebSocket send 返回 false</h2>
-          <p>
-            还未 open、已经关闭，或积压超过阈值。等待 open 状态后发送，false
-            时自行决定是否重试。不要自动重试有重复副作用的游戏命令而不带操作编号。
-          </p>
-          <h2 id="origin-被拒绝">Origin 被拒绝</h2>
-          <p>
-            检查浏览器页面的完整 Origin、请求 host 和服务端 allowedOrigins。示例放行 localhost:5175
-            与 127.0.0.1:5175；换端口或部署域名后同步更新配置。HTTPS 页面应使用 WSS。
-          </p>
           <h2 id="停止了游戏-计时器或监听器还在运行">停止了游戏，计时器或监听器还在运行</h2>
           <p>
             stop 保留实例，dispose 才释放 scope。模块自己的 DOM 监听器、定时器与实体必须
-            scope.own。异步服务器 close 需显式 await，Scope 不等待 Promise。
+            scope.own。异步释放操作需由应用入口显式 await，Scope 不等待 Promise。
           </p>
           <h2 id="发布-archive-与单个-npm-包有什么差别">发布 archive 与单个 npm 包有什么差别</h2>
           <p>
@@ -337,7 +322,7 @@
           >
         </nav>
         <footer class="page-footer">
-          <span>镜川初 · Jingchuanchu Engine</span><span>MIT License · 0.6.0</span>
+          <span>镜川初 · Jingchuanchu Engine</span><span>MIT License · 0.7.0</span>
         </footer>
       </main>
       <aside class="outline" aria-label="本页目录">
@@ -375,9 +360,6 @@
             ><a href="#已安装模块但没有画面">已安装模块但没有画面</a
             ><a href="#我定义了同名-position-系统却查不到">我定义了同名 Position，系统却查不到</a
             ><a href="#安装模块出现重复或缺失依赖">安装模块出现重复或缺失依赖</a
-            ><a href="#pause-后网络仍然收到消息">pause 后网络仍然收到消息</a
-            ><a href="#websocket-send-返回-false">WebSocket send 返回 false</a
-            ><a href="#origin-被拒绝">Origin 被拒绝</a
             ><a href="#停止了游戏-计时器或监听器还在运行">停止了游戏，计时器或监听器还在运行</a
             ><a href="#发布-archive-与单个-npm-包有什么差别"
               >发布 archive 与单个 npm 包有什么差别</a

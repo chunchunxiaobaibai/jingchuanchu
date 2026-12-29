@@ -1,1 +1,6 @@
-export { default, jingchuanchu } from './vite.js';
+export {
+  default,
+  jingchuanchu,
+  ENGINE_RUNTIME_PACKAGES,
+  type JingchuanchuViteOptions,
+} from './vite.js';

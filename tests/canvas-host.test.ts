@@ -23,6 +23,9 @@ function fixture() {
       load: async () => {
         throw new Error('Not configured in this fixture');
       },
+      loadKey: async () => {
+        throw new Error('Not configured in this fixture');
+      },
     },
     useStore() {
       throw new Error('Not configured in this fixture');

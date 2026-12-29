@@ -167,6 +167,9 @@ export class Engine {
   private state: EngineStatus = 'stopped';
   private readonly installed = new Set<string>();
   private installing = false;
+  private transitionDepth = 0;
+  private managedResourceDepth = 0;
+  private nextSceneManagerId = 0;
   constructor(
     readonly options: { tickRate?: number; maxSteps?: number; diagnostics?: boolean } = {},
   ) {
@@ -188,6 +191,14 @@ export class Engine {
   }
   get status(): EngineStatus {
     return this.state;
+  }
+  get transitioning(): boolean {
+    return this.transitionDepth > 0;
+  }
+  /** Allocate a monotonic manager ID unique within this Engine instance. */
+  allocateSceneManagerId(): number {
+    this.assertOpen();
+    return ++this.nextSceneManagerId;
   }
   hasModule(id: string): boolean {
     return this.installed.has(id);
@@ -235,15 +246,52 @@ export class Engine {
     }
     return (this.scheduled = result);
   }
+  /** Run a synchronous scene transition with reentrancy and shared-resource guards. */
+  runTransition<T>(callback: () => T): T {
+    this.assertOpen();
+    if (this.transitionDepth > 0) throw new Error('Scene transition is already in progress');
+    this.transitionDepth++;
+    try {
+      return this.world.withGuard(
+        {
+          canMutateResources: () => this.managedResourceDepth > 0,
+          canFlush: () => false,
+          isolateDefer: true,
+          resourceError: (name) =>
+            `Cannot mutate shared World resource during scene transition: ${name}; use context.setResource() or context.onCommit()`,
+          flushError: () => 'Cannot flush deferred commands during a scene transition',
+        },
+        () => {
+          const result: unknown = callback();
+          if (
+            result !== null &&
+            (typeof result === 'object' || typeof result === 'function') &&
+            typeof (result as PromiseLike<unknown>).then === 'function'
+          ) {
+            void Promise.resolve(result).catch(() => {});
+            throw new Error('Scene transition must be synchronous');
+          }
+          return result as T;
+        },
+      );
+    } finally {
+      this.transitionDepth--;
+    }
+  }
   /** Services registered by modules are removed on rollback and engine disposal. */
   provide<T>(token: Token<T>, value: NoInfer<T>, scope: Scope): void {
     this.assertOpen();
     if (this.world.hasResource(token)) throw new Error(`Resource already provided: ${token.name}`);
-    this.world.setResource(token, value);
+    this.withManagedResource(() => {
+      this.world.setResource(token, value);
+    });
     scope.own(() => {
       if (this.status === 'disposed') return; // The world is cleared after all module cleanups.
-      if (this.world.hasResource(token) && Object.is(this.world.getResource(token), value))
-        this.world.removeResource(token);
+      if (this.world.hasResource(token) && Object.is(this.world.getResource(token), value)) {
+        this.withManagedResource(() => {
+          this.world.removeResource(token);
+        });
+      }
     });
   }
   addSystem(system: System, scope = this.scope): void {
@@ -343,6 +391,7 @@ export class Engine {
   }
   advance(seconds: number): void {
     this.assertOpen();
+    if (this.transitionDepth > 0) throw new Error('Cannot advance engine during a scene transition');
     if (this.state !== 'running') return;
     if (!Number.isFinite(seconds) || seconds < 0) throw new Error('Invalid elapsed time');
     this.timings.length = 0;
@@ -467,6 +516,18 @@ export class Engine {
         }
       }
       throw new AggregateError(errors, `Engine ${event} failed`);
+    }
+  }
+  /** @internal 允许已提交切换阶段销毁旧场景时安全清理其写入的共享 World 资源。 */
+  runManagedResourceCleanup<T>(callback: () => T): T {
+    return this.withManagedResource(callback);
+  }
+  private withManagedResource<T>(callback: () => T): T {
+    this.managedResourceDepth++;
+    try {
+      return callback();
+    } finally {
+      this.managedResourceDepth--;
     }
   }
   private assertOpen(): void {

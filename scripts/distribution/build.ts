@@ -43,7 +43,10 @@ for (const directory of await readdir('packages')) {
   ) as PackageManifest;
   if (manifest.version !== root.version || manifest.license !== 'MIT')
     throw new Error(`Release metadata mismatch: ${manifest.name}`);
-  if ((await readFile(join(packagePath, 'LICENSE'), 'utf8')) !== license)
+  if (
+    (await readFile(join(packagePath, 'LICENSE'), 'utf8')).replaceAll('\r\n', '\n') !==
+    license.replaceAll('\r\n', '\n')
+  )
     throw new Error(`License mismatch: ${manifest.name}`);
   await access(join(packagePath, 'README.md'));
   for (const dependency of Object.keys(manifest.dependencies))
@@ -75,9 +78,13 @@ for (const directory of await readdir('packages')) {
 for (const file of ['CHANGELOG.md', 'LICENSE', 'SPEC.md']) await cp(file, join(output, file));
 await cp('docs', join(output, 'docs'), { recursive: true });
 const taskRecords = resolve('tasks');
+const excludedTaskRecords = new Set([
+  join(taskRecords, 'handoff.md'),
+  join(taskRecords, '2d-engine-review.md'),
+]);
 await cp(taskRecords, join(output, 'tasks'), {
   recursive: true,
-  filter: (path) => path !== join(taskRecords, 'handoff.md'),
+  filter: (path) => !excludedTaskRecords.has(path),
 });
 await cp('artifacts/performance', join(output, 'artifacts/performance'), { recursive: true });
 await cp('templates/browser', join(output, 'starters/browser'), {
@@ -99,7 +106,7 @@ const installer = ts.transpileModule(await readFile('scripts/distribution/instal
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
 });
 await writeFile(join(output, 'install.mjs'), installer.outputText);
-for (const relative of ['starters/browser', 'examples/network']) {
+for (const relative of ['starters/browser']) {
   const file = join(output, relative, 'package.json');
   const manifest = JSON.parse(await readFile(file, 'utf8')) as {
     dependencies: Record<string, string>;

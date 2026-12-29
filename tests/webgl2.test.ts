@@ -62,7 +62,7 @@ function rectangle(world: World, layer = 0) {
 
 test('WebGL 2 submits transformed atlas quads and only merges adjacent compatible items', () => {
   const f = fixture();
-  const renderer = createWebGL2Renderer(f.canvas, 100, 50, 2);
+  const renderer = createWebGL2Renderer(f.canvas, 100, 50, 2, { textureTtlFrames: 0 });
   const world = new World();
   try {
     const a = image(),
@@ -244,7 +244,7 @@ test('WebGL 2 reports invalid content, upload errors and partial initialization 
   const renderer = createWebGL2Renderer(f.canvas);
   const world = new World();
   try {
-    assert.throws(() => renderer.clear('#fff'), /expected #RRGGBB/);
+    assert.throws(() => renderer.clear('not-a-color'), /Invalid 2D color/);
     const entity = rectangle(world);
     world.require(entity, Shape2D).kind = 'circle';
     world.require(entity, Shape2D).width = -2;
@@ -254,10 +254,7 @@ test('WebGL 2 reports invalid content, upload errors and partial initialization 
     );
     world.destroy(entity);
     const invalid = sprite(world, f.canvas);
-    assert.throws(
-      () => renderer.drawWorld(world),
-      /Expected a static HTMLImageElement or ImageBitmap/,
-    );
+    assert.throws(() => renderer.drawWorld(world), /Unsupported portable texture source/);
     world.destroy(invalid);
     const atlas = sprite(world, image(), { frame: { x: 9, y: 0, width: 8, height: 4 } });
     f.state.uploadError = 0x501;

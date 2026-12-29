@@ -30,10 +30,26 @@ export function createAudioMixer(options: {
       muted: false,
     });
   const cancellation = new Cancellation(),
-    voices = new Map<AudioVoice, { channel: AudioChannel; group: string; key: string }>();
+    voices = new Map<AudioVoice, { channel: AudioChannel; group: string; key: string }>(),
+    stateListeners = new Set<(state: AudioState) => void>();
   let closed = false,
     adopted = false,
     pending: Promise<AudioUnlockResult> | undefined;
+  const setState = (next: AudioState): void => {
+    if (state() === next) return;
+    state.set(next);
+    for (const listener of [...stateListeners]) {
+      try {
+        listener(next);
+      } catch (cause) {
+        const error =
+          cause instanceof AudioError
+            ? cause
+            : new AudioError('<driver>', '<state>', 'notify', cause);
+        reportApplicationError(error, options.onError ? () => options.onError!(error) : undefined);
+      }
+    }
+  };
   const assertOpen = (operation: string): void => {
     if (closed)
       throw new AudioError('<driver>', '<mixer>', operation, new Error('Mixer is disposed'));
@@ -58,7 +74,8 @@ export function createAudioMixer(options: {
   const dispose = (): void => {
     if (closed) return;
     closed = true;
-    state.set('disposed');
+    setState('disposed');
+    stateListeners.clear();
     cancellation.cancel();
     if (!adopted) return;
     const errors: unknown[] = [];
@@ -118,12 +135,12 @@ export function createAudioMixer(options: {
           if (closed || result === 'cancelled') return { status: 'cancelled' };
           if (!['locked', 'ready', 'suspended'].includes(result))
             throw new Error('Driver returned invalid unlock state');
-          state.set(result);
+          setState(result);
           return result === 'ready' ? { status: 'ready' } : { status: 'blocked', reason: result };
         })
         .catch((cause): AudioUnlockResult => {
           if (closed) return { status: 'cancelled' };
-          state.set('failed');
+          setState('failed');
           return {
             status: 'failed',
             error: new AudioError('<driver>', '<unlock>', 'unlock', cause),
@@ -222,6 +239,13 @@ export function createAudioMixer(options: {
       voices.set(voice, record);
       return () => {
         if (voices.get(voice) === record) voices.delete(voice);
+      };
+    },
+    subscribeState(listener: (state: AudioState) => void): Cleanup {
+      if (closed) return () => {};
+      stateListeners.add(listener);
+      return () => {
+        stateListeners.delete(listener);
       };
     },
     dispose,

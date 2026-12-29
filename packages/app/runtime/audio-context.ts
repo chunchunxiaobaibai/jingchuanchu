@@ -91,6 +91,12 @@ export class OwnerAudioContexts implements AudioContextProvider {
         closed() ? Promise.resolve({ status: 'cancelled' as const }) : this.service.mixer.unlock(),
       playMusic: (group, key, options) => this.service.playMusic(group, key, options, lifetime),
       playEffect: (group, key, options) => this.service.playEffect(group, key, options, lifetime),
+      prepare: (lease, options) => {
+        assertOpen();
+        return this.service.prepare(lease, options, lifetime);
+      },
+      playSource: (token, options) =>
+        closed() ? { status: 'cancelled' as const } : this.service.playSource(token, options, lifetime),
       pauseMusic: () => {
         assertOpen();
         this.service.pauseMusic(owner);

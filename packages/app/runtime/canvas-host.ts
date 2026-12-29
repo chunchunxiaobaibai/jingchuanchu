@@ -2,15 +2,24 @@ import { Engine, Scope, type Cleanup } from '@xiaobaibaifqy/jingchuanchu-core';
 import { SceneManager, type SceneContext } from '@xiaobaibaifqy/jingchuanchu-core/scenes';
 import { runBrowser, type BrowserDriver } from '@xiaobaibaifqy/jingchuanchu-browser';
 import { snapshot } from '../state.js';
-import { adaptGameScene, type GameSceneDefinition, type GameSceneAccess } from './game-scene.js';
+import {
+  adaptGameScene,
+  type GameSceneDefinition,
+  type GameSceneAccess,
+  type SceneScope,
+} from './game-scene.js';
 import type { ActionEntries, ActionSnapshot } from './input-actions.js';
 
 export interface CanvasSceneServices {
   <P, D, A extends ActionEntries>(
     definition: GameSceneDefinition<P, D, A>,
     context: SceneContext,
-  ): GameSceneAccess & { readActions(): ActionSnapshot<A>; setActive?(active: boolean): void };
+  ): GameSceneAccess & {
+    readActions(tick?: number): ActionSnapshot<A>;
+    setActive?(active: boolean): void;
+  };
 }
+
 export class CanvasHostError extends Error {
   readonly module = 'canvas-host';
   readonly source = 'GameCanvas';
@@ -25,16 +34,41 @@ export class CanvasHostError extends Error {
   }
 }
 
-/** Internal lifecycle controller; DOM, Renderer and application owner wiring are separate. */
+/** HostScope controller owning Engine, SceneManager, RAF loop, and committed SceneScope. */
+export interface HostScope {
+  readonly engine: Engine;
+  readonly disposed: boolean;
+  readonly sceneId: string | undefined;
+  readonly sceneDefinition: unknown;
+  readonly sceneScope: SceneScope | undefined;
+  readonly preparing: boolean;
+  switchTo<P, D, A extends ActionEntries>(
+    definition: GameSceneDefinition<P, D, A>,
+    props: P,
+  ): Promise<void>;
+  restart(): Promise<void>;
+  pause(): void;
+  resume(): void;
+  setActive(active: boolean): void;
+  dispose(): void;
+}
+
+/** Internal lifecycle controller (HostScope); DOM, Renderer and application owner wiring are separate. */
 export function createCanvasHostController(options: {
   scope: Scope;
   driver: BrowserDriver;
   services: CanvasSceneServices;
-  onCommit?: <P, D, A extends ActionEntries>(definition: GameSceneDefinition<P, D, A>) => void;
+  getViewportSize?: () => { readonly width: number; readonly height: number };
+  onCommit?: <P, D, A extends ActionEntries>(
+    definition: GameSceneDefinition<P, D, A>,
+    sceneScope: SceneScope | undefined,
+  ) => void;
   input?: { setActive(active: boolean): void; clear(): void };
+  isSurfaceReady?: () => boolean;
+  subscribeSurfaceReady?: (listener: () => void) => Cleanup;
   clock?: ConstructorParameters<typeof Engine>[0];
   onError(error: CanvasHostError): void;
-}) {
+}): HostScope {
   const engine = new Engine(options.clock),
     scenes = new SceneManager(engine),
     lifetime = new Scope();
@@ -46,7 +80,14 @@ export function createCanvasHostController(options: {
     externalStopped = false,
     reconciling = false,
     transition = 0;
-  let current: { id: string; definition: unknown; restart: () => Promise<void> } | undefined;
+  let current:
+    | {
+        id: string;
+        definition: unknown;
+        sceneScope: SceneScope | undefined;
+        restart: () => Promise<void>;
+      }
+    | undefined;
   let pending: number | undefined;
   const assertOpen = (operation: string): void => {
     if (closed) throw new CanvasHostError(operation, new Error('Host is disposed'));
@@ -57,9 +98,10 @@ export function createCanvasHostController(options: {
   };
   const reconcile = (): void => {
     if (closed || !current || reconciling || externalStopped) return;
+    const surfaceReady = options.isSurfaceReady ? options.isSurfaceReady() : true;
     reconciling = true;
     try {
-      if (manual || !pageActive || hidden || externalPaused) {
+      if (manual || !pageActive || hidden || externalPaused || !surfaceReady) {
         try {
           if (engine.status === 'running') engine.pause();
           scenes.pause();
@@ -143,6 +185,9 @@ export function createCanvasHostController(options: {
       reconcile();
     });
     lifetime.own(off);
+    if (options.subscribeSurfaceReady) {
+      lifetime.own(options.subscribeSurfaceReady(() => reconcile()));
+    }
     input(false);
   } catch (error) {
     try {
@@ -163,8 +208,17 @@ export function createCanvasHostController(options: {
     } catch (error) {
       throw new CanvasHostError('props', error);
     }
-    const scene = adaptGameScene(definition, copied, (context) =>
-      options.services(definition, context),
+    let candidateSceneScope: SceneScope | undefined;
+    const scene = adaptGameScene(
+      definition,
+      copied,
+      (context) => options.services(definition, context),
+      {
+        ...(options.getViewportSize ? { getViewportSize: options.getViewportSize } : {}),
+        onSceneScope(scope) {
+          candidateSceneScope = scope;
+        },
+      },
     );
     const ticket = ++transition;
     const instanceId = `host:${ticket}:${definition.id}`;
@@ -178,10 +232,15 @@ export function createCanvasHostController(options: {
         pending = undefined;
         // Core may commit successfully and then report the previous scene's cleanup failure.
         if (scenes.id === instanceId) {
-          current = { id: definition.id, definition, restart: () => switchTo(definition, copied) };
+          current = {
+            id: definition.id,
+            definition,
+            sceneScope: candidateSceneScope,
+            restart: () => switchTo(definition, copied),
+          };
           externalStopped = false;
           try {
-            options.onCommit?.(definition);
+            options.onCommit?.(definition, candidateSceneScope);
             options.input?.clear();
             reconcile();
           } catch (error) {
@@ -206,6 +265,9 @@ export function createCanvasHostController(options: {
     },
     get sceneDefinition() {
       return current?.definition;
+    },
+    get sceneScope() {
+      return current?.sceneScope;
     },
     get preparing() {
       return pending !== undefined;

@@ -1,6 +1,6 @@
 {
   "name": "@xiaobaibaifqy/jingchuanchu-renderer-2d",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Jingchuanchu (镜川初) TypeScript engine renderer-2d module",
   "type": "module",
   "license": "MIT",
@@ -97,8 +97,8 @@
     "build": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@xiaobaibaifqy/jingchuanchu-core": "^0.6.0",
-    "@xiaobaibaifqy/jingchuanchu-ecs": "^0.6.0"
+    "@xiaobaibaifqy/jingchuanchu-core": "^0.7.0",
+    "@xiaobaibaifqy/jingchuanchu-ecs": "^0.7.0"
   },
   "publishConfig": {
     "access": "public",

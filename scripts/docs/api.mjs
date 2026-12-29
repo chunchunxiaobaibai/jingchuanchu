@@ -37,12 +37,6 @@ const guidance = {
     '共享加载、引用持有、取消与释放。应用资源组另见 app/application。',
     'guide/services.html',
   ],
-  net: ['网络客户端', '连接、消息解析、限流与房间目录，不包含游戏协议。', 'guide/networking.html'],
-  'net-server': [
-    '网络服务端',
-    'Node WebSocket 承载与连接管理，业务权限由服务端验证。',
-    'guide/networking.html',
-  ],
   tooling: [
     'CLI 与构建工具',
     '项目检查、三文件编译、Vite 插件；仅作为开发依赖。',

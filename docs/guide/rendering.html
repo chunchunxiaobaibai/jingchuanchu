@@ -18,7 +18,7 @@
       <a class="brand" href="../index.html"
         ><img src="../assets/logo.svg" alt="" width="30" height="30" /><span
           >镜川初<small>JINGCHUANCHU</small></span
-        ><span class="version">0.6.0</span></a
+        ><span class="version">0.7.0</span></a
       ><button class="search-trigger" type="button" data-open-search>
         <span aria-hidden="true">⌕</span> 搜索文档 <kbd>Ctrl K</kbd>
       </button>
@@ -59,8 +59,7 @@
           ><a href="../guide/ecs.html">ECS 与游戏循环</a
           ><a href="../guide/rendering.html" class="selected" aria-current="page"
             >渲染、碰撞与引擎能力</a
-          ><a href="../guide/engine-modules.html">自定义模块</a
-          ><a href="../guide/networking.html">联网接入</a>
+          ><a href="../guide/engine-modules.html">自定义模块</a>
         </section>
         <section>
           <h2>工具与工程</h2>
@@ -323,8 +322,8 @@ await scenes.switchTo({
             context.create、context.addSystem 自动登记到场景 Scope；直接 engine.world.create 或
             engine.addSystem 属于应用管理，不会自动归场景。输入订阅、资源 lease 等自行登记
             context.scope。pause/resume 控制当前场景系统，可用 Scene.onPause/onResume
-            清理输入；它们不暂停全 Engine 或公共网络。Engine.dispose 会销毁管理器。尚不支持单个
-            EngineModule 动态卸载。
+            清理输入；它们不暂停全 Engine。Engine.dispose 会销毁管理器。尚不支持单个 EngineModule
+            动态卸载。
           </p>
           <h2 id="基础碰撞">基础碰撞</h2>
           <p>
@@ -346,50 +345,6 @@ await scenes.switchTo({
             Entity handle，使用前检查 World.isAlive；复用 index 的新 generation
             不会误判为原碰撞。检测不自动移动实体或提供刚体响应。
           </p>
-          <h2 id="网络可选策略">网络可选策略</h2>
-          <p>
-            BrowserConnection 与 networkModule
-            新增同一组可选配置：onError、reconnect、heartbeat、maxBufferedBytes、maxQueuedMessages、maxQueuedBytes、socketFactory。不配置时不会自动重连或发送心跳。
-          </p>
-          <ul>
-            <li>
-              reconnect：maxAttempts 默认 5，delayMs 默认 250，maxDelayMs 默认
-              10,000；指数退避，成功 open
-              重置次数。只重试异常断开/服务器错误，正常关闭或协议错误不重试。close/Engine.stop/dispose
-              取消重试。
-            </li>
-            <li>
-              heartbeat：intervalMs、timeoutMs、message()、可选
-              isResponse(message)。消息与应答属于游戏协议，必须被 decoder 接受；不配置 isResponse
-              时任意有效消息都能确认存活。它不是浏览器无法发送的 WebSocket 控制帧 ping。
-            </li>
-            <li>
-              send(message) 保持原返回行为，积压时 false；send(message,{queue:true})
-              可显式排队，true 表示接受，不代表服务器已经收到。
-            </li>
-            <li>
-              队列默认最多 64 条/256KiB；缓冲阈值默认 256KiB。超限返回 false 并报告 queue 错误；key
-              只用于游戏明确允许合并的可丢弃更新，可靠命令不要使用相同 key。
-            </li>
-            <li>
-              自动重连可保留显式排队消息，因此协议必须有身份/回合校验，必要时调用 close 取消旧队列再
-              connect；引擎不恢复身份或分数。close 清空队列，最终断开时未发送消息通过 onError 报告。
-            </li>
-            <li>
-              onError 区分 decode/handler/transport/heartbeat/queue；lastError
-              保留最近故障。有效消息的业务回调失败不会把协议连接判为无效消息并关闭。
-            </li>
-            <li>
-              stats 返回发送/接收数量、排队数量/字节、bufferedBytes 和重试次数。WebSocket.onopen
-              后才正常发送；send 成功也不等于对端确认。
-            </li>
-          </ul>
-          <p>
-            积压含义依据：<a
-              href="https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/bufferedAmount"
-              >WebSocket.bufferedAmount</a
-            >。
-          </p>
         </article>
         <nav class="page-turn" aria-label="相邻章节">
           <a href="../guide/ecs.html"><small>← 上一篇</small><strong>ECS 与游戏循环</strong></a
@@ -398,7 +353,7 @@ await scenes.switchTo({
           >
         </nav>
         <footer class="page-footer">
-          <span>镜川初 · Jingchuanchu Engine</span><span>MIT License · 0.6.0</span>
+          <span>镜川初 · Jingchuanchu Engine</span><span>MIT License · 0.7.0</span>
         </footer>
       </main>
       <aside class="outline" aria-label="本页目录">
@@ -408,8 +363,7 @@ await scenes.switchTo({
             <a href="#webgl2">为现有游戏启用 WebGL 2</a
             ><a href="#调度-诊断与错误">调度、诊断与错误</a><a href="#资源与取消">资源与取消</a
             ><a href="#transform-camera-sprite-animation">Transform、Camera、Sprite、Animation</a
-            ><a href="#场景生命周期">场景生命周期</a><a href="#基础碰撞">基础碰撞</a
-            ><a href="#网络可选策略">网络可选策略</a>
+            ><a href="#场景生命周期">场景生命周期</a><a href="#基础碰撞">基础碰撞</a>
           </nav>
           <div class="outline-note">
             <span>BUILD SOMETHING</span>

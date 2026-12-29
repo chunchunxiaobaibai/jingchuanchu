@@ -97,7 +97,7 @@ export async function generateApplication(kind, name, configuration, options) {
       'Application generation supports component/page/scene/store/theme; legacy view/scene do not apply to this profile',
     );
   validName(name);
-  if (!['singleplayer', 'client'].includes(configuration.preset))
+  if (configuration.preset !== 'singleplayer')
     throw new Error('UI generation requires a browser application preset');
   const allowed = {
     component: ['project', 'page', 'shared', 'style'],

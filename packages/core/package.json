@@ -1,6 +1,6 @@
 {
   "name": "@xiaobaibaifqy/jingchuanchu-core",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Jingchuanchu (镜川初) TypeScript engine core module",
   "type": "module",
   "license": "MIT",
@@ -21,6 +21,14 @@
       },
       "types": "./dist/scenes.d.ts",
       "default": "./dist/scenes.js"
+    },
+    "./audio": {
+      "source": {
+        "types": "./audio.ts",
+        "default": "./audio.ts"
+      },
+      "types": "./dist/audio.d.ts",
+      "default": "./dist/audio.js"
     }
   },
   "files": [
@@ -33,7 +41,7 @@
     "build": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@xiaobaibaifqy/jingchuanchu-ecs": "^0.6.0"
+    "@xiaobaibaifqy/jingchuanchu-ecs": "^0.7.0"
   },
   "publishConfig": {
     "access": "public",

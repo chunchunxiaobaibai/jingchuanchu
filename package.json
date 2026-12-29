@@ -1,6 +1,6 @@
 {
   "name": "jingchuanchu-engine",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -35,20 +35,17 @@
     "docs:dev": "node scripts/docs/serve.mjs"
   },
   "dependencies": {
-    "@xiaobaibaifqy/jingchuanchu-assets": "^0.6.0",
-    "@xiaobaibaifqy/jingchuanchu-browser": "^0.6.0",
-    "@xiaobaibaifqy/jingchuanchu-core": "^0.6.0",
-    "@xiaobaibaifqy/jingchuanchu-ecs": "^0.6.0",
-    "@xiaobaibaifqy/jingchuanchu-input": "^0.6.0",
-    "@xiaobaibaifqy/jingchuanchu-net": "^0.6.0",
-    "@xiaobaibaifqy/jingchuanchu-net-server": "^0.6.0",
-    "@xiaobaibaifqy/jingchuanchu-renderer-2d": "^0.6.0",
-    "@xiaobaibaifqy/jingchuanchu-app": "^0.6.0"
+    "@xiaobaibaifqy/jingchuanchu-assets": "^0.7.0",
+    "@xiaobaibaifqy/jingchuanchu-browser": "^0.7.0",
+    "@xiaobaibaifqy/jingchuanchu-core": "^0.7.0",
+    "@xiaobaibaifqy/jingchuanchu-ecs": "^0.7.0",
+    "@xiaobaibaifqy/jingchuanchu-input": "^0.7.0",
+    "@xiaobaibaifqy/jingchuanchu-renderer-2d": "^0.7.0",
+    "@xiaobaibaifqy/jingchuanchu-app": "^0.7.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.0",
     "@types/node": "^24.0.0",
-    "@types/ws": "^8.18.0",
     "parse5": "^8.0.1",
     "postcss": "^8.5.30",
     "postcss-selector-parser": "^7.1.6",
@@ -56,7 +53,7 @@
     "tsx": "^4.20.0",
     "typescript": "^5.9.0",
     "vite": "^7.1.0",
-    "@xiaobaibaifqy/jingchuanchu-tooling": "^0.6.0",
+    "@xiaobaibaifqy/jingchuanchu-tooling": "^0.7.0",
     "happy-dom": "^20.0.0"
   },
   "engines": {

@@ -48,7 +48,7 @@ try {
   const manifest = JSON.parse(await readFile(join(bundle, 'manifest.json'), 'utf8')) as {
     packages: Array<{ name: string; file: string; sha256: string }>;
   };
-  assert.equal(manifest.packages.length, 10);
+  assert.equal(manifest.packages.length, 8);
   const license = await readFile(join(bundle, 'LICENSE'), 'utf8');
   for (const entry of manifest.packages) {
     const file = join(bundle, 'packages', entry.file);
@@ -78,7 +78,13 @@ try {
             /^package\/runtime\/[a-z0-9/-]+\.ts$/.test(path)),
         `Unexpected packed file: ${path}`,
       );
-    assert.equal(run('tar', ['-xOf', basename(file), 'package/LICENSE'], dirname(file)), license);
+    assert.equal(
+      run('tar', ['-xOf', basename(file), 'package/LICENSE'], dirname(file)).replaceAll(
+        '\r\n',
+        '\n',
+      ),
+      license.replaceAll('\r\n', '\n'),
+    );
     const packageInfo = JSON.parse(
       run('tar', ['-xOf', basename(file), 'package/package.json'], dirname(file)),
     ) as {
@@ -181,7 +187,6 @@ try {
   );
   await cp(join(bundle, 'examples'), join(core, 'examples'), {
     recursive: true,
-    filter: (path) => !path.endsWith('/network'),
   });
   await writeFile(
     join(core, 'examples.tsconfig.json'),
@@ -271,42 +276,8 @@ try {
       );
     }
   }
-  const networking = join(bundle, 'examples/network');
-  // Vite preview sets NODE_ENV=production in this process; the example's TS check still needs its development types.
-  run('npm', ['install', '--offline', '--include=dev', '--no-audit', '--no-fund'], networking);
-  run('npm', ['run', 'check'], networking);
-  run(
-    process.execPath,
-    [
-      resolve('node_modules/typescript/bin/tsc'),
-      '-p',
-      'tsconfig.json',
-      '--noEmit',
-      'false',
-      '--outDir',
-      'compiled',
-    ],
-    networking,
-  );
-  await writeFile(
-    join(networking, 'verify.mjs'),
-    `import { createPingServer } from './compiled/server.js';
-import { createPingClient } from './compiled/client.js';
-const server = await createPingServer(0);
-let client; let timer;
-try {
-  const result = new Promise((resolve, reject) => {
-    const timeout = setTimeout(() => reject(new Error('Ping timeout')), 3000);
-    client = createPingClient('ws://127.0.0.1:' + server.port + '/ws', message => { if (message.type === 'pong') { clearTimeout(timeout); resolve(message); } });
-    timer = setInterval(() => { if(client.connection.status === 'open') { clearInterval(timer); client.ping(); } }, 10);
-  });
-  await result;
-} finally { clearInterval(timer); client?.engine.dispose(); await server.close(); }
-`,
-  );
-  run(process.execPath, ['verify.mjs'], networking);
   console.log(
-    `Distribution verification passed: archive/license/docs, selected installer, checksums, headless/examples, starter compilation, ${process.argv.includes('--skip-browser') ? 'browser skipped by user preference' : 'browser starter'}, real network roundtrip`,
+    `Distribution verification passed: archive/license/docs, selected installer, checksums, headless/examples, starter compilation, ${process.argv.includes('--skip-browser') ? 'browser skipped by user preference' : 'browser starter'}`,
   );
 } finally {
   await rm(temporary, { recursive: true, force: true });

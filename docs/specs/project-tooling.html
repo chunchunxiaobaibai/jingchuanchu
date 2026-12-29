@@ -18,7 +18,7 @@
       <a class="brand" href="../index.html"
         ><img src="../assets/logo.svg" alt="" width="30" height="30" /><span
           >镜川初<small>JINGCHUANCHU</small></span
-        ><span class="version">0.6.0</span></a
+        ><span class="version">0.7.0</span></a
       ><button class="search-trigger" type="button" data-open-search>
         <span aria-hidden="true">⌕</span> 搜索文档 <kbd>Ctrl K</kbd>
       </button>
@@ -58,8 +58,7 @@
           <a href="../guide/gameplay.html">场景与游戏循环</a
           ><a href="../guide/ecs.html">ECS 与游戏循环</a
           ><a href="../guide/rendering.html">渲染、碰撞与引擎能力</a
-          ><a href="../guide/engine-modules.html">自定义模块</a
-          ><a href="../guide/networking.html">联网接入</a>
+          ><a href="../guide/engine-modules.html">自定义模块</a>
         </section>
         <section>
           <h2>工具与工程</h2>
@@ -147,7 +146,7 @@
           </p>
           <h2 id="generation">生成与注册</h2>
           <p>
-            create 的 singleplayer/client 使用完整 templates/browser 参考应用，core/server 不生成
+            create 的 singleplayer 使用完整 templates/browser 参考应用，core 不生成
             UI。组件和页面生成同名 TS/HTML/CSS 或 Less；页面拥有私有组件与场景，Store 归 game
             域，主题归 themes。只在业务实际存在时生成目录。
           </p>
@@ -182,7 +181,7 @@
             install。
           </p>
           <p>
-            vendor 只保存引擎包。Vite、TypeScript、Less、ws 等外部依赖仍需 registry
+            vendor 只保存引擎包。Vite、TypeScript、Less 等外部依赖仍需 registry
             或缓存；不能据无外部依赖的夹具宣称所有项目完全离线安装。
           </p>
           <h2 id="compiler">编译与诊断</h2>
@@ -201,7 +200,8 @@
             <li>CSS 与 Less 单机项目可独立生成、check、tsc 和 build，产物包含真实动态页面块。</li>
             <li>page/component/scene/store/theme 进入正确目录；冲突和注册失败不留下部分业务。</li>
             <li>
-              复制 vendor、package.json 与锁文件后可以重建引擎依赖；浏览器单机未引入服务端依赖。
+              复制 vendor、package.json 与锁文件后可以重建引擎依赖；浏览器项目未引入 Node.js
+              服务端依赖或 <code>ws</code>。
             </li>
             <li>
               模板、主题、路由与路径诊断定位原业务文件。生成项目运行不依赖仓库绝对路径或 source
@@ -216,7 +216,7 @@
         </article>
         <nav class="page-turn" aria-label="相邻章节"><span></span><span></span></nav>
         <footer class="page-footer">
-          <span>镜川初 · Jingchuanchu Engine</span><span>MIT License · 0.6.0</span>
+          <span>镜川初 · Jingchuanchu Engine</span><span>MIT License · 0.7.0</span>
         </footer>
       </main>
       <aside class="outline" aria-label="本页目录">

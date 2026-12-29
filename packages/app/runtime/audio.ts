@@ -4,9 +4,36 @@ import {
   type CancellationSignal,
   type Cleanup,
 } from '@xiaobaibaifqy/jingchuanchu-core';
-import type { AssetContext, AssetEntries, AssetGroup } from './asset-types.js';
-import { AudioClipCache, type AudioClipLease, type AudioKey } from './audio-clips.js';
+import type { AudioSourceToken } from '@xiaobaibaifqy/jingchuanchu-core/audio';
+import type { AssetContext, AssetEntries, AssetGroup, AssetGroupLease } from './asset-types.js';
+import {
+  AudioClipCache,
+  type AudioClipLease,
+  type AudioClipRefCounts,
+  type AudioKey,
+} from './audio-clips.js';
 import { createAudioMixer } from './audio-mixer.js';
+import {
+  createAudioBank,
+  createGainScaledVoice,
+  createPlaybackPolicyContext,
+  enforceOverflowLimit,
+  isDedupBlocked,
+  isValidVoice,
+  preemptExclusive,
+  validateDedupWindow,
+  validateGainMultiplier,
+  validatePlaybackRate,
+  type AudioBank,
+  type AudioBankPlayResult,
+  type AudioBankPlayback,
+  type AudioOverflowPolicy,
+  type AudioPlaybackPolicyContext,
+  type AudioPrepareOptions,
+  type AudioSourcePlayOptions,
+  type ExtendedAudioDriver,
+  type RateCapableAudioVoice,
+} from './audio-bank.js';
 import {
   AudioError,
   type AudioDriver,
@@ -14,9 +41,12 @@ import {
   type AudioChannel,
 } from './audio-driver.js';
 import { reportApplicationError } from './errors.js';
+
 export type AudioPlaybackState = 'playing' | 'paused' | 'stopped' | 'ended';
 export interface AudioPlayback {
   readonly state: AudioPlaybackState;
+  readonly playbackRate: number;
+  setPlaybackRate(rate: number): void;
   stop(): void;
 }
 export type AudioPlayResult =
@@ -26,6 +56,7 @@ export type AudioPlayResult =
   | { readonly status: 'cancelled' };
 export interface AudioPlaybackOptions {
   readonly loop?: boolean;
+  readonly playbackRate?: number;
 }
 export interface AudioOwner {
   readonly key: object;
@@ -49,21 +80,24 @@ interface Request {
   clip: AudioClipLease | undefined;
   voice: AudioVoice | undefined;
   detach: Cleanup | undefined;
+  onRelease: (() => void) | undefined;
 }
 
-/** Internal app playback service; owner-bound app/component/scene facades follow in T26. */
+/** 应用级音频播放服务；支持单次加载播放、同步 AudioBank、三计数器回收与程序化音源。 */
 export class AudioService {
   readonly mixer: ReturnType<typeof createAudioMixer>;
   private readonly clips: AudioClipCache;
   private readonly life = new Scope();
   private readonly requests = new Set<Request>();
   private readonly effects = new Set<Request>();
+  private readonly banks = new Set<() => void>();
   private readonly inactiveOwners = new Set<object>();
+  private readonly sourcePolicy = createPlaybackPolicyContext();
   private music: Request | undefined;
   private pendingMusic: Request | undefined;
   private closed = false;
   private readonly maxEffects: number;
-  private readonly policy: 'drop-new' | 'drop-oldest';
+  private readonly policy: AudioOverflowPolicy;
   constructor(
     private readonly options: {
       scope: Scope;
@@ -71,7 +105,7 @@ export class AudioService {
       assets: AssetContext;
       ownsDriver?: boolean;
       maxEffects?: number;
-      effectPolicy?: 'drop-new' | 'drop-oldest';
+      effectPolicy?: AudioOverflowPolicy;
       onError?: (error: AudioError) => void;
     },
   ) {
@@ -117,11 +151,13 @@ export class AudioService {
     const voice = request.voice,
       clip = request.clip,
       detach = request.detach,
-      offOwner = request.offOwner;
+      offOwner = request.offOwner,
+      onRelease = request.onRelease;
     request.voice = undefined;
     request.clip = undefined;
     request.detach = undefined;
     request.offOwner = undefined;
+    request.onRelease = undefined;
     for (const cleanup of [
       () => offOwner?.(),
       () => detach?.(),
@@ -130,6 +166,7 @@ export class AudioService {
       },
       () => request.cancellation.cancel(),
       () => clip?.release(),
+      () => onRelease?.(),
     ])
       try {
         cleanup();
@@ -145,6 +182,329 @@ export class AudioService {
     } catch (error) {
       this.report(error as AudioError);
     }
+  }
+  private startBankVoice(params: {
+    readonly owner: AudioOwner | undefined;
+    readonly channel: AudioChannel;
+    readonly group: string;
+    readonly key: string;
+    readonly gainMultiplier: number;
+    readonly playbackRate: number;
+    readonly maxVoices: number | undefined;
+    readonly overflow: AudioOverflowPolicy;
+    readonly policy: AudioPlaybackPolicyContext;
+    readonly dedupKey: string | undefined;
+    readonly dedupWindowMs: number;
+    readonly exclusiveKey: string | undefined;
+    readonly spawn: (options: { readonly gain: number; readonly onEnded: () => void }) => AudioVoice;
+    readonly onRelease: () => void;
+  }): AudioBankPlayResult {
+    if (this.closed || params.owner?.signal.aborted) return { status: 'cancelled' };
+    if (params.owner && this.inactiveOwners.has(params.owner.key))
+      return { status: 'blocked', reason: 'suspended' };
+    const state = this.mixer.state();
+    if (state !== 'ready')
+      return state === 'disposed' ? { status: 'cancelled' } : { status: 'blocked', reason: state };
+
+    const timestamp = params.policy.now();
+    // 去重检查必须在抢占和溢出淘汰之前执行，避免被拦截请求误杀正在播放的语音。
+    if (isDedupBlocked(params.policy, params.dedupKey, params.dedupWindowMs, timestamp)) {
+      return { status: 'blocked', reason: 'dedup' };
+    }
+    preemptExclusive(params.policy, params.exclusiveKey);
+
+    if (params.maxVoices !== undefined) {
+      if (!enforceOverflowLimit(params.policy, params.maxVoices, params.overflow)) {
+        return { status: 'blocked', reason: 'limit' };
+      }
+    } else if (params.channel === 'effects' && this.effects.size >= this.maxEffects) {
+      if (params.overflow === 'drop-new') return { status: 'blocked', reason: 'limit' };
+      const oldest = this.effects.values().next().value!;
+      this.quiet(oldest);
+    }
+    if (params.channel === 'music' && this.pendingMusic) this.quiet(this.pendingMusic);
+
+    let currentMultiplier = params.gainMultiplier;
+    let currentRate = params.playbackRate;
+    let realVoice: AudioVoice | undefined;
+    let request: Request;
+    const stopRequest = (): void => this.finish(request);
+    const playback: AudioBankPlayback = Object.freeze({
+      get state() {
+        return request.state;
+      },
+      get playbackRate() {
+        return currentRate;
+      },
+      setPlaybackRate: (rate: number) => {
+        const valid = validatePlaybackRate(rate, params.group, params.key, 'playbackRate');
+        currentRate = valid;
+        if (request.closed || request.ended || !realVoice) return;
+        const rateVoice = realVoice as RateCapableAudioVoice;
+        if (typeof rateVoice.setPlaybackRate === 'function') {
+          rateVoice.setPlaybackRate(valid);
+        }
+      },
+      setGain: (multiplier: number) => {
+        const valid = validateGainMultiplier(multiplier, params.group, params.key, 'gain');
+        currentMultiplier = valid;
+        if (request.closed || request.ended || !realVoice) return;
+        realVoice.setGain(this.mixer.gain(params.channel) * currentMultiplier);
+      },
+      stop: stopRequest,
+    });
+
+    const releasePolicyAndRef = (): void => {
+      params.policy.activeStops.delete(stopQuiet);
+      if (
+        params.exclusiveKey !== undefined &&
+        params.policy.exclusiveStops.get(params.exclusiveKey) === stopQuiet
+      ) {
+        params.policy.exclusiveStops.delete(params.exclusiveKey);
+      }
+      params.onRelease();
+    };
+    const stopQuiet = (): void => this.quiet(request);
+
+    request = {
+      owner: params.owner?.key,
+      offOwner: undefined,
+      group: params.group,
+      key: params.key,
+      channel: params.channel,
+      cancellation: new Cancellation(),
+      playback,
+      closed: false,
+      started: false,
+      manualPaused: false,
+      autoPaused: false,
+      ended: false,
+      state: 'playing',
+      clip: undefined,
+      voice: undefined,
+      detach: undefined,
+      onRelease: releasePolicyAndRef,
+    };
+
+    try {
+      const voice = params.spawn({
+        gain: this.mixer.gain(params.channel) * currentMultiplier,
+        onEnded: () => {
+          request.ended = true;
+          if (request.started) this.quiet(request, true);
+        },
+      });
+      if (!isValidVoice(voice)) throw new Error('Driver returned an invalid voice');
+      realVoice = voice;
+      const rateVoice = voice as RateCapableAudioVoice;
+      if (
+        params.playbackRate !== 1 &&
+        typeof rateVoice.setPlaybackRate === 'function' &&
+        rateVoice.playbackRate !== params.playbackRate
+      ) {
+        rateVoice.setPlaybackRate(params.playbackRate);
+      }
+      const adapter = createGainScaledVoice(voice, () => currentMultiplier);
+      request.voice = adapter;
+      request.detach = this.mixer.attach(adapter, params.channel, {
+        group: params.group,
+        key: params.key,
+      });
+      this.requests.add(request);
+      if (params.channel === 'music') {
+        if (this.music) this.quiet(this.music);
+        this.music = request;
+      } else {
+        this.effects.add(request);
+      }
+      if (params.owner) request.offOwner = params.owner.signal.subscribe(stopQuiet);
+      params.policy.activeStops.add(stopQuiet);
+      if (params.exclusiveKey !== undefined) {
+        params.policy.exclusiveStops.set(params.exclusiveKey, stopQuiet);
+      }
+      if (params.dedupKey !== undefined) {
+        params.policy.dedupTimestamps.set(params.dedupKey, timestamp);
+      }
+      request.started = true;
+      if (request.ended) this.quiet(request, true);
+      return { status: 'played', playback };
+    } catch (error) {
+      if (realVoice) {
+        try {
+          realVoice.stop();
+        } catch (stopError) {
+          this.report(new AudioError(params.group, params.key, 'stop-late', stopError));
+        }
+      }
+      this.quiet(request);
+      return {
+        status: 'failed',
+        error:
+          error instanceof AudioError
+            ? error
+            : new AudioError(params.group, params.key, 'start', error),
+      };
+    }
+  }
+  /** 同步创建 AudioBank；若驱动处于 locked 状态则登记 waiting-unlock，unlock 后后台并发预解码。 */
+  prepare<E extends AssetEntries>(
+    lease: AssetGroupLease<E>,
+    options: AudioPrepareOptions<E> = {},
+    owner?: AudioOwner,
+  ): AudioBank<E> {
+    if (this.closed) {
+      throw new AudioError(
+        options.name ?? options.group?.name ?? '<bank>',
+        '<prepare>',
+        'prepare',
+        new Error('Audio service is disposed'),
+      );
+    }
+    return createAudioBank(
+      {
+        service: this,
+        clips: this.clips,
+        driver: this.options.driver as ExtendedAudioDriver,
+        getMixerState: () => this.mixer.state(),
+        subscribeMixerState: (listener) => this.mixer.subscribeState(listener),
+        getMixerGain: (channel) => this.mixer.gain(channel),
+        isOwnerActive: (key) => (key ? !this.inactiveOwners.has(key) : true),
+        defaultOverflow: this.policy,
+        startBankVoice: (params) => this.startBankVoice(params),
+        registerBank: (dispose) => {
+          this.banks.add(dispose);
+          return () => {
+            this.banks.delete(dispose);
+          };
+        },
+        ...(this.options.onError ? { onError: this.options.onError } : {}),
+      },
+      lease,
+      options,
+      owner,
+    );
+  }
+  /** 播放通过 defineAudioSource 定义的程序化音源，统一接入 AudioMixer 增益/静音与播放策略。 */
+  playSource<Options = void>(
+    token: AudioSourceToken<Options>,
+    options: AudioSourcePlayOptions<Options> = {},
+    owner?: AudioOwner,
+  ): AudioBankPlayResult {
+    if (this.closed || owner?.signal.aborted || options.signal?.aborted) {
+      return { status: 'cancelled' };
+    }
+    if (owner && this.inactiveOwners.has(owner.key)) {
+      return { status: 'blocked', reason: 'suspended' };
+    }
+    const state = this.mixer.state();
+    if (state !== 'ready') {
+      return state === 'disposed' ? { status: 'cancelled' } : { status: 'blocked', reason: state };
+    }
+    const sourceName =
+      token && typeof token.name === 'string' && token.name.length > 0 ? token.name : '<source>';
+    if (!token || typeof token.key !== 'symbol') {
+      return {
+        status: 'failed',
+        error: new AudioError(
+          '<source>',
+          sourceName,
+          'playSource',
+          new TypeError('Expected an AudioSourceToken created by defineAudioSource()'),
+        ),
+      };
+    }
+    const driver = this.options.driver as ExtendedAudioDriver;
+    if (typeof driver.playSource !== 'function') {
+      return {
+        status: 'failed',
+        error: new AudioError(
+          '<source>',
+          sourceName,
+          'playSource',
+          new Error('AudioDriver does not support procedural audio sources'),
+        ),
+      };
+    }
+    if (typeof driver.hasSource === 'function' && !driver.hasSource(token)) {
+      return {
+        status: 'failed',
+        error: new AudioError(
+          '<source>',
+          sourceName,
+          'playSource',
+          new Error(`Unregistered procedural audio source: ${sourceName}`),
+        ),
+      };
+    }
+    const channel = options.channel ?? 'effects';
+    if (channel !== 'music' && channel !== 'effects') {
+      return {
+        status: 'failed',
+        error: new AudioError(
+          '<source>',
+          sourceName,
+          'playSource',
+          new Error('Unknown audio channel'),
+        ),
+      };
+    }
+    let gainMultiplier = 1;
+    let playbackRate = 1;
+    let dedupWindowMs = 0;
+    try {
+      if (options.gain !== undefined) {
+        gainMultiplier = validateGainMultiplier(options.gain, '<source>', sourceName, 'playSource');
+      }
+      if (options.playbackRate !== undefined) {
+        playbackRate = validatePlaybackRate(
+          options.playbackRate,
+          '<source>',
+          sourceName,
+          'playSource',
+        );
+      }
+      if (options.dedupWindowMs !== undefined) {
+        dedupWindowMs = validateDedupWindow(
+          options.dedupWindowMs,
+          '<source>',
+          sourceName,
+          'playSource',
+        );
+      }
+    } catch (error) {
+      return {
+        status: 'failed',
+        error:
+          error instanceof AudioError
+            ? error
+            : new AudioError('<source>', sourceName, 'playSource', error),
+      };
+    }
+    const dedupKey = options.dedupKey ?? (dedupWindowMs > 0 ? `<source>:${sourceName}` : undefined);
+    return this.startBankVoice({
+      owner,
+      channel,
+      group: '<source>',
+      key: sourceName,
+      gainMultiplier,
+      playbackRate,
+      maxVoices: undefined,
+      overflow: options.overflow ?? this.policy,
+      policy: this.sourcePolicy,
+      dedupKey,
+      dedupWindowMs,
+      exclusiveKey: options.exclusiveKey,
+      spawn: ({ gain, onEnded }) =>
+        driver.playSource!(token, {
+          gain,
+          onEnded,
+          ...(options.options !== undefined ? { options: options.options } : {}),
+        }),
+      onRelease: () => {},
+    });
+  }
+  getClipRefCounts(data: ArrayBuffer): AudioClipRefCounts | undefined {
+    return this.clips.getRefCounts(data);
   }
   private async play<E extends AssetEntries>(
     channel: AudioChannel,
@@ -164,6 +524,20 @@ export class AudioService {
         status: 'failed',
         error: new AudioError(group.name, String(key), 'play', new Error('Loop must be boolean')),
       };
+    let currentRate = 1;
+    if (options.playbackRate !== undefined) {
+      try {
+        currentRate = validatePlaybackRate(options.playbackRate, group.name, String(key), 'play');
+      } catch (error) {
+        return {
+          status: 'failed',
+          error:
+            error instanceof AudioError
+              ? error
+              : new AudioError(group.name, String(key), 'play', error),
+        };
+      }
+    }
     if (channel === 'effects' && this.effects.size >= this.maxEffects) {
       if (this.policy === 'drop-new') return { status: 'blocked', reason: 'limit' };
       const oldest = this.effects.values().next().value!;
@@ -174,6 +548,18 @@ export class AudioService {
     const playback: AudioPlayback = Object.freeze({
       get state() {
         return request.state;
+      },
+      get playbackRate() {
+        return currentRate;
+      },
+      setPlaybackRate: (rate: number) => {
+        const valid = validatePlaybackRate(rate, group.name, String(key), 'playbackRate');
+        currentRate = valid;
+        if (request.closed || request.ended || !request.voice) return;
+        const rateVoice = request.voice as RateCapableAudioVoice;
+        if (typeof rateVoice.setPlaybackRate === 'function') {
+          rateVoice.setPlaybackRate(valid);
+        }
       },
       stop: () => this.finish(request),
     });
@@ -194,6 +580,7 @@ export class AudioService {
       clip: undefined,
       voice: undefined,
       detach: undefined,
+      onRelease: undefined,
     };
     this.requests.add(request);
     if (channel === 'music') this.pendingMusic = request;
@@ -229,20 +616,24 @@ export class AudioService {
           },
         }),
       ).then((voice) => {
-        if (
-          !voice ||
-          ['stop', 'pause', 'resume', 'setGain'].some(
-            (method) => typeof voice[method as keyof AudioVoice] !== 'function',
-          )
-        )
-          throw new Error('Driver returned an invalid voice');
+        if (!isValidVoice(voice)) throw new Error('Driver returned an invalid voice');
         if (request.closed) {
           try {
             voice.stop();
           } catch (error) {
             this.report(new AudioError(group.name, String(key), 'stop-late', error));
           }
-        } else request.voice = voice;
+        } else {
+          request.voice = voice;
+          const rateVoice = voice as RateCapableAudioVoice;
+          if (
+            currentRate !== 1 &&
+            typeof rateVoice.setPlaybackRate === 'function' &&
+            rateVoice.playbackRate !== currentRate
+          ) {
+            rateVoice.setPlaybackRate(currentRate);
+          }
+        }
         return voice;
       });
       const voice = await Promise.race([starting, abort]);
@@ -359,6 +750,16 @@ export class AudioService {
       } catch (error) {
         errors.push(error);
       }
+    for (const disposeBank of [...this.banks])
+      try {
+        disposeBank();
+      } catch (error) {
+        errors.push(error);
+      }
+    this.banks.clear();
+    this.sourcePolicy.activeStops.clear();
+    this.sourcePolicy.exclusiveStops.clear();
+    this.sourcePolicy.dedupTimestamps.clear();
     try {
       this.life.dispose();
     } catch (error) {

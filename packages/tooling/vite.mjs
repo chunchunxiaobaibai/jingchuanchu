@@ -1,13 +1,77 @@
+import { realpath } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import { compileViews } from './compiler.mjs';
+import { loadProjectConfig, resolveWorkspaceRoot } from './project-config.mjs';
 
-export function jingchuanchu() {
+export const ENGINE_RUNTIME_PACKAGES = Object.freeze([
+  '@xiaobaibaifqy/jingchuanchu-ecs',
+  '@xiaobaibaifqy/jingchuanchu-core',
+  '@xiaobaibaifqy/jingchuanchu-browser',
+  '@xiaobaibaifqy/jingchuanchu-assets',
+  '@xiaobaibaifqy/jingchuanchu-input',
+  '@xiaobaibaifqy/jingchuanchu-renderer-2d',
+  '@xiaobaibaifqy/jingchuanchu-app',
+]);
+
+async function resolveExistingDirs(directories) {
+  const result = [];
+  const seen = new Set();
+  const add = (dir) => {
+    const key = process.platform === 'win32' ? dir.toLowerCase() : dir;
+    if (seen.has(key)) return;
+    seen.add(key);
+    result.push(dir);
+  };
+  for (const directory of directories) {
+    const abs = resolve(directory);
+    add(abs);
+    try {
+      add(await realpath(abs));
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+    }
+  }
+  return result;
+}
+
+export function jingchuanchu(options = {}) {
   const styles = new Map(),
     dependents = new Map(),
     ownerStyles = new Map();
+  let sharedWatchDirs = [];
   const normalize = (file) => file.replaceAll('\\', '/');
   return {
     name: 'jingchuanchu-components',
     enforce: 'pre',
+    async config(userConfig) {
+      // 原地去重合并，避免 Vite mergeConfig 对数组做拼接后产生重复项。
+      const dedupe = [...new Set([...(userConfig.resolve?.dedupe ?? []), ...ENGINE_RUNTIME_PACKAGES])];
+      userConfig.resolve = { ...userConfig.resolve, dedupe };
+      const projectRoot = resolve(options?.root ?? userConfig.root ?? process.cwd());
+      const projectConfig = await loadProjectConfig(projectRoot);
+      const workspaceConfig = await resolveWorkspaceRoot(projectConfig);
+      if (!workspaceConfig) return;
+      const sharedDirs = Object.values(workspaceConfig.workspace.shared).map((dir) =>
+        resolve(workspaceConfig.root, dir),
+      );
+      sharedWatchDirs = await resolveExistingDirs(sharedDirs);
+      const allow = await resolveExistingDirs([
+        ...(userConfig.server?.fs?.allow ?? []),
+        projectRoot,
+        workspaceConfig.root,
+        ...sharedDirs,
+      ]);
+      userConfig.server = {
+        ...userConfig.server,
+        fs: {
+          ...userConfig.server?.fs,
+          allow,
+        },
+      };
+    },
+    configureServer(server) {
+      if (sharedWatchDirs.length && server.watcher?.add) server.watcher.add(sharedWatchDirs);
+    },
     resolveId(id) {
       if (styles.has(id.split('?')[0])) return id;
     },

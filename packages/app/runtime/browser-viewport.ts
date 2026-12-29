@@ -1,4 +1,8 @@
 import { Canvas2D } from '@xiaobaibaifqy/jingchuanchu-renderer-2d';
+import {
+  DEFAULT_MAX_PIXEL_RATIO,
+  resolveRenderResolution,
+} from '@xiaobaibaifqy/jingchuanchu-browser/surface';
 import type { Cleanup } from '@xiaobaibaifqy/jingchuanchu-core';
 import type { ViewportDriver } from './viewport.js';
 
@@ -26,8 +30,9 @@ export function createBrowserViewportDriver(
   canvas: HTMLCanvasElement,
   width: number,
   height: number,
-  maxPixelRatio: number,
+  maxPixelRatio = DEFAULT_MAX_PIXEL_RATIO,
   sharedRenderer?: Pick<Canvas2D, 'canvas' | 'resize' | 'toPoint'>,
+  fixedPixelRatio?: number,
 ): ViewportDriver {
   const container = canvas.parentElement,
     window = canvas.ownerDocument.defaultView;
@@ -53,9 +58,15 @@ export function createBrowserViewportDriver(
   const restoreContainer = moveContainer ? restoreStyle(container, ['position']) : () => {};
   if (sharedRenderer && sharedRenderer.canvas !== canvas)
     throw new Error('Renderer belongs to another canvas');
+  const initialResolution = resolveRenderResolution({
+    cssWidth: width,
+    cssHeight: height,
+    devicePixelRatio: window.devicePixelRatio || 1,
+    maxPixelRatio,
+    ...(fixedPixelRatio !== undefined ? { pixelRatio: fixedPixelRatio } : {}),
+  });
   const renderer =
-    sharedRenderer ??
-    new Canvas2D(canvas, width, height, Math.min(window.devicePixelRatio || 1, maxPixelRatio));
+    sharedRenderer ?? new Canvas2D(canvas, width, height, initialResolution.pixelRatio);
   let closed = false,
     off: Cleanup | undefined;
   return {

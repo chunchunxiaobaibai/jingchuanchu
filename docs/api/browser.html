@@ -18,7 +18,7 @@
       <a class="brand" href="../index.html"
         ><img src="../assets/logo.svg" alt="" width="30" height="30" /><span
           >镜川初<small>JINGCHUANCHU</small></span
-        ><span class="version">0.6.0</span></a
+        ><span class="version">0.7.0</span></a
       ><button class="search-trigger" type="button" data-open-search>
         <span aria-hidden="true">⌕</span> 搜索文档 <kbd>Ctrl K</kbd>
       </button>
@@ -52,9 +52,7 @@
           ><a href="../api/ecs.html">实体与组件</a
           ><a href="../api/browser.html" class="selected" aria-current="page">浏览器运行</a
           ><a href="../api/renderer-2d.html">2D 渲染</a><a href="../api/input.html">键盘与指针</a
-          ><a href="../api/assets.html">资源缓存</a><a href="../api/net.html">网络客户端</a
-          ><a href="../api/net-server.html">网络服务端</a
-          ><a href="../api/tooling.html">CLI 与构建工具</a>
+          ><a href="../api/assets.html">资源缓存</a><a href="../api/tooling.html">CLI 与构建工具</a>
         </section>
         <details>
           <summary>模块契约 <span>16</span></summary>
@@ -194,13 +192,828 @@
               </div>
             </section>
           </section>
+          <section class="api-entry">
+            <h2 id="audio">@xiaobaibaifqy/jingchuanchu-browser/audio</h2>
+            <p><span class="tag">22 项导出</span></p>
+            <div class="symbol-index">
+              <a href="#audio-createWebAudioDriver">createWebAudioDriver</a
+              ><a href="#audio-PlayProceduralOptions">PlayProceduralOptions</a
+              ><a href="#audio-ProceduralAudioInstance">ProceduralAudioInstance</a
+              ><a href="#audio-ProceduralAudioSourceContext">ProceduralAudioSourceContext</a
+              ><a href="#audio-ProceduralAudioSourceFactory">ProceduralAudioSourceFactory</a
+              ><a href="#audio-WebAudioBiquadFilterNodeLike">WebAudioBiquadFilterNodeLike</a
+              ><a href="#audio-WebAudioBufferLike">WebAudioBufferLike</a
+              ><a href="#audio-WebAudioBufferSourceLike">WebAudioBufferSourceLike</a
+              ><a href="#audio-WebAudioContextLike">WebAudioContextLike</a
+              ><a href="#audio-WebAudioDocumentLike">WebAudioDocumentLike</a
+              ><a href="#audio-WebAudioDriver">WebAudioDriver</a
+              ><a href="#audio-WebAudioDriverOptions">WebAudioDriverOptions</a
+              ><a href="#audio-WebAudioDynamicsCompressorNodeLike"
+                >WebAudioDynamicsCompressorNodeLike</a
+              ><a href="#audio-WebAudioGainNodeLike">WebAudioGainNodeLike</a
+              ><a href="#audio-WebAudioNodeLike">WebAudioNodeLike</a
+              ><a href="#audio-WebAudioOscillatorNodeLike">WebAudioOscillatorNodeLike</a
+              ><a href="#audio-WebAudioParamLike">WebAudioParamLike</a
+              ><a href="#audio-WebAudioStartOptions">WebAudioStartOptions</a
+              ><a href="#audio-WebAudioStereoPannerNodeLike">WebAudioStereoPannerNodeLike</a
+              ><a href="#audio-WebAudioSynthContextLike">WebAudioSynthContextLike</a
+              ><a href="#audio-WebAudioVoice">WebAudioVoice</a
+              ><a href="#audio-WebAudioWaveShaperNodeLike">WebAudioWaveShaperNodeLike</a>
+            </div>
+            <section class="api-symbol">
+              <h3 id="audio-createWebAudioDriver">
+                <code>createWebAudioDriver</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                创建基于 Web Audio API 的音频驱动。 保留同步 unlock()/startNow()
+                以维持浏览器交互授权，并支持播放速率偏移结算与程序化音源令牌。
+              </p>
+              <p class="source-location">packages/browser/audio.ts:237</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { createWebAudioDriver } from '@xiaobaibaifqy/jingchuanchu-browser/audio';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function createWebAudioDriver(options?: WebAudioDriverOptions): WebAudioDriver;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="audio-PlayProceduralOptions">
+                <code>PlayProceduralOptions</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/browser/audio.ts:155</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type PlayProceduralOptions } from '@xiaobaibaifqy/jingchuanchu-browser/audio';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface PlayProceduralOptions&lt;Options = void&gt; {
+  readonly gain?: number;
+  readonly onEnded?: () =&gt; void;
+  readonly options?: Options;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="audio-ProceduralAudioInstance">
+                <code>ProceduralAudioInstance</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/browser/audio.ts:145</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type ProceduralAudioInstance } from '@xiaobaibaifqy/jingchuanchu-browser/audio';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface ProceduralAudioInstance {
+  stop?(): void;
+  pause?(): void;
+  resume?(): void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="audio-ProceduralAudioSourceContext">
+                <code>ProceduralAudioSourceContext</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/browser/audio.ts:135</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type ProceduralAudioSourceContext } from '@xiaobaibaifqy/jingchuanchu-browser/audio';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface ProceduralAudioSourceContext&lt;
+  Options = void,
+  Context extends WebAudioContextLike = WebAudioContextLike,
+&gt; {
+  readonly context: Context;
+  readonly destination: WebAudioGainNodeLike;
+  readonly options: Options;
+  readonly onEnded: () =&gt; void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="audio-ProceduralAudioSourceFactory">
+                <code>ProceduralAudioSourceFactory</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/browser/audio.ts:151</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type ProceduralAudioSourceFactory } from '@xiaobaibaifqy/jingchuanchu-browser/audio';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>type ProceduralAudioSourceFactory&lt;Options = void&gt; = (
+  ctx: ProceduralAudioSourceContext&lt;Options&gt;,
+) =&gt; ProceduralAudioInstance | (() =&gt; void) | void;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="audio-WebAudioBiquadFilterNodeLike">
+                <code>WebAudioBiquadFilterNodeLike</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/browser/audio.ts:36</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebAudioBiquadFilterNodeLike } from '@xiaobaibaifqy/jingchuanchu-browser/audio';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebAudioBiquadFilterNodeLike extends WebAudioNodeLike {
+  type: BiquadFilterType;
+  readonly frequency: WebAudioParamLike;
+  readonly Q: WebAudioParamLike;
+  readonly gain?: WebAudioParamLike;
+  readonly detune?: WebAudioParamLike;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="audio-WebAudioBufferLike">
+                <code>WebAudioBufferLike</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/browser/audio.ts:61</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebAudioBufferLike } from '@xiaobaibaifqy/jingchuanchu-browser/audio';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebAudioBufferLike {
+  readonly duration: number;
+  readonly sampleRate?: number;
+  readonly length?: number;
+  readonly numberOfChannels?: number;
+  getChannelData?(channel: number): Float32Array;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="audio-WebAudioBufferSourceLike">
+                <code>WebAudioBufferSourceLike</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/browser/audio.ts:69</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebAudioBufferSourceLike } from '@xiaobaibaifqy/jingchuanchu-browser/audio';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebAudioBufferSourceLike extends WebAudioNodeLike {
+  buffer: WebAudioBufferLike | null;
+  loop: boolean;
+  readonly playbackRate: WebAudioParamLike;
+  onended: ((event: Event) =&gt; unknown) | null;
+  start(when?: number, offset?: number): void;
+  stop(when?: number): void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="audio-WebAudioContextLike">
+                <code>WebAudioContextLike</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/browser/audio.ts:78</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebAudioContextLike } from '@xiaobaibaifqy/jingchuanchu-browser/audio';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebAudioContextLike {
+  readonly state: AudioContextState | 'interrupted';
+  readonly currentTime: number;
+  readonly sampleRate?: number;
+  readonly destination: WebAudioNodeLike;
+  resume(): Promise&lt;void&gt;;
+  suspend(): Promise&lt;void&gt;;
+  close(): Promise&lt;void&gt;;
+  decodeAudioData(audioData: ArrayBuffer): Promise&lt;WebAudioBufferLike&gt;;
+  createBufferSource(): WebAudioBufferSourceLike;
+  createGain(): WebAudioGainNodeLike;
+  createOscillator?(): WebAudioOscillatorNodeLike;
+  createBiquadFilter?(): WebAudioBiquadFilterNodeLike;
+  createBuffer?(numberOfChannels: number, length: number, sampleRate: number): WebAudioBufferLike;
+  createDynamicsCompressor?(): WebAudioDynamicsCompressorNodeLike;
+  createStereoPanner?(): WebAudioStereoPannerNodeLike;
+  createWaveShaper?(): WebAudioWaveShaperNodeLike;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="audio-WebAudioDocumentLike">
+                <code>WebAudioDocumentLike</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/browser/audio.ts:105</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebAudioDocumentLike } from '@xiaobaibaifqy/jingchuanchu-browser/audio';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebAudioDocumentLike {
+  readonly hidden?: boolean;
+  readonly visibilityState?: string;
+  addEventListener(type: 'visibilitychange', listener: () =&gt; void): void;
+  removeEventListener(type: 'visibilitychange', listener: () =&gt; void): void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="audio-WebAudioDriver">
+                <code>WebAudioDriver</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/browser/audio.ts:161</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebAudioDriver } from '@xiaobaibaifqy/jingchuanchu-browser/audio';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebAudioDriver extends AudioDriver {
+  unlock(): Promise&lt;'locked' | 'ready' | 'suspended'&gt;;
+  decode(data: ArrayBuffer, signal: CancellationSignal): Promise&lt;DecodedAudio&gt;;
+  start(audio: DecodedAudio, options: WebAudioStartOptions): WebAudioVoice;
+  /** 在当前调用栈同步起音，适用于已解码短音效及交互手势起音。 */
+  startNow(audio: DecodedAudio, options: WebAudioStartOptions): WebAudioVoice;
+  registerSource&lt;Options = void&gt;(
+    token: AudioSourceToken&lt;Options&gt;,
+    factory: ProceduralAudioSourceFactory&lt;Options&gt;,
+  ): Cleanup;
+  hasSource(token: AudioSourceToken&lt;unknown&gt;): boolean;
+  playSource&lt;Options = void&gt;(
+    token: AudioSourceToken&lt;Options&gt;,
+    options?: PlayProceduralOptions&lt;Options&gt;,
+  ): AudioVoice;
+  close(): void | Promise&lt;void&gt;;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="audio-WebAudioDriverOptions">
+                <code>WebAudioDriverOptions</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/browser/audio.ts:112</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebAudioDriverOptions } from '@xiaobaibaifqy/jingchuanchu-browser/audio';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebAudioDriverOptions {
+  /** 可注入 AudioContext 构造工厂，便于纯 Node 测试或定制参数。 */
+  readonly createContext?: () =&gt; WebAudioContextLike;
+  /** 可注入 document 边界以测试页面显隐自动挂起/恢复。 */
+  readonly document?: WebAudioDocumentLike;
+  /** 页面隐藏时自动 suspend、恢复可见时自动 resume，默认关闭。 */
+  readonly autoSuspendOnHidden?: boolean;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="audio-WebAudioDynamicsCompressorNodeLike">
+                <code>WebAudioDynamicsCompressorNodeLike</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/browser/audio.ts:44</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebAudioDynamicsCompressorNodeLike } from '@xiaobaibaifqy/jingchuanchu-browser/audio';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebAudioDynamicsCompressorNodeLike extends WebAudioNodeLike {
+  readonly threshold: WebAudioParamLike;
+  readonly knee: WebAudioParamLike;
+  readonly ratio: WebAudioParamLike;
+  readonly attack: WebAudioParamLike;
+  readonly release: WebAudioParamLike;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="audio-WebAudioGainNodeLike">
+                <code>WebAudioGainNodeLike</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/browser/audio.ts:23</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebAudioGainNodeLike } from '@xiaobaibaifqy/jingchuanchu-browser/audio';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebAudioGainNodeLike extends WebAudioNodeLike {
+  readonly gain: WebAudioParamLike;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="audio-WebAudioNodeLike">
+                <code>WebAudioNodeLike</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/browser/audio.ts:18</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebAudioNodeLike } from '@xiaobaibaifqy/jingchuanchu-browser/audio';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebAudioNodeLike {
+  connect(destination: WebAudioNodeLike): unknown;
+  disconnect(): void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="audio-WebAudioOscillatorNodeLike">
+                <code>WebAudioOscillatorNodeLike</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/browser/audio.ts:27</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebAudioOscillatorNodeLike } from '@xiaobaibaifqy/jingchuanchu-browser/audio';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebAudioOscillatorNodeLike extends WebAudioNodeLike {
+  type: OscillatorType;
+  readonly frequency: WebAudioParamLike;
+  readonly detune?: WebAudioParamLike;
+  onended: ((event: Event) =&gt; unknown) | null;
+  start(when?: number): void;
+  stop(when?: number): void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="audio-WebAudioParamLike">
+                <code>WebAudioParamLike</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/browser/audio.ts:9</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebAudioParamLike } from '@xiaobaibaifqy/jingchuanchu-browser/audio';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebAudioParamLike {
+  value: number;
+  setValueAtTime?(value: number, startTime: number): unknown;
+  linearRampToValueAtTime?(value: number, endTime: number): unknown;
+  exponentialRampToValueAtTime?(value: number, endTime: number): unknown;
+  setTargetAtTime?(target: number, startTime: number, timeConstant: number): unknown;
+  cancelScheduledValues?(cancelTime: number): unknown;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="audio-WebAudioStartOptions">
+                <code>WebAudioStartOptions</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/browser/audio.ts:121</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebAudioStartOptions } from '@xiaobaibaifqy/jingchuanchu-browser/audio';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebAudioStartOptions {
+  readonly loop: boolean;
+  readonly gain: number;
+  readonly onEnded: () =&gt; void;
+  readonly playbackRate?: number;
+  readonly offset?: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="audio-WebAudioStereoPannerNodeLike">
+                <code>WebAudioStereoPannerNodeLike</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/browser/audio.ts:52</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebAudioStereoPannerNodeLike } from '@xiaobaibaifqy/jingchuanchu-browser/audio';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebAudioStereoPannerNodeLike extends WebAudioNodeLike {
+  readonly pan: WebAudioParamLike;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="audio-WebAudioSynthContextLike">
+                <code>WebAudioSynthContextLike</code><span class="tag">类型</span>
+              </h3>
+              <p>具备完整 Web Audio 合成节点工厂的上下文子集，便于编写程序化音频源。</p>
+              <p class="source-location">packages/browser/audio.ts:98</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebAudioSynthContextLike } from '@xiaobaibaifqy/jingchuanchu-browser/audio';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebAudioSynthContextLike extends WebAudioContextLike {
+  readonly sampleRate: number;
+  createOscillator(): WebAudioOscillatorNodeLike;
+  createBiquadFilter(): WebAudioBiquadFilterNodeLike;
+  createBuffer(numberOfChannels: number, length: number, sampleRate: number): WebAudioBufferLike;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="audio-WebAudioVoice">
+                <code>WebAudioVoice</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/browser/audio.ts:129</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebAudioVoice } from '@xiaobaibaifqy/jingchuanchu-browser/audio';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebAudioVoice extends AudioVoice {
+  readonly playbackRate: number;
+  readonly position: number;
+  setPlaybackRate(rate: number): void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="audio-WebAudioWaveShaperNodeLike">
+                <code>WebAudioWaveShaperNodeLike</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/browser/audio.ts:56</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type WebAudioWaveShaperNodeLike } from '@xiaobaibaifqy/jingchuanchu-browser/audio';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface WebAudioWaveShaperNodeLike extends WebAudioNodeLike {
+  curve: Float32Array | null;
+  oversample: OverSampleType;
+}</code></pre>
+              </div>
+            </section>
+          </section>
+          <section class="api-entry">
+            <h2 id="assets">@xiaobaibaifqy/jingchuanchu-browser/assets</h2>
+            <p><span class="tag">9 项导出</span></p>
+            <div class="symbol-index">
+              <a href="#assets-createBrowserAssetTransport">createBrowserAssetTransport</a
+              ><a href="#assets-BrowserAssetEntry">BrowserAssetEntry</a
+              ><a href="#assets-BrowserAssetImage">BrowserAssetImage</a
+              ><a href="#assets-BrowserAssetKind">BrowserAssetKind</a
+              ><a href="#assets-BrowserAssetTransport">BrowserAssetTransport</a
+              ><a href="#assets-BrowserAssetTransportOptions">BrowserAssetTransportOptions</a
+              ><a href="#assets-BrowserImageBitmapLike">BrowserImageBitmapLike</a
+              ><a href="#assets-BrowserImageElementLike">BrowserImageElementLike</a
+              ><a href="#assets-BrowserUrlApiLike">BrowserUrlApiLike</a>
+            </div>
+            <section class="api-symbol">
+              <h3 id="assets-createBrowserAssetTransport">
+                <code>createBrowserAssetTransport</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                创建开箱即用的浏览器资源传输层，支持 image/atlas/audio/binary/text/json。 图片优先走
+                createImageBitmap 并可回退 Image，取消与释放时自动回收 bitmap 与 object URL。
+              </p>
+              <p class="source-location">packages/browser/assets.ts:200</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { createBrowserAssetTransport } from '@xiaobaibaifqy/jingchuanchu-browser/assets';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function createBrowserAssetTransport(options?: BrowserAssetTransportOptions): BrowserAssetTransport;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="assets-BrowserAssetEntry">
+                <code>BrowserAssetEntry</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/browser/assets.ts:6</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type BrowserAssetEntry } from '@xiaobaibaifqy/jingchuanchu-browser/assets';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface BrowserAssetEntry {
+  readonly kind: BrowserAssetKind;
+  readonly url: string;
+  readonly optional?: boolean;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="assets-BrowserAssetImage">
+                <code>BrowserAssetImage</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/browser/assets.ts:12</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type BrowserAssetImage } from '@xiaobaibaifqy/jingchuanchu-browser/assets';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface BrowserAssetImage&lt;Source = object&gt; {
+  readonly source: Source;
+  readonly width: number;
+  readonly height: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="assets-BrowserAssetKind">
+                <code>BrowserAssetKind</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/browser/assets.ts:4</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type BrowserAssetKind } from '@xiaobaibaifqy/jingchuanchu-browser/assets';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>type BrowserAssetKind = 'image' | 'atlas' | 'audio' | 'binary' | 'text' | 'json';</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="assets-BrowserAssetTransport">
+                <code>BrowserAssetTransport</code><span class="tag">类型</span>
+              </h3>
+              <p>结构兼容 app 包 AssetTransport，避免 browser 反向依赖 app。</p>
+              <p class="source-location">packages/browser/assets.ts:49</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type BrowserAssetTransport } from '@xiaobaibaifqy/jingchuanchu-browser/assets';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface BrowserAssetTransport {
+  load(entry: BrowserAssetEntry, signal: CancellationSignal): Promise&lt;unknown&gt;;
+  release(entry: BrowserAssetEntry, raw: unknown): void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="assets-BrowserAssetTransportOptions">
+                <code>BrowserAssetTransportOptions</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/browser/assets.ts:39</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type BrowserAssetTransportOptions } from '@xiaobaibaifqy/jingchuanchu-browser/assets';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface BrowserAssetTransportOptions {
+  readonly fetch?: typeof globalThis.fetch;
+  /** 传 null 可显式禁用 createImageBitmap 并直接回退到 Image。 */
+  readonly createImageBitmap?: ((blob: Blob) =&gt; Promise&lt;BrowserImageBitmapLike&gt;) | null;
+  /** 传 null 可显式禁用 Image 回退。 */
+  readonly createImage?: (() =&gt; BrowserImageElementLike) | null;
+  readonly URL?: BrowserUrlApiLike;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="assets-BrowserImageBitmapLike">
+                <code>BrowserImageBitmapLike</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/browser/assets.ts:18</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type BrowserImageBitmapLike } from '@xiaobaibaifqy/jingchuanchu-browser/assets';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface BrowserImageBitmapLike {
+  readonly width: number;
+  readonly height: number;
+  close(): void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="assets-BrowserImageElementLike">
+                <code>BrowserImageElementLike</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/browser/assets.ts:24</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type BrowserImageElementLike } from '@xiaobaibaifqy/jingchuanchu-browser/assets';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface BrowserImageElementLike {
+  src: string;
+  onload: ((event: Event) =&gt; unknown) | null;
+  onerror: ((event: Event | string) =&gt; unknown) | null;
+  readonly naturalWidth: number;
+  readonly naturalHeight: number;
+  readonly width?: number;
+  readonly height?: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="assets-BrowserUrlApiLike">
+                <code>BrowserUrlApiLike</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/browser/assets.ts:34</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type BrowserUrlApiLike } from '@xiaobaibaifqy/jingchuanchu-browser/assets';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface BrowserUrlApiLike {
+  createObjectURL(object: Blob): string;
+  revokeObjectURL(url: string): void;
+}</code></pre>
+              </div>
+            </section>
+          </section>
+          <section class="api-entry">
+            <h2 id="cancellation">@xiaobaibaifqy/jingchuanchu-browser/cancellation</h2>
+            <p><span class="tag">4 项导出</span></p>
+            <div class="symbol-index">
+              <a href="#cancellation-fromAbortSignal">fromAbortSignal</a
+              ><a href="#cancellation-toAbortSignal">toAbortSignal</a
+              ><a href="#cancellation-AbortSignalBridge">AbortSignalBridge</a
+              ><a href="#cancellation-CancellationSignalBridge">CancellationSignalBridge</a>
+            </div>
+            <section class="api-symbol">
+              <h3 id="cancellation-fromAbortSignal">
+                <code>fromAbortSignal</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                将原生 AbortSignal 桥接为引擎 CancellationSignal。 传入 scope 时会自动随 Scope
+                释放解绑 abort 事件监听。
+              </p>
+              <p class="source-location">packages/browser/cancellation.ts:58</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { fromAbortSignal } from '@xiaobaibaifqy/jingchuanchu-browser/cancellation';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function fromAbortSignal(abortSignal: AbortSignal, scope?: Scope): CancellationSignalBridge;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="cancellation-toAbortSignal">
+                <code>toAbortSignal</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                将引擎 CancellationSignal 桥接为原生 AbortSignal。 返回显式
+                dispose()，以便在完整响应体读取完成后再解绑监听，避免过早释放或监听泄漏。
+              </p>
+              <p class="source-location">packages/browser/cancellation.ts:26</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { toAbortSignal } from '@xiaobaibaifqy/jingchuanchu-browser/cancellation';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function toAbortSignal(signal: CancellationSignal): AbortSignalBridge;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="cancellation-AbortSignalBridge">
+                <code>AbortSignalBridge</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/browser/cancellation.ts:7</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type AbortSignalBridge } from '@xiaobaibaifqy/jingchuanchu-browser/cancellation';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface AbortSignalBridge {
+  readonly signal: AbortSignal;
+  dispose(): void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="cancellation-CancellationSignalBridge">
+                <code>CancellationSignalBridge</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/browser/cancellation.ts:12</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type CancellationSignalBridge } from '@xiaobaibaifqy/jingchuanchu-browser/cancellation';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface CancellationSignalBridge {
+  readonly signal: CancellationSignal;
+  dispose(): void;
+}</code></pre>
+              </div>
+            </section>
+          </section>
+          <section class="api-entry">
+            <h2 id="surface">@xiaobaibaifqy/jingchuanchu-browser/surface</h2>
+            <p><span class="tag">4 项导出</span></p>
+            <div class="symbol-index">
+              <a href="#surface-resolveRenderResolution">resolveRenderResolution</a
+              ><a href="#surface-RenderResolution">RenderResolution</a
+              ><a href="#surface-RenderResolutionOptions">RenderResolutionOptions</a
+              ><a href="#surface-DEFAULT_MAX_PIXEL_RATIO">DEFAULT_MAX_PIXEL_RATIO</a>
+            </div>
+            <section class="api-symbol">
+              <h3 id="surface-resolveRenderResolution">
+                <code>resolveRenderResolution</code><span class="tag">函数</span>
+              </h3>
+              <p>
+                统一决议渲染 DPR 与物理缓冲尺寸。 CSS 尺寸为零或非有限数时安全归零并标记
+                active=false，同时保证缓冲尺寸至少为 1x1px。
+              </p>
+              <p class="source-location">packages/browser/surface.ts:39</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { resolveRenderResolution } from '@xiaobaibaifqy/jingchuanchu-browser/surface';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function resolveRenderResolution(options: RenderResolutionOptions): RenderResolution;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="surface-RenderResolution">
+                <code>RenderResolution</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/browser/surface.ts:13</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type RenderResolution } from '@xiaobaibaifqy/jingchuanchu-browser/surface';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface RenderResolution {
+  readonly cssWidth: number;
+  readonly cssHeight: number;
+  readonly devicePixelRatio: number;
+  readonly maxPixelRatio: number;
+  readonly pixelRatio: number;
+  readonly bufferWidth: number;
+  readonly bufferHeight: number;
+  readonly active: boolean;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="surface-RenderResolutionOptions">
+                <code>RenderResolutionOptions</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/browser/surface.ts:3</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type RenderResolutionOptions } from '@xiaobaibaifqy/jingchuanchu-browser/surface';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface RenderResolutionOptions {
+  readonly cssWidth: number;
+  readonly cssHeight: number;
+  readonly devicePixelRatio?: number;
+  /** DPR 上限，默认为 2；业务可按需上调至 3 或其他正有限数。 */
+  readonly maxPixelRatio?: number;
+  /** 固定像素倍率，提供正有限数时直接覆盖 devicePixelRatio 与默认上限。 */
+  readonly pixelRatio?: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="surface-DEFAULT_MAX_PIXEL_RATIO">
+                <code>DEFAULT_MAX_PIXEL_RATIO</code><span class="tag">值</span>
+              </h3>
+              <p class="source-location">packages/browser/surface.ts:1</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { DEFAULT_MAX_PIXEL_RATIO } from '@xiaobaibaifqy/jingchuanchu-browser/surface';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>const DEFAULT_MAX_PIXEL_RATIO: 2;</code></pre>
+              </div>
+            </section>
+          </section>
         </article>
         <nav class="page-turn" aria-label="相邻章节">
           <a href="../api/ecs.html"><small>← 上一篇</small><strong>实体与组件</strong></a
           ><a href="../api/renderer-2d.html"><small>下一篇 →</small><strong>2D 渲染</strong></a>
         </nav>
         <footer class="page-footer">
-          <span>镜川初 · Jingchuanchu Engine</span><span>MIT License · 0.6.0</span>
+          <span>镜川初 · Jingchuanchu Engine</span><span>MIT License · 0.7.0</span>
         </footer>
       </main>
       <aside class="outline" aria-label="本页目录">
@@ -208,7 +1021,11 @@
           <h2>本页目录</h2>
           <nav>
             <a href="#root">@xiaobaibaifqy/jingchuanchu-browser</a
-            ><a href="#dom">@xiaobaibaifqy/jingchuanchu-browser/dom</a>
+            ><a href="#dom">@xiaobaibaifqy/jingchuanchu-browser/dom</a
+            ><a href="#audio">@xiaobaibaifqy/jingchuanchu-browser/audio</a
+            ><a href="#assets">@xiaobaibaifqy/jingchuanchu-browser/assets</a
+            ><a href="#cancellation">@xiaobaibaifqy/jingchuanchu-browser/cancellation</a
+            ><a href="#surface">@xiaobaibaifqy/jingchuanchu-browser/surface</a>
           </nav>
           <div class="outline-note">
             <span>BUILD SOMETHING</span>

@@ -29,6 +29,9 @@ function services<P, D, A extends ActionEntries>(
       async load() {
         throw new Error('No transport in this fixture');
       },
+      async loadKey() {
+        throw new Error('No transport in this fixture');
+      },
     },
     useStore() {
       throw new Error('No stores in this fixture');

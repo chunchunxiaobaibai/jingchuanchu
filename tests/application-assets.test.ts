@@ -139,7 +139,7 @@ test('same-owner retry retains successful failed-batch entries before releasing 
   );
   const assets = app.root.exposed.assets;
   await assert.rejects(
-    assets.load(group),
+    assets.load(group, { retainOnFailure: true }),
     (error) => error instanceof AssetError && error.key === 'bad',
   );
   const one = await assets.load(group),
@@ -314,4 +314,52 @@ test('public explicit signals cancel only their own requests and release deliver
   app.dispose();
   await settle();
   assert.equal(released, 1);
+});
+
+test('failed group loads release newly acquired entries by default, and loadKey loads only the requested entry', async () => {
+  const calls: string[] = [];
+  const released: string[] = [];
+  const group = defineAssetGroup({
+    name: 'default-release',
+    entries: {
+      good: { kind: 'text', url: '/good.txt' },
+      bad: { kind: 'text', url: '/bad.txt' },
+      blob: { kind: 'binary', url: '/data.bin' },
+    },
+  });
+  const Root = defineComponent({ selector: 'default-release-app', $template: '' });
+  const app = await mountApplication(
+    host(),
+    defineApplication({
+      root: Root,
+      assets: {
+        transport: () => ({
+          async load(entry) {
+            calls.push(entry.url);
+            if (entry.url === '/bad.txt') throw new Error('boom');
+            return entry.kind === 'binary' ? new ArrayBuffer(3) : 'hello';
+          },
+          release(entry) {
+            released.push(entry.url);
+          },
+        }),
+      },
+    }),
+  );
+  await assert.rejects(app.assets!.load(group), /boom/);
+  await settle();
+  assert.deepEqual(released.sort(), ['/data.bin', '/good.txt']);
+
+  calls.length = 0;
+  released.length = 0;
+  const keyLease = await app.assets!.loadKey(group, 'blob');
+  assert.equal(keyLease.value.byteLength, 3);
+  assert.deepEqual(calls, ['/data.bin']);
+  keyLease.release();
+  await settle();
+  assert.throws(() => keyLease.value, /released/);
+  assert.deepEqual(released, ['/data.bin']);
+
+  app.dispose();
+  await settle();
 });

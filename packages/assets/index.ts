@@ -1,4 +1,10 @@
 import { Cancellation, type CancellationSignal } from '@xiaobaibaifqy/jingchuanchu-core';
+export {
+  AssetScheduler,
+  type AssetLoadPriority,
+  type AssetScheduleOptions,
+  type AssetSchedulerOptions,
+} from './scheduler.js';
 export type AssetStatus = 'idle' | 'loading' | 'ready' | 'failed';
 interface Entry<T> {
   promise: Promise<T>;

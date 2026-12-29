@@ -1,14 +1,33 @@
-import { TweenQueue, type TweenValue, type TweenOptions, type TweenHandle } from './tweens.js';
+import {
+  TweenQueue,
+  type TaskErrorPolicy,
+  type TweenError,
+  type TweenValue,
+  type TweenOptions,
+  type TweenHandle,
+} from './tweens.js';
 import type { Scope } from '@xiaobaibaifqy/jingchuanchu-core';
+import type { World } from '@xiaobaibaifqy/jingchuanchu-ecs';
 
+export type { TaskErrorPolicy };
+export type GameClockTaskError = GameClockError | TweenError;
+export type GameClockTaskErrorHandler = (error: GameClockTaskError) => void;
 export type GameTimerStatus = 'pending' | 'completed' | 'cancelled' | 'failed';
 export interface GameTimer {
   readonly status: GameTimerStatus;
   cancel(): void;
 }
+export interface GameClockOptions {
+  readonly scope: Scope;
+  readonly source?: string;
+  readonly world?: World;
+  readonly taskErrorPolicy?: TaskErrorPolicy;
+  readonly onTaskError?: GameClockTaskErrorHandler;
+}
 export interface GameClock {
   readonly disposed: boolean;
   readonly timeScale: number;
+  readonly taskErrorPolicy: TaskErrorPolicy;
   tween<T extends TweenValue>(options: TweenOptions<T>): TweenHandle;
   after(seconds: number, callback: () => void): GameTimer;
   every(seconds: number, callback: () => void): GameTimer;
@@ -42,12 +61,29 @@ interface Task {
 }
 
 /** A scene-owned clock advanced only by its existing Engine fixed-step system. */
-export function createGameClock(options: { scope: Scope; source?: string }): GameClock {
+export function createGameClock(options: GameClockOptions): GameClock {
   const source = options.source ?? 'game-clock';
   if (typeof source !== 'string' || !source.trim())
     throw new GameClockError('game-clock', 'create', null, new Error('Source must be nonempty'));
+  const taskErrorPolicy = options.taskErrorPolicy ?? 'strict';
+  if (taskErrorPolicy !== 'strict' && taskErrorPolicy !== 'report-and-continue')
+    throw new GameClockError(source, 'create', null, new Error('Invalid task error policy'));
+  if (options.onTaskError !== undefined && typeof options.onTaskError !== 'function')
+    throw new GameClockError(source, 'create', null, new Error('Task error handler must be a function'));
+  const reportTaskError = (error: GameClockTaskError): void => {
+    if (!options.onTaskError) return;
+    try {
+      options.onTaskError(error);
+    } catch {
+      // 隔离错误报告回调异常，避免日志/上报失败反向中断同批任务或停机。
+    }
+  };
   const tasks = new Map<number, Task>();
-  const tweens = new TweenQueue(source);
+  const tweens = new TweenQueue(source, {
+    ...(options.world ? { world: options.world } : {}),
+    taskErrorPolicy,
+    onError: reportTaskError,
+  });
   let closed = false,
     active = true,
     advancing = false,
@@ -103,6 +139,9 @@ export function createGameClock(options: { scope: Scope; source?: string }): Gam
     },
     get timeScale() {
       return timeScale;
+    },
+    get taskErrorPolicy() {
+      return taskErrorPolicy;
     },
     tween<T extends TweenValue>(options: TweenOptions<T>) {
       return tweens.tween(options);
@@ -162,7 +201,12 @@ export function createGameClock(options: { scope: Scope; source?: string }): Gam
           } catch (error) {
             task.status = 'failed';
             tasks.delete(task.id);
-            throw fail(task.repeat ? 'every.callback' : 'after.callback', error, task.id);
+            const failure = fail(task.repeat ? 'every.callback' : 'after.callback', error, task.id);
+            if (taskErrorPolicy === 'report-and-continue') {
+              reportTaskError(failure);
+              continue;
+            }
+            throw failure;
           }
         }
         updateTweens();

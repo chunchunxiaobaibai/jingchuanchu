@@ -109,3 +109,18 @@ test('image/atlas decoding preserves the live source, validates frame bounds and
   assert.equal(decodeAssetEntry(group, 'audio', bytes), bytes);
   assert.throws(() => decodeAssetEntry(group, 'audio', new Uint8Array(4)), AssetError);
 });
+
+test('binary and text entries preserve raw ArrayBuffer/string values and reject mismatched transport payloads', () => {
+  const group = defineAssetGroup({
+    name: 'raw',
+    entries: {
+      blob: { kind: 'binary', url: '/data.bin' },
+      script: { kind: 'text', url: '/dialogue.txt' },
+    },
+  });
+  const bytes = new ArrayBuffer(8);
+  assert.equal(decodeAssetEntry(group, 'blob', bytes), bytes);
+  assert.throws(() => decodeAssetEntry(group, 'blob', new Uint8Array(8)), AssetError);
+  assert.equal(decodeAssetEntry(group, 'script', 'hello'), 'hello');
+  assert.throws(() => decodeAssetEntry(group, 'script', 42), /Text adapter must return a string/);
+});

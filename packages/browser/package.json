@@ -1,6 +1,6 @@
 {
   "name": "@xiaobaibaifqy/jingchuanchu-browser",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Jingchuanchu (镜川初) TypeScript engine browser module",
   "type": "module",
   "license": "MIT",
@@ -21,6 +21,38 @@
       },
       "types": "./dist/dom.d.ts",
       "default": "./dist/dom.js"
+    },
+    "./audio": {
+      "source": {
+        "types": "./audio.ts",
+        "default": "./audio.ts"
+      },
+      "types": "./dist/audio.d.ts",
+      "default": "./dist/audio.js"
+    },
+    "./assets": {
+      "source": {
+        "types": "./assets.ts",
+        "default": "./assets.ts"
+      },
+      "types": "./dist/assets.d.ts",
+      "default": "./dist/assets.js"
+    },
+    "./cancellation": {
+      "source": {
+        "types": "./cancellation.ts",
+        "default": "./cancellation.ts"
+      },
+      "types": "./dist/cancellation.d.ts",
+      "default": "./dist/cancellation.js"
+    },
+    "./surface": {
+      "source": {
+        "types": "./surface.ts",
+        "default": "./surface.ts"
+      },
+      "types": "./dist/surface.d.ts",
+      "default": "./dist/surface.js"
     }
   },
   "files": [
@@ -33,7 +65,7 @@
     "build": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@xiaobaibaifqy/jingchuanchu-core": "^0.6.0"
+    "@xiaobaibaifqy/jingchuanchu-core": "^0.7.0"
   },
   "publishConfig": {
     "access": "public",

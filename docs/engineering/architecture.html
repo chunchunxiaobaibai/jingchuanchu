@@ -21,7 +21,7 @@
       <a class="brand" href="../index.html"
         ><img src="../assets/logo.svg" alt="" width="30" height="30" /><span
           >镜川初<small>JINGCHUANCHU</small></span
-        ><span class="version">0.6.0</span></a
+        ><span class="version">0.7.0</span></a
       ><button class="search-trigger" type="button" data-open-search>
         <span aria-hidden="true">⌕</span> 搜索文档 <kbd>Ctrl K</kbd>
       </button>
@@ -61,8 +61,7 @@
           <a href="../guide/gameplay.html">场景与游戏循环</a
           ><a href="../guide/ecs.html">ECS 与游戏循环</a
           ><a href="../guide/rendering.html">渲染、碰撞与引擎能力</a
-          ><a href="../guide/engine-modules.html">自定义模块</a
-          ><a href="../guide/networking.html">联网接入</a>
+          ><a href="../guide/engine-modules.html">自定义模块</a>
         </section>
         <section>
           <h2>工具与工程</h2>
@@ -146,7 +145,7 @@
             资源以租约持有，异步任务用取消信号和提交代次控制晚到结果。预加载只加载代码，不挂载页面、不启动游戏。不要为同一个
             Canvas 再创建一套帧循环。
           </p>
-          <h2 id="packages">10 个包，各司其职</h2>
+          <h2 id="packages">8 个包，各司其职</h2>
           <div class="table-wrap">
             <table>
               <thead>
@@ -173,10 +172,6 @@
                   <td>加载共享、持有和取消。</td>
                 </tr>
                 <tr>
-                  <td>net / net-server</td>
-                  <td>类型化传输边界与 Node WebSocket 承载。</td>
-                </tr>
-                <tr>
                   <td>tooling</td>
                   <td>CLI、三文件关联、类型诊断与 Vite 构建。</td>
                 </tr>
@@ -184,8 +179,10 @@
             </table>
           </div>
           <p>
-            全部包名以 <code>@xiaobaibaifqy/jingchuanchu-</code> 为前缀。只有服务端需要
-            <code>ws</code>；tooling 是开发依赖。应用不内置具体账号后端、房间规则或状态同步协议。
+            全部包名以
+            <code>@xiaobaibaifqy/jingchuanchu-</code> 为前缀。核心运行时零外部依赖，不包含 Node.js
+            服务端包或 <code>ws</code>；tooling
+            是开发依赖。引擎保持纯浏览器端、后端语言无关，应用不内置具体账号后端、房间规则或状态同步协议。
           </p>
           <h2 id="boundaries">产品边界</h2>
           <p>
@@ -202,7 +199,7 @@
           >
         </nav>
         <footer class="page-footer">
-          <span>镜川初 · Jingchuanchu Engine</span><span>MIT License · 0.6.0</span>
+          <span>镜川初 · Jingchuanchu Engine</span><span>MIT License · 0.7.0</span>
         </footer>
       </main>
       <aside class="outline" aria-label="本页目录">
@@ -210,7 +207,7 @@
           <h2>本页目录</h2>
           <nav>
             <a href="#layers">运行时分层</a><a href="#ownership">生命周期与所有权</a
-            ><a href="#packages">10 个包，各司其职</a><a href="#boundaries">产品边界</a>
+            ><a href="#packages">8 个包，各司其职</a><a href="#boundaries">产品边界</a>
           </nav>
           <div class="outline-note">
             <span>BUILD SOMETHING</span>

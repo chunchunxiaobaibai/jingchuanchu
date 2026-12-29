@@ -1,8 +1,15 @@
 import type { Scope } from '@xiaobaibaifqy/jingchuanchu-core';
+import type { AudioSourceToken } from '@xiaobaibaifqy/jingchuanchu-core/audio';
 import type { ReadSignal } from './reactivity.js';
-import type { AssetContext, AssetEntries, AssetGroup } from './asset-types.js';
+import type { AssetContext, AssetEntries, AssetGroup, AssetGroupLease } from './asset-types.js';
 import { AudioService, type AudioPlayResult, type AudioPlaybackOptions } from './audio.js';
 import type { AudioKey } from './audio-clips.js';
+import type {
+  AudioBank,
+  AudioBankPlayResult,
+  AudioPrepareOptions,
+  AudioSourcePlayOptions,
+} from './audio-bank.js';
 import {
   AudioError,
   type AudioDriver,
@@ -32,6 +39,14 @@ export interface AudioControls {
     key: AudioKey<E>,
     options?: AudioPlaybackOptions,
   ): Promise<AudioPlayResult>;
+  prepare<E extends AssetEntries>(
+    lease: AssetGroupLease<E>,
+    options?: AudioPrepareOptions<E>,
+  ): AudioBank<E>;
+  playSource<Options = void>(
+    token: AudioSourceToken<Options>,
+    options?: AudioSourcePlayOptions<Options>,
+  ): AudioBankPlayResult;
   pauseMusic(): void;
   resumeMusic(): void;
   setVolume(group: AudioGroup, value: number): void;

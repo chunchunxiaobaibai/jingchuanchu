@@ -48,7 +48,7 @@ export function defineAssetGroup<const E extends AssetEntries>(options: {
   for (const [key, entry] of Object.entries(options.entries as AssetEntries)) {
     try {
       if (!text(key)) throw new Error('Asset key must be nonempty');
-      if (!entry || !['image', 'atlas', 'audio', 'json'].includes(entry.kind))
+      if (!entry || !['image', 'atlas', 'audio', 'binary', 'text', 'json'].includes(entry.kind))
         throw new Error('Unknown asset kind');
       if (!text(entry.url)) throw new Error('Asset URL must be nonempty');
       if (entry.optional !== undefined && typeof entry.optional !== 'boolean')
@@ -111,9 +111,12 @@ export function decodeAssetEntry<E extends AssetEntries, K extends keyof E & str
       }
       value = snapshot(value);
     } else if (entry.kind === 'image') value = image(raw);
-    else if (entry.kind === 'audio') {
+    else if (entry.kind === 'audio' || entry.kind === 'binary') {
       // This intrinsic getter checks the ArrayBuffer brand across host realms.
       Object.getOwnPropertyDescriptor(ArrayBuffer.prototype, 'byteLength')!.get!.call(raw);
+      value = raw;
+    } else if (entry.kind === 'text') {
+      if (typeof raw !== 'string') throw new Error('Text adapter must return a string');
       value = raw;
     } else {
       const decoded = image(raw);

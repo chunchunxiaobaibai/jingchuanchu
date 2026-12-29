@@ -120,6 +120,8 @@ export type {
   AssetEntry,
   ImageAssetEntry,
   AudioAssetEntry,
+  BinaryAssetEntry,
+  TextAssetEntry,
   JsonAssetEntry,
   AtlasAssetEntry,
   AtlasFrame,
@@ -128,6 +130,7 @@ export type {
   AssetAtlas,
   AssetValue,
   AssetGroupLease,
+  AssetKeyLease,
   AssetLoadOptions,
   AssetGroupProgress,
   AssetContext,
@@ -165,11 +168,24 @@ export type {
   ActionDefinitions,
   ActionSnapshot,
   ButtonSnapshot,
+  InputFocusPolicy,
+  AxisBindingOverride,
+  ButtonBindingOverride,
+  ActionBindingOverride,
+  BindingProfile,
 } from './runtime/input-actions.js';
 export { createActions } from './runtime/browser-actions.js';
-export type { Actions } from './runtime/browser-actions.js';
+export type { Actions, CreateActionsOptions } from './runtime/browser-actions.js';
 export { createGameClock, GameClockError } from './runtime/game-clock.js';
-export type { GameClock, GameTimer, GameTimerStatus } from './runtime/game-clock.js';
+export type {
+  GameClock,
+  GameClockOptions,
+  GameClockTaskError,
+  GameClockTaskErrorHandler,
+  GameTimer,
+  GameTimerStatus,
+  TaskErrorPolicy,
+} from './runtime/game-clock.js';
 
 export { TweenError } from './runtime/tweens.js';
 export type {
@@ -179,13 +195,17 @@ export type {
   TweenStatus,
   TweenHandle,
   TweenOptions,
+  TweenQueueOptions,
 } from './runtime/tweens.js';
 export { defineGameScene, GameSceneError } from './runtime/game-scene.js';
 export type {
   GameSceneDefinition,
   GameSceneOptions,
   GameSceneContext,
+  GameSceneRenderContext,
   GameSceneAccess,
+  SceneScope,
+  SceneRenderInvocation,
 } from './runtime/game-scene.js';
 export { GameCanvas, CanvasHostError } from './runtime/game-canvas.js';
 export type {
@@ -194,7 +214,19 @@ export type {
   GameCanvasHandle,
   GameSceneControls,
   GameCanvasScene,
+  CanvasBackendKind,
+  CanvasBackendProvider,
+  CanvasBackendTarget,
+  CanvasRendererFactory,
+  CanvasRendererFactoryContext,
   CanvasRuntimeRenderer,
+  CanvasSurfaceInfo,
+  CanvasSurfaceLossInfo,
+  CanvasSurfaceStateEvent,
+  HostScope,
+  SurfaceScope,
+  SurfaceState,
+  SwitchRendererOptions,
 } from './runtime/game-canvas.js';
 export { AudioError } from './runtime/audio-driver.js';
 export type {
@@ -207,6 +239,8 @@ export type {
   AudioPreferences,
   AudioUnlockResult,
 } from './runtime/audio-driver.js';
+export { defineAudioSource } from '@xiaobaibaifqy/jingchuanchu-core/audio';
+export type { AudioSourceToken } from '@xiaobaibaifqy/jingchuanchu-core/audio';
 
 export type {
   AudioPlayback,
@@ -214,7 +248,21 @@ export type {
   AudioPlayResult,
   AudioPlaybackOptions,
 } from './runtime/audio.js';
-export type { AudioKey } from './runtime/audio-clips.js';
+export type { AudioKey, AudioClipRefCounts } from './runtime/audio-clips.js';
+export type {
+  AudioBank,
+  AudioBankEntrySpec,
+  AudioBankEntryState,
+  AudioBankPlayback,
+  AudioBankPlayOptions,
+  AudioBankPlayResult,
+  AudioBankStats,
+  AudioBankStatus,
+  AudioBlockedReason,
+  AudioOverflowPolicy,
+  AudioPrepareOptions,
+  AudioSourcePlayOptions,
+} from './runtime/audio-bank.js';
 
 export type { AudioControls, ApplicationAudioOptions } from './runtime/application-audio.js';
 export {

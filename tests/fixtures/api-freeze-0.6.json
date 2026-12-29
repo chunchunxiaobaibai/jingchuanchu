@@ -1,0 +1,1867 @@
+{
+  "baselineVersion": "0.6.0",
+  "adr": "ADR-01",
+  "packageCount": 8,
+  "entryCount": 26,
+  "exportCount": 424,
+  "packages": {
+    "app": {
+      "name": "@xiaobaibaifqy/jingchuanchu-app",
+      "engineDependencies": [
+        "@xiaobaibaifqy/jingchuanchu-assets",
+        "@xiaobaibaifqy/jingchuanchu-browser",
+        "@xiaobaibaifqy/jingchuanchu-core",
+        "@xiaobaibaifqy/jingchuanchu-ecs",
+        "@xiaobaibaifqy/jingchuanchu-input",
+        "@xiaobaibaifqy/jingchuanchu-renderer-2d"
+      ],
+      "exports": {
+        ".": [
+          {
+            "name": "ApplicationContext",
+            "kind": "type"
+          },
+          {
+            "name": "bootstrapGame",
+            "kind": "function"
+          },
+          {
+            "name": "CommandRegistry",
+            "kind": "type"
+          },
+          {
+            "name": "CommandSender",
+            "kind": "type"
+          },
+          {
+            "name": "defineGame",
+            "kind": "function"
+          },
+          {
+            "name": "defineInput",
+            "kind": "function"
+          },
+          {
+            "name": "defineScene",
+            "kind": "function"
+          },
+          {
+            "name": "defineView",
+            "kind": "function"
+          },
+          {
+            "name": "GameApplication",
+            "kind": "type"
+          },
+          {
+            "name": "GameDefinition",
+            "kind": "type"
+          },
+          {
+            "name": "GameSceneContext",
+            "kind": "type"
+          },
+          {
+            "name": "InputDefinition",
+            "kind": "type"
+          },
+          {
+            "name": "mountGame",
+            "kind": "function"
+          },
+          {
+            "name": "mountView",
+            "kind": "function"
+          },
+          {
+            "name": "ReadonlyData",
+            "kind": "type"
+          },
+          {
+            "name": "SceneDefinition",
+            "kind": "type"
+          },
+          {
+            "name": "StateReader",
+            "kind": "type"
+          },
+          {
+            "name": "StateStore",
+            "kind": "class",
+            "members": []
+          },
+          {
+            "name": "ViewContext",
+            "kind": "type"
+          },
+          {
+            "name": "ViewDefinition",
+            "kind": "type"
+          },
+          {
+            "name": "ViewError",
+            "kind": "class",
+            "members": []
+          },
+          {
+            "name": "ViewInput",
+            "kind": "type"
+          },
+          {
+            "name": "viewInputs",
+            "kind": "function"
+          },
+          {
+            "name": "ViewInstance",
+            "kind": "type"
+          },
+          {
+            "name": "ViewReadContext",
+            "kind": "type"
+          }
+        ],
+        "./application": [
+          {
+            "name": "AccessDecision",
+            "kind": "type"
+          },
+          {
+            "name": "AccessError",
+            "kind": "class",
+            "members": []
+          },
+          {
+            "name": "AccessGuardOptions",
+            "kind": "type"
+          },
+          {
+            "name": "AccessPolicy",
+            "kind": "type"
+          },
+          {
+            "name": "AccessReturnOptions",
+            "kind": "type"
+          },
+          {
+            "name": "AccessService",
+            "kind": "class",
+            "members": []
+          },
+          {
+            "name": "ActionDefinitions",
+            "kind": "type"
+          },
+          {
+            "name": "ActionEntries",
+            "kind": "type"
+          },
+          {
+            "name": "ActionEntry",
+            "kind": "type"
+          },
+          {
+            "name": "ActionError",
+            "kind": "class",
+            "members": []
+          },
+          {
+            "name": "Actions",
+            "kind": "type"
+          },
+          {
+            "name": "ActionSnapshot",
+            "kind": "type"
+          },
+          {
+            "name": "ApplicationAssetOptions",
+            "kind": "type"
+          },
+          {
+            "name": "ApplicationAudioOptions",
+            "kind": "type"
+          },
+          {
+            "name": "ApplicationDebugOptions",
+            "kind": "type"
+          },
+          {
+            "name": "ApplicationDefinition",
+            "kind": "type"
+          },
+          {
+            "name": "ApplicationError",
+            "kind": "class",
+            "members": []
+          },
+          {
+            "name": "ApplicationInstance",
+            "kind": "type"
+          },
+          {
+            "name": "ApplicationOptions",
+            "kind": "type"
+          },
+          {
+            "name": "ApplicationRouterContext",
+            "kind": "type"
+          },
+          {
+            "name": "ApplicationRouterOptions",
+            "kind": "type"
+          },
+          {
+            "name": "ApplicationStatus",
+            "kind": "type"
+          },
+          {
+            "name": "AssetAtlas",
+            "kind": "type"
+          },
+          {
+            "name": "AssetContext",
+            "kind": "type"
+          },
+          {
+            "name": "AssetEntries",
+            "kind": "type"
+          },
+          {
+            "name": "AssetEntry",
+            "kind": "type"
+          },
+          {
+            "name": "AssetError",
+            "kind": "class",
+            "members": []
+          },
+          {
+            "name": "AssetGroup",
+            "kind": "type"
+          },
+          {
+            "name": "AssetGroupLease",
+            "kind": "type"
+          },
+          {
+            "name": "AssetGroupProgress",
+            "kind": "type"
+          },
+          {
+            "name": "AssetImage",
+            "kind": "type"
+          },
+          {
+            "name": "AssetLoadOptions",
+            "kind": "type"
+          },
+          {
+            "name": "AssetTransport",
+            "kind": "type"
+          },
+          {
+            "name": "AssetValue",
+            "kind": "type"
+          },
+          {
+            "name": "AtlasAssetEntry",
+            "kind": "type"
+          },
+          {
+            "name": "AtlasFrame",
+            "kind": "type"
+          },
+          {
+            "name": "AtlasFrames",
+            "kind": "type"
+          },
+          {
+            "name": "AudioAssetEntry",
+            "kind": "type"
+          },
+          {
+            "name": "AudioChannel",
+            "kind": "type"
+          },
+          {
+            "name": "AudioControls",
+            "kind": "type"
+          },
+          {
+            "name": "AudioDriver",
+            "kind": "type"
+          },
+          {
+            "name": "AudioError",
+            "kind": "class",
+            "members": []
+          },
+          {
+            "name": "AudioGroup",
+            "kind": "type"
+          },
+          {
+            "name": "AudioKey",
+            "kind": "type"
+          },
+          {
+            "name": "AudioPlayback",
+            "kind": "type"
+          },
+          {
+            "name": "AudioPlaybackOptions",
+            "kind": "type"
+          },
+          {
+            "name": "AudioPlaybackState",
+            "kind": "type"
+          },
+          {
+            "name": "AudioPlayResult",
+            "kind": "type"
+          },
+          {
+            "name": "AudioPreferences",
+            "kind": "type"
+          },
+          {
+            "name": "AudioState",
+            "kind": "type"
+          },
+          {
+            "name": "AudioUnlockResult",
+            "kind": "type"
+          },
+          {
+            "name": "AudioVoice",
+            "kind": "type"
+          },
+          {
+            "name": "AuthError",
+            "kind": "class",
+            "members": []
+          },
+          {
+            "name": "AuthIdentity",
+            "kind": "type"
+          },
+          {
+            "name": "AuthLogoutResult",
+            "kind": "type"
+          },
+          {
+            "name": "AuthProvider",
+            "kind": "type"
+          },
+          {
+            "name": "AuthResult",
+            "kind": "type"
+          },
+          {
+            "name": "AuthService",
+            "kind": "class",
+            "members": []
+          },
+          {
+            "name": "AuthSession",
+            "kind": "type"
+          },
+          {
+            "name": "AuthUser",
+            "kind": "type"
+          },
+          {
+            "name": "AxisAction",
+            "kind": "type"
+          },
+          {
+            "name": "batch",
+            "kind": "function"
+          },
+          {
+            "name": "bindAccessRouter",
+            "kind": "function"
+          },
+          {
+            "name": "bootstrapApplication",
+            "kind": "function"
+          },
+          {
+            "name": "BrowserHistoryHost",
+            "kind": "type"
+          },
+          {
+            "name": "ButtonAction",
+            "kind": "type"
+          },
+          {
+            "name": "ButtonSnapshot",
+            "kind": "type"
+          },
+          {
+            "name": "CanvasHostError",
+            "kind": "class",
+            "members": []
+          },
+          {
+            "name": "CanvasRuntimeRenderer",
+            "kind": "type"
+          },
+          {
+            "name": "ComponentContext",
+            "kind": "type"
+          },
+          {
+            "name": "ComponentDefinition",
+            "kind": "type"
+          },
+          {
+            "name": "ComponentError",
+            "kind": "class",
+            "members": []
+          },
+          {
+            "name": "ComponentHookContext",
+            "kind": "type"
+          },
+          {
+            "name": "ComponentInstance",
+            "kind": "type"
+          },
+          {
+            "name": "ComponentMountOptions",
+            "kind": "type"
+          },
+          {
+            "name": "ComponentOptions",
+            "kind": "type"
+          },
+          {
+            "name": "ComponentReference",
+            "kind": "type"
+          },
+          {
+            "name": "computed",
+            "kind": "function"
+          },
+          {
+            "name": "ConvertedModel",
+            "kind": "type"
+          },
+          {
+            "name": "createAccessGuard",
+            "kind": "function"
+          },
+          {
+            "name": "createActions",
+            "kind": "function"
+          },
+          {
+            "name": "createBrowserHistoryDriver",
+            "kind": "function"
+          },
+          {
+            "name": "createGameClock",
+            "kind": "function"
+          },
+          {
+            "name": "createLocalStorageAdapter",
+            "kind": "function"
+          },
+          {
+            "name": "createMemoryHistoryDriver",
+            "kind": "function"
+          },
+          {
+            "name": "createPerfPanel",
+            "kind": "function"
+          },
+          {
+            "name": "createRouteMatcher",
+            "kind": "function"
+          },
+          {
+            "name": "createRouter",
+            "kind": "function"
+          },
+          {
+            "name": "createViewport",
+            "kind": "function"
+          },
+          {
+            "name": "DecodedAudio",
+            "kind": "type"
+          },
+          {
+            "name": "defineActions",
+            "kind": "function"
+          },
+          {
+            "name": "defineApplication",
+            "kind": "function"
+          },
+          {
+            "name": "defineAssetGroup",
+            "kind": "function"
+          },
+          {
+            "name": "defineComponent",
+            "kind": "function"
+          },
+          {
+            "name": "defineGameScene",
+            "kind": "function"
+          },
+          {
+            "name": "definePage",
+            "kind": "function"
+          },
+          {
+            "name": "defineRoutes",
+            "kind": "function"
+          },
+          {
+            "name": "defineSave",
+            "kind": "function"
+          },
+          {
+            "name": "defineService",
+            "kind": "function"
+          },
+          {
+            "name": "defineStore",
+            "kind": "function"
+          },
+          {
+            "name": "defineTheme",
+            "kind": "function"
+          },
+          {
+            "name": "effect",
+            "kind": "function"
+          },
+          {
+            "name": "EffectOptions",
+            "kind": "type"
+          },
+          {
+            "name": "extendTheme",
+            "kind": "function"
+          },
+          {
+            "name": "GameCanvas",
+            "kind": "value"
+          },
+          {
+            "name": "GameCanvasHandle",
+            "kind": "type"
+          },
+          {
+            "name": "GameCanvasOptions",
+            "kind": "type"
+          },
+          {
+            "name": "GameCanvasScene",
+            "kind": "type"
+          },
+          {
+            "name": "GameCanvasStatus",
+            "kind": "type"
+          },
+          {
+            "name": "GameClock",
+            "kind": "type"
+          },
+          {
+            "name": "GameClockError",
+            "kind": "class",
+            "members": []
+          },
+          {
+            "name": "GamePoint",
+            "kind": "type"
+          },
+          {
+            "name": "GameSceneAccess",
+            "kind": "type"
+          },
+          {
+            "name": "GameSceneContext",
+            "kind": "type"
+          },
+          {
+            "name": "GameSceneControls",
+            "kind": "type"
+          },
+          {
+            "name": "GameSceneDefinition",
+            "kind": "type"
+          },
+          {
+            "name": "GameSceneError",
+            "kind": "class",
+            "members": []
+          },
+          {
+            "name": "GameSceneOptions",
+            "kind": "type"
+          },
+          {
+            "name": "GameTimer",
+            "kind": "type"
+          },
+          {
+            "name": "GameTimerStatus",
+            "kind": "type"
+          },
+          {
+            "name": "GuardResult",
+            "kind": "type"
+          },
+          {
+            "name": "HistoryDriver",
+            "kind": "type"
+          },
+          {
+            "name": "HistoryEntry",
+            "kind": "type"
+          },
+          {
+            "name": "IdleScheduler",
+            "kind": "type"
+          },
+          {
+            "name": "ImageAssetEntry",
+            "kind": "type"
+          },
+          {
+            "name": "input",
+            "kind": "function"
+          },
+          {
+            "name": "InputDefinition",
+            "kind": "type"
+          },
+          {
+            "name": "JsonAssetEntry",
+            "kind": "type"
+          },
+          {
+            "name": "model",
+            "kind": "function"
+          },
+          {
+            "name": "ModelConversion",
+            "kind": "type"
+          },
+          {
+            "name": "ModelDefinition",
+            "kind": "type"
+          },
+          {
+            "name": "ModelValidation",
+            "kind": "type"
+          },
+          {
+            "name": "mountApplication",
+            "kind": "function"
+          },
+          {
+            "name": "mountComponent",
+            "kind": "function"
+          },
+          {
+            "name": "NamedRouteTarget",
+            "kind": "type"
+          },
+          {
+            "name": "NativeValueModel",
+            "kind": "type"
+          },
+          {
+            "name": "NavigationContext",
+            "kind": "type"
+          },
+          {
+            "name": "NavigationPending",
+            "kind": "type"
+          },
+          {
+            "name": "NavigationResult",
+            "kind": "type"
+          },
+          {
+            "name": "nextTick",
+            "kind": "function"
+          },
+          {
+            "name": "output",
+            "kind": "function"
+          },
+          {
+            "name": "OutputDefinition",
+            "kind": "type"
+          },
+          {
+            "name": "PageDefinition",
+            "kind": "type"
+          },
+          {
+            "name": "PerformanceMetrics",
+            "kind": "type"
+          },
+          {
+            "name": "PerformanceMonitor",
+            "kind": "class",
+            "members": []
+          },
+          {
+            "name": "PerfPanel",
+            "kind": "type"
+          },
+          {
+            "name": "PerfPanelOptions",
+            "kind": "type"
+          },
+          {
+            "name": "PreparedRoutePage",
+            "kind": "type"
+          },
+          {
+            "name": "provideService",
+            "kind": "function"
+          },
+          {
+            "name": "ReadonlyData",
+            "kind": "type"
+          },
+          {
+            "name": "ReadSignal",
+            "kind": "type"
+          },
+          {
+            "name": "resolveAccessReturnTarget",
+            "kind": "function"
+          },
+          {
+            "name": "RouteCandidate",
+            "kind": "type"
+          },
+          {
+            "name": "RouteDefinition",
+            "kind": "type"
+          },
+          {
+            "name": "RouteDiagnostic",
+            "kind": "type"
+          },
+          {
+            "name": "RouteError",
+            "kind": "class",
+            "members": []
+          },
+          {
+            "name": "RouteGuard",
+            "kind": "type"
+          },
+          {
+            "name": "RouteLink",
+            "kind": "value"
+          },
+          {
+            "name": "RouteLocation",
+            "kind": "type"
+          },
+          {
+            "name": "RouteMatch",
+            "kind": "type"
+          },
+          {
+            "name": "RouteMatcher",
+            "kind": "type"
+          },
+          {
+            "name": "RoutePage",
+            "kind": "type"
+          },
+          {
+            "name": "RoutePreloadOptions",
+            "kind": "type"
+          },
+          {
+            "name": "RoutePreloadResult",
+            "kind": "type"
+          },
+          {
+            "name": "RouteQuery",
+            "kind": "type"
+          },
+          {
+            "name": "RouteQueryInput",
+            "kind": "type"
+          },
+          {
+            "name": "Router",
+            "kind": "type"
+          },
+          {
+            "name": "RouteRenderContext",
+            "kind": "type"
+          },
+          {
+            "name": "RouteRenderer",
+            "kind": "type"
+          },
+          {
+            "name": "RouterOutlet",
+            "kind": "value"
+          },
+          {
+            "name": "RouteTarget",
+            "kind": "type"
+          },
+          {
+            "name": "SaveDefinition",
+            "kind": "type"
+          },
+          {
+            "name": "SaveError",
+            "kind": "class",
+            "members": []
+          },
+          {
+            "name": "SaveLoadResult",
+            "kind": "type"
+          },
+          {
+            "name": "SaveNamespace",
+            "kind": "type"
+          },
+          {
+            "name": "SaveOptions",
+            "kind": "type"
+          },
+          {
+            "name": "SaveResetResult",
+            "kind": "type"
+          },
+          {
+            "name": "SaveResult",
+            "kind": "type"
+          },
+          {
+            "name": "SaveService",
+            "kind": "class",
+            "members": []
+          },
+          {
+            "name": "ServiceContext",
+            "kind": "type"
+          },
+          {
+            "name": "ServiceDefinition",
+            "kind": "type"
+          },
+          {
+            "name": "ServiceError",
+            "kind": "class",
+            "members": []
+          },
+          {
+            "name": "ServiceFactory",
+            "kind": "type"
+          },
+          {
+            "name": "ServiceProvider",
+            "kind": "type"
+          },
+          {
+            "name": "signal",
+            "kind": "function"
+          },
+          {
+            "name": "StorageAdapter",
+            "kind": "type"
+          },
+          {
+            "name": "StoreCommitResult",
+            "kind": "type"
+          },
+          {
+            "name": "StoreContext",
+            "kind": "type"
+          },
+          {
+            "name": "StoreDefinition",
+            "kind": "type"
+          },
+          {
+            "name": "StoreError",
+            "kind": "class",
+            "members": []
+          },
+          {
+            "name": "StoreInstance",
+            "kind": "type"
+          },
+          {
+            "name": "StoreTaskContext",
+            "kind": "type"
+          },
+          {
+            "name": "StoreTaskOptions",
+            "kind": "type"
+          },
+          {
+            "name": "StoreTaskResult",
+            "kind": "type"
+          },
+          {
+            "name": "TemplateClass",
+            "kind": "type"
+          },
+          {
+            "name": "TemplateError",
+            "kind": "class",
+            "members": []
+          },
+          {
+            "name": "TemplateField",
+            "kind": "type"
+          },
+          {
+            "name": "TemplateOutput",
+            "kind": "type"
+          },
+          {
+            "name": "TemplateScope",
+            "kind": "type"
+          },
+          {
+            "name": "ThemeAsset",
+            "kind": "type"
+          },
+          {
+            "name": "ThemeAssets",
+            "kind": "type"
+          },
+          {
+            "name": "ThemeAtlasRegion",
+            "kind": "type"
+          },
+          {
+            "name": "ThemeContext",
+            "kind": "type"
+          },
+          {
+            "name": "ThemeDefinition",
+            "kind": "type"
+          },
+          {
+            "name": "ThemeError",
+            "kind": "class",
+            "members": []
+          },
+          {
+            "name": "ThemeImage",
+            "kind": "type"
+          },
+          {
+            "name": "ThemeImageLease",
+            "kind": "type"
+          },
+          {
+            "name": "ThemeLoadOptions",
+            "kind": "type"
+          },
+          {
+            "name": "ThemeOverrides",
+            "kind": "type"
+          },
+          {
+            "name": "ThemeTokens",
+            "kind": "type"
+          },
+          {
+            "name": "TweenEasing",
+            "kind": "type"
+          },
+          {
+            "name": "TweenError",
+            "kind": "class",
+            "members": []
+          },
+          {
+            "name": "TweenHandle",
+            "kind": "type"
+          },
+          {
+            "name": "TweenOptions",
+            "kind": "type"
+          },
+          {
+            "name": "TweenOutput",
+            "kind": "type"
+          },
+          {
+            "name": "TweenStatus",
+            "kind": "type"
+          },
+          {
+            "name": "TweenValue",
+            "kind": "type"
+          },
+          {
+            "name": "Viewport",
+            "kind": "type"
+          },
+          {
+            "name": "ViewportDriver",
+            "kind": "type"
+          },
+          {
+            "name": "ViewportError",
+            "kind": "class",
+            "members": []
+          },
+          {
+            "name": "ViewportLayout",
+            "kind": "type"
+          },
+          {
+            "name": "ViewportMeasurement",
+            "kind": "type"
+          },
+          {
+            "name": "writableModel",
+            "kind": "function"
+          },
+          {
+            "name": "WritableModel",
+            "kind": "type"
+          },
+          {
+            "name": "WritableModelOptions",
+            "kind": "type"
+          },
+          {
+            "name": "WritableSignal",
+            "kind": "type"
+          }
+        ]
+      }
+    },
+    "assets": {
+      "name": "@xiaobaibaifqy/jingchuanchu-assets",
+      "engineDependencies": [
+        "@xiaobaibaifqy/jingchuanchu-core",
+        "@xiaobaibaifqy/jingchuanchu-ecs"
+      ],
+      "exports": {
+        ".": [
+          {
+            "name": "AssetCache",
+            "kind": "class",
+            "members": []
+          },
+          {
+            "name": "AssetStatus",
+            "kind": "type"
+          }
+        ],
+        "./module": [
+          {
+            "name": "assetModule",
+            "kind": "function"
+          },
+          {
+            "name": "AssetModule",
+            "kind": "type"
+          }
+        ]
+      }
+    },
+    "browser": {
+      "name": "@xiaobaibaifqy/jingchuanchu-browser",
+      "engineDependencies": [
+        "@xiaobaibaifqy/jingchuanchu-core"
+      ],
+      "exports": {
+        ".": [
+          {
+            "name": "BrowserDriver",
+            "kind": "type"
+          },
+          {
+            "name": "browserModule",
+            "kind": "function"
+          },
+          {
+            "name": "runBrowser",
+            "kind": "function"
+          }
+        ],
+        "./dom": [
+          {
+            "name": "createKeyedList",
+            "kind": "function"
+          },
+          {
+            "name": "setText",
+            "kind": "function"
+          }
+        ]
+      }
+    },
+    "core": {
+      "name": "@xiaobaibaifqy/jingchuanchu-core",
+      "engineDependencies": [
+        "@xiaobaibaifqy/jingchuanchu-ecs"
+      ],
+      "exports": {
+        ".": [
+          {
+            "name": "Cancellation",
+            "kind": "class",
+            "members": []
+          },
+          {
+            "name": "CancellationSignal",
+            "kind": "type"
+          },
+          {
+            "name": "Cleanup",
+            "kind": "type"
+          },
+          {
+            "name": "Engine",
+            "kind": "class",
+            "members": []
+          },
+          {
+            "name": "EngineEvents",
+            "kind": "type"
+          },
+          {
+            "name": "EngineModule",
+            "kind": "type"
+          },
+          {
+            "name": "EngineStatus",
+            "kind": "type"
+          },
+          {
+            "name": "EventBus",
+            "kind": "class",
+            "members": []
+          },
+          {
+            "name": "Scope",
+            "kind": "class",
+            "members": []
+          },
+          {
+            "name": "System",
+            "kind": "type"
+          },
+          {
+            "name": "SystemError",
+            "kind": "class",
+            "members": []
+          },
+          {
+            "name": "SystemTiming",
+            "kind": "type"
+          },
+          {
+            "name": "UpdateContext",
+            "kind": "type"
+          }
+        ],
+        "./scenes": [
+          {
+            "name": "Scene",
+            "kind": "type"
+          },
+          {
+            "name": "SceneContext",
+            "kind": "type"
+          },
+          {
+            "name": "SceneManager",
+            "kind": "class",
+            "members": []
+          }
+        ]
+      }
+    },
+    "ecs": {
+      "name": "@xiaobaibaifqy/jingchuanchu-ecs",
+      "engineDependencies": [],
+      "exports": {
+        ".": [
+          {
+            "name": "BulkQueryIterator",
+            "kind": "type"
+          },
+          {
+            "name": "component",
+            "kind": "value"
+          },
+          {
+            "name": "Entity",
+            "kind": "type"
+          },
+          {
+            "name": "resource",
+            "kind": "value"
+          },
+          {
+            "name": "Token",
+            "kind": "type"
+          },
+          {
+            "name": "World",
+            "kind": "class",
+            "members": []
+          }
+        ]
+      }
+    },
+    "input": {
+      "name": "@xiaobaibaifqy/jingchuanchu-input",
+      "engineDependencies": [
+        "@xiaobaibaifqy/jingchuanchu-core",
+        "@xiaobaibaifqy/jingchuanchu-ecs"
+      ],
+      "exports": {
+        ".": [
+          {
+            "name": "bindPointer",
+            "kind": "function"
+          },
+          {
+            "name": "KeyboardInput",
+            "kind": "class",
+            "members": []
+          },
+          {
+            "name": "PointerCancelReason",
+            "kind": "type"
+          },
+          {
+            "name": "PointerHandlers",
+            "kind": "type"
+          }
+        ],
+        "./gamepad": [
+          {
+            "name": "createGamepadInput",
+            "kind": "function"
+          },
+          {
+            "name": "GamepadAxisState",
+            "kind": "type"
+          },
+          {
+            "name": "GamepadButtonState",
+            "kind": "type"
+          },
+          {
+            "name": "GamepadInput",
+            "kind": "class",
+            "members": []
+          },
+          {
+            "name": "GamepadInputOptions",
+            "kind": "type"
+          },
+          {
+            "name": "GamepadSnapshot",
+            "kind": "type"
+          },
+          {
+            "name": "StandardGamepadButton",
+            "kind": "value"
+          },
+          {
+            "name": "StandardGamepadButtonCode",
+            "kind": "type"
+          }
+        ],
+        "./module": [
+          {
+            "name": "Keyboard",
+            "kind": "value"
+          },
+          {
+            "name": "keyboardModule",
+            "kind": "function"
+          },
+          {
+            "name": "pointerModule",
+            "kind": "function"
+          }
+        ],
+        "./multitouch": [
+          {
+            "name": "bindMultiTouch",
+            "kind": "function"
+          },
+          {
+            "name": "computeVirtualStick",
+            "kind": "function"
+          },
+          {
+            "name": "MultiTouchCancelReason",
+            "kind": "type"
+          },
+          {
+            "name": "MultiTouchController",
+            "kind": "type"
+          },
+          {
+            "name": "MultiTouchHandlers",
+            "kind": "type"
+          },
+          {
+            "name": "TouchPoint",
+            "kind": "type"
+          },
+          {
+            "name": "VirtualStickState",
+            "kind": "type"
+          }
+        ]
+      }
+    },
+    "renderer-2d": {
+      "name": "@xiaobaibaifqy/jingchuanchu-renderer-2d",
+      "engineDependencies": [
+        "@xiaobaibaifqy/jingchuanchu-core",
+        "@xiaobaibaifqy/jingchuanchu-ecs"
+      ],
+      "exports": {
+        ".": [
+          {
+            "name": "ActiveCamera2D",
+            "kind": "value"
+          },
+          {
+            "name": "BlendMode",
+            "kind": "type"
+          },
+          {
+            "name": "Camera2D",
+            "kind": "class",
+            "members": []
+          },
+          {
+            "name": "Canvas2D",
+            "kind": "class",
+            "members": []
+          },
+          {
+            "name": "Point",
+            "kind": "type"
+          },
+          {
+            "name": "Position2D",
+            "kind": "value"
+          },
+          {
+            "name": "Shape2D",
+            "kind": "value"
+          },
+          {
+            "name": "Sprite",
+            "kind": "type"
+          },
+          {
+            "name": "Sprite2D",
+            "kind": "value"
+          },
+          {
+            "name": "Stroke",
+            "kind": "type"
+          },
+          {
+            "name": "Transform2D",
+            "kind": "value"
+          },
+          {
+            "name": "TransformFrameCache",
+            "kind": "class",
+            "members": []
+          }
+        ],
+        "./animation": [
+          {
+            "name": "AnimationCallbacks",
+            "kind": "type"
+          },
+          {
+            "name": "AnimationClip",
+            "kind": "type"
+          },
+          {
+            "name": "AnimationCompleteEvent",
+            "kind": "type"
+          },
+          {
+            "name": "AnimationStepEvent",
+            "kind": "type"
+          },
+          {
+            "name": "createSpriteAnimator",
+            "kind": "function"
+          },
+          {
+            "name": "CreateSpriteAnimatorOptions",
+            "kind": "type"
+          },
+          {
+            "name": "getCurrentAnimationFrame",
+            "kind": "function"
+          },
+          {
+            "name": "playAnimation",
+            "kind": "function"
+          },
+          {
+            "name": "PlayAnimationOptions",
+            "kind": "type"
+          },
+          {
+            "name": "spriteAnimationModule",
+            "kind": "function"
+          },
+          {
+            "name": "SpriteAnimationModuleOptions",
+            "kind": "type"
+          },
+          {
+            "name": "SpriteAnimator",
+            "kind": "type"
+          },
+          {
+            "name": "SpriteAnimator2D",
+            "kind": "value"
+          },
+          {
+            "name": "stepSpriteAnimations",
+            "kind": "function"
+          }
+        ],
+        "./bitmap-text": [
+          {
+            "name": "BitmapFont",
+            "kind": "type"
+          },
+          {
+            "name": "BitmapGlyph",
+            "kind": "type"
+          },
+          {
+            "name": "BitmapTextLayoutResult",
+            "kind": "type"
+          },
+          {
+            "name": "BitmapTextOptions",
+            "kind": "type"
+          },
+          {
+            "name": "BitmapTextPool",
+            "kind": "class",
+            "members": []
+          },
+          {
+            "name": "createGridBitmapFont",
+            "kind": "function"
+          },
+          {
+            "name": "GridBitmapFontOptions",
+            "kind": "type"
+          },
+          {
+            "name": "measureText",
+            "kind": "function"
+          },
+          {
+            "name": "MeasureTextOptions",
+            "kind": "type"
+          },
+          {
+            "name": "TextMetrics",
+            "kind": "type"
+          }
+        ],
+        "./collision": [
+          {
+            "name": "Collider",
+            "kind": "type"
+          },
+          {
+            "name": "Collider2D",
+            "kind": "value"
+          },
+          {
+            "name": "collisionModule",
+            "kind": "function"
+          },
+          {
+            "name": "CollisionPair",
+            "kind": "type"
+          },
+          {
+            "name": "detectCollisions",
+            "kind": "function"
+          },
+          {
+            "name": "queryCircle",
+            "kind": "function"
+          },
+          {
+            "name": "queryPoint",
+            "kind": "function"
+          },
+          {
+            "name": "queryRect",
+            "kind": "function"
+          },
+          {
+            "name": "SpatialQueryOptions",
+            "kind": "type"
+          }
+        ],
+        "./features": [
+          {
+            "name": "ActiveCamera2D",
+            "kind": "value"
+          },
+          {
+            "name": "Animation",
+            "kind": "type"
+          },
+          {
+            "name": "Animation2D",
+            "kind": "value"
+          },
+          {
+            "name": "animationModule",
+            "kind": "function"
+          },
+          {
+            "name": "BlendMode",
+            "kind": "type"
+          },
+          {
+            "name": "Camera2D",
+            "kind": "class",
+            "members": []
+          },
+          {
+            "name": "createTransformResolver",
+            "kind": "function"
+          },
+          {
+            "name": "identity",
+            "kind": "value"
+          },
+          {
+            "name": "inverse",
+            "kind": "function"
+          },
+          {
+            "name": "Matrix2D",
+            "kind": "type"
+          },
+          {
+            "name": "multiply",
+            "kind": "function"
+          },
+          {
+            "name": "Sprite",
+            "kind": "type"
+          },
+          {
+            "name": "Sprite2D",
+            "kind": "value"
+          },
+          {
+            "name": "SpriteFrame",
+            "kind": "type"
+          },
+          {
+            "name": "Transform",
+            "kind": "type"
+          },
+          {
+            "name": "Transform2D",
+            "kind": "value"
+          },
+          {
+            "name": "TransformFrameCache",
+            "kind": "class",
+            "members": []
+          },
+          {
+            "name": "transformPoint",
+            "kind": "function"
+          }
+        ],
+        "./module": [
+          {
+            "name": "canvas2DModule",
+            "kind": "function"
+          },
+          {
+            "name": "Renderer2D",
+            "kind": "value"
+          }
+        ],
+        "./physics": [
+          {
+            "name": "CollisionContact",
+            "kind": "type"
+          },
+          {
+            "name": "detectCollisionContacts",
+            "kind": "function"
+          },
+          {
+            "name": "moveAndSlide",
+            "kind": "function"
+          },
+          {
+            "name": "MoveAndSlideOptions",
+            "kind": "type"
+          },
+          {
+            "name": "MoveAndSlideResult",
+            "kind": "type"
+          },
+          {
+            "name": "raycast2D",
+            "kind": "function"
+          },
+          {
+            "name": "RaycastHit",
+            "kind": "type"
+          },
+          {
+            "name": "RaycastOptions",
+            "kind": "type"
+          }
+        ],
+        "./tilemap": [
+          {
+            "name": "TileCoord",
+            "kind": "type"
+          },
+          {
+            "name": "TileLayerData",
+            "kind": "type"
+          },
+          {
+            "name": "Tilemap2D",
+            "kind": "class",
+            "members": []
+          },
+          {
+            "name": "TilemapCollisionResult",
+            "kind": "type"
+          },
+          {
+            "name": "TilemapConfig",
+            "kind": "type"
+          },
+          {
+            "name": "TilemapRenderer",
+            "kind": "class",
+            "members": []
+          },
+          {
+            "name": "TilemapViewport",
+            "kind": "type"
+          },
+          {
+            "name": "TilesetConfig",
+            "kind": "type"
+          },
+          {
+            "name": "WorldPoint",
+            "kind": "type"
+          }
+        ],
+        "./webgl2": [
+          {
+            "name": "createWebGL2Renderer",
+            "kind": "function"
+          },
+          {
+            "name": "WebGL2Renderer",
+            "kind": "type"
+          },
+          {
+            "name": "WebGL2RendererOptions",
+            "kind": "type"
+          }
+        ],
+        "./webgpu": [
+          {
+            "name": "createWebGPURenderer",
+            "kind": "function"
+          },
+          {
+            "name": "PreferredBackendKind",
+            "kind": "type"
+          },
+          {
+            "name": "PreferredRendererDiagnostics",
+            "kind": "type"
+          },
+          {
+            "name": "PreferredRendererFactory",
+            "kind": "type"
+          },
+          {
+            "name": "preparePreferredRendererFactory",
+            "kind": "function"
+          },
+          {
+            "name": "PreparePreferredRendererOptions",
+            "kind": "type"
+          },
+          {
+            "name": "requestWebGPUDevice",
+            "kind": "function"
+          },
+          {
+            "name": "RequestWebGPUDeviceOptions",
+            "kind": "type"
+          },
+          {
+            "name": "WebGPUAdapterLike",
+            "kind": "type"
+          },
+          {
+            "name": "WebGPUBindGroupLayoutLike",
+            "kind": "type"
+          },
+          {
+            "name": "WebGPUBindGroupLike",
+            "kind": "type"
+          },
+          {
+            "name": "WebGPUBufferLike",
+            "kind": "type"
+          },
+          {
+            "name": "WebGPUCanvasContextLike",
+            "kind": "type"
+          },
+          {
+            "name": "WebGPUCommandBufferLike",
+            "kind": "type"
+          },
+          {
+            "name": "WebGPUCommandEncoderLike",
+            "kind": "type"
+          },
+          {
+            "name": "WebGPUDeviceBundle",
+            "kind": "type"
+          },
+          {
+            "name": "WebGPUDeviceLike",
+            "kind": "type"
+          },
+          {
+            "name": "WebGPUDeviceLostInfoLike",
+            "kind": "type"
+          },
+          {
+            "name": "WebGPUPipelineLayoutLike",
+            "kind": "type"
+          },
+          {
+            "name": "WebGPUProviderLike",
+            "kind": "type"
+          },
+          {
+            "name": "WebGPUQueueLike",
+            "kind": "type"
+          },
+          {
+            "name": "WebGPURenderer",
+            "kind": "type"
+          },
+          {
+            "name": "WebGPURendererOptions",
+            "kind": "type"
+          },
+          {
+            "name": "WebGPURenderPassEncoderLike",
+            "kind": "type"
+          },
+          {
+            "name": "WebGPURenderPipelineLike",
+            "kind": "type"
+          },
+          {
+            "name": "WebGPUSamplerLike",
+            "kind": "type"
+          },
+          {
+            "name": "WebGPUShaderModuleLike",
+            "kind": "type"
+          },
+          {
+            "name": "WebGPUTextureLike",
+            "kind": "type"
+          },
+          {
+            "name": "WebGPUTextureViewLike",
+            "kind": "type"
+          }
+        ]
+      }
+    },
+    "tooling": {
+      "name": "@xiaobaibaifqy/jingchuanchu-tooling",
+      "engineDependencies": [],
+      "exports": {
+        ".": [
+          {
+            "name": "default",
+            "kind": "function"
+          },
+          {
+            "name": "jingchuanchu",
+            "kind": "function"
+          }
+        ],
+        "./project": [
+          {
+            "name": "checkApplicationProject",
+            "kind": "function"
+          },
+          {
+            "name": "loadProjectConfig",
+            "kind": "function"
+          }
+        ],
+        "./vite": [
+          {
+            "name": "default",
+            "kind": "function"
+          },
+          {
+            "name": "jingchuanchu",
+            "kind": "function"
+          }
+        ]
+      }
+    }
+  }
+}

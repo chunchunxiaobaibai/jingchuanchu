@@ -267,3 +267,56 @@ test('asynchronous transport cleanup errors preserve resource source and do not 
   await settle();
   assert.equal(released, 1);
 });
+
+test('startKey loads only the requested entry, distinguishes binary/text/audio by kind, cleans up optional/observer failures, and invalidates on dispose', async () => {
+  const calls: string[] = [];
+  const released: string[] = [];
+  const loader = new AssetLoader({
+    async load(entry) {
+      calls.push(`${entry.kind}:${entry.url}`);
+      if (entry.url === '/missing.txt') throw new Error('missing');
+      if (entry.kind === 'text') return 'ok';
+      return new ArrayBuffer(4);
+    },
+    release(entry) {
+      released.push(`${entry.kind}:${entry.url}`);
+    },
+  });
+  const group = defineAssetGroup({
+    name: 'single',
+    entries: {
+      audio: { kind: 'audio', url: '/shared' },
+      binary: { kind: 'binary', url: '/shared' },
+      text: { kind: 'text', url: '/shared' },
+      optional: { kind: 'text', url: '/missing.txt', optional: true },
+    },
+  });
+  const binary = loader.startKey(group, 'binary');
+  const text = loader.startKey(group, 'text');
+  const binaryLease = await binary.ready;
+  const textLease = await text.ready;
+  assert.ok(binaryLease.value instanceof ArrayBuffer);
+  assert.equal(textLease.value, 'ok');
+  assert.deepEqual(calls, ['binary:/shared', 'text:/shared']);
+  const optionalLease = await loader.startKey(group, 'optional').ready;
+  assert.equal(optionalLease.value, undefined);
+  optionalLease.release();
+  const brokenObserver = loader.startKey(group, 'audio', {
+    onProgress() {
+      throw new Error('observer boom');
+    },
+  });
+  await assert.rejects(
+    brokenObserver.ready,
+    (error) => error instanceof AssetError && error.operation === 'progress',
+  );
+  assert.equal(calls.includes('audio:/shared'), false);
+  const audioLease = await loader.startKey(group, 'audio').ready;
+  assert.ok(audioLease.value instanceof ArrayBuffer);
+  loader.dispose();
+  await settle();
+  assert.throws(() => binaryLease.value, /released/);
+  assert.throws(() => textLease.value, /released/);
+  assert.throws(() => audioLease.value, /released/);
+  assert.deepEqual(released.sort(), ['audio:/shared', 'binary:/shared', 'text:/shared']);
+});

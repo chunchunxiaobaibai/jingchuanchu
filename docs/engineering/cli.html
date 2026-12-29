@@ -18,7 +18,7 @@
       <a class="brand" href="../index.html"
         ><img src="../assets/logo.svg" alt="" width="30" height="30" /><span
           >镜川初<small>JINGCHUANCHU</small></span
-        ><span class="version">0.6.0</span></a
+        ><span class="version">0.7.0</span></a
       ><button class="search-trigger" type="button" data-open-search>
         <span aria-hidden="true">⌕</span> 搜索文档 <kbd>Ctrl K</kbd>
       </button>
@@ -58,8 +58,7 @@
           <a href="../guide/gameplay.html">场景与游戏循环</a
           ><a href="../guide/ecs.html">ECS 与游戏循环</a
           ><a href="../guide/rendering.html">渲染、碰撞与引擎能力</a
-          ><a href="../guide/engine-modules.html">自定义模块</a
-          ><a href="../guide/networking.html">联网接入</a>
+          ><a href="../guide/engine-modules.html">自定义模块</a>
         </section>
         <section>
           <h2>工具与工程</h2>
@@ -131,10 +130,7 @@
                 </tr>
                 <tr>
                   <td><code>--preset</code></td>
-                  <td>
-                    core / singleplayer / client / server。网页游戏从 singleplayer 开始；client
-                    增加网络依赖但不会自动连接。
-                  </td>
+                  <td>core / singleplayer。网页游戏从 singleplayer 开始。</td>
                 </tr>
                 <tr>
                   <td><code>--style</code></td>
@@ -148,7 +144,7 @@
             </table>
           </div>
           <p>
-            CLI 不自动安装依赖或启动服务。创建后进入项目执行 <code>npm install</code>。core/server
+            CLI 不自动安装依赖或启动服务。创建后进入项目执行 <code>npm install</code>。core
             不生成网页 UI。当前默认浏览器 profile 为 application。
           </p>
           <h2 id="generate">生成业务文件 · generate</h2>
@@ -199,13 +195,14 @@ npm run generate -- theme forest --extends default</code></pre>
             单次覆盖。已有同名业务、等价路由、不可静态修改的路由表或越界路径会报错；请修正冲突或按诊断手动接入。
           </p>
           <h2 id="add">安装能力 · add</h2>
-          <pre><code>npm exec -- jingchuanchu add --modules assets,net --bundle /path/to/bundle
+          <pre><code>npm exec -- jingchuanchu add --modules assets,input --bundle /path/to/bundle
 npm install
 npm run check</code></pre>
           <p>
             <code>--modules</code> 和 <code>--all</code> 二选一；<code>--all</code>
-            也包含服务端包。安装器校验摘要、解析内部依赖闭包、将 tgz 保存到 vendor 并写相对 file
-            依赖，tooling 放 devDependencies。它不自动安装或更新锁文件；同名不同字节文件会拒绝覆盖。
+            会安装全部 8 个工作区包。安装器校验摘要、解析内部依赖闭包、将 tgz 保存到 vendor 并写相对
+            file 依赖，tooling 放
+            devDependencies。它不自动安装或更新锁文件；同名不同字节文件会拒绝覆盖。
           </p>
           <h2 id="check">检查项目 · check</h2>
           <pre><code>jingchuanchu check
@@ -248,13 +245,14 @@ export default defineConfig({
           </p>
         </article>
         <nav class="page-turn" aria-label="相邻章节">
-          <a href="../guide/networking.html"><small>← 上一篇</small><strong>联网接入</strong></a
+          <a href="../guide/engine-modules.html"
+            ><small>← 上一篇</small><strong>自定义模块</strong></a
           ><a href="../engineering/project-structure.html"
             ><small>下一篇 →</small><strong>目录与文件归属</strong></a
           >
         </nav>
         <footer class="page-footer">
-          <span>镜川初 · Jingchuanchu Engine</span><span>MIT License · 0.6.0</span>
+          <span>镜川初 · Jingchuanchu Engine</span><span>MIT License · 0.7.0</span>
         </footer>
       </main>
       <aside class="outline" aria-label="本页目录">

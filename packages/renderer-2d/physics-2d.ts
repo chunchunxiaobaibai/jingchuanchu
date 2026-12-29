@@ -1,24 +1,50 @@
 import type { Entity, World } from '@xiaobaibaifqy/jingchuanchu-ecs';
-import { Collider2D } from './collision.js';
 import { Position2D, type Point } from './components.js';
 import {
   createTransformResolver,
   inverse,
   Transform2D,
+  TransformFrameCache,
   type Matrix2D,
-  type TransformFrameCache,
 } from './features.js';
+import {
+  buildWorldColliderShape,
+  Collider2D,
+  computeShapeContact,
+  getWorldSpatialIndex,
+  sameEntity,
+  SpatialIndex2D,
+  type CollisionContact,
+  type ContactMode,
+  type RaycastHit,
+  type SpatialBroadphaseMode,
+  type SpatialIndexOptions,
+  type SpatialIndexStats,
+  type WorldColliderKind,
+  type WorldColliderShape,
+} from './spatial-index.js';
 
-export interface CollisionContact {
-  readonly a: Entity;
-  readonly b: Entity;
-  /** Unit normal pointing from b toward a. */
-  readonly normalX: number;
-  readonly normalY: number;
-  readonly penetration: number;
-  /** Minimum translation vector to separate a out of b: (normalX * penetration, normalY * penetration). */
-  readonly mtvX: number;
-  readonly mtvY: number;
+export {
+  getWorldSpatialIndex,
+  SpatialIndex2D,
+  type CollisionContact,
+  type ContactMode,
+  type RaycastHit,
+  type SpatialBroadphaseMode,
+  type SpatialIndexOptions,
+  type SpatialIndexStats,
+  type WorldColliderKind,
+  type WorldColliderShape,
+};
+
+export interface DetectCollisionContactsOptions {
+  readonly cache?: TransformFrameCache;
+  /** Contact inclusion semantics. Default: 'penetrating' (0.6.0 compatible). */
+  readonly contactMode?: ContactMode;
+  /** Optional shared SpatialIndex2D instance (defaults to the per-World shared index). */
+  readonly spatialIndex?: SpatialIndex2D;
+  /** Set false when the caller already synced `spatialIndex` for the current state. Default: true. */
+  readonly autoSync?: boolean;
 }
 
 export interface MoveAndSlideOptions {
@@ -26,6 +52,10 @@ export interface MoveAndSlideOptions {
   readonly oneWayMask?: number;
   readonly maxIterations?: number;
   readonly cache?: TransformFrameCache;
+  /** Optional shared SpatialIndex2D instance (defaults to the per-World shared index). */
+  readonly spatialIndex?: SpatialIndex2D;
+  /** Set false when the caller already synced `spatialIndex` for the current state. Default: true. */
+  readonly autoSync?: boolean;
 }
 
 export interface MoveAndSlideResult {
@@ -40,641 +70,469 @@ export interface MoveAndSlideResult {
   readonly contacts: readonly CollisionContact[];
 }
 
-export interface RaycastHit {
-  readonly entity: Entity;
-  readonly distance: number;
-  readonly pointX: number;
-  readonly pointY: number;
-  readonly normalX: number;
-  readonly normalY: number;
-}
-
 export interface RaycastOptions {
   readonly mask?: number;
   readonly ignore?: Entity;
   readonly all?: boolean;
   readonly cache?: TransformFrameCache;
+  /** Optional shared SpatialIndex2D instance (defaults to the per-World shared index). */
+  readonly spatialIndex?: SpatialIndex2D;
+  /** Set false when the caller already synced `spatialIndex` for the current state. Default: true. */
+  readonly autoSync?: boolean;
 }
 
-interface Bounds {
-  entity: Entity;
+const EPS = 1e-12;
+const TOUCH_EPS = 1e-11;
+const RESOLVE_EPS = 1e-10;
+const ONE_WAY_EPSILON = 1e-3;
+const SWEEP_PERP_EPSILON = 1e-9;
+
+// moveAndSlide 为纯同步无回调过程，复用模块级临时缓冲区可避免每帧数十次高频调用产生 GC 压力。
+const scratchRawCandidates: WorldColliderShape[] = [];
+const scratchSolids: WorldColliderShape[] = [];
+const scratchOneWays: WorldColliderShape[] = [];
+const scratchSlideNormalsX: number[] = [];
+const scratchSlideNormalsY: number[] = [];
+
+interface MutableWorldShape {
+  readonly entity: Entity;
+  readonly kind: WorldColliderKind;
   minX: number;
   maxX: number;
   minY: number;
   maxY: number;
   centerX: number;
   centerY: number;
-  radius: number | undefined;
-  group: number;
-  mask: number;
-}
-
-const ONE_WAY_EPSILON = 1e-3;
-const SWEEP_PERP_EPSILON = 1e-9;
-
-function sameEntity(a: Entity, b: Entity): boolean {
-  return (
-    a === b ||
-    (a.worldId === b.worldId && a.index === b.index && a.generation === b.generation)
-  );
-}
-
-function buildBounds(
-  world: World,
-  entity: Entity,
-  resolve: (target: Entity) => readonly [number, number, number, number, number, number],
-): Bounds {
-  const collider = world.require(entity, Collider2D);
-  const matrix = resolve(entity);
-  const offsetX = collider.offsetX ?? 0;
-  const offsetY = collider.offsetY ?? 0;
-  const originX = matrix[0] * offsetX + matrix[2] * offsetY + matrix[4];
-  const originY = matrix[1] * offsetX + matrix[3] * offsetY + matrix[5];
-
-  let radius: number | undefined;
-  let minX: number;
-  let maxX: number;
-  let minY: number;
-  let maxY: number;
-  let centerX: number;
-  let centerY: number;
-
-  if (collider.kind === 'circle') {
-    if (!Number.isFinite(collider.radius) || collider.radius < 0)
-      throw new Error('Invalid collider radius');
-    const a = matrix[0] ** 2 + matrix[1] ** 2;
-    const b = matrix[2] ** 2 + matrix[3] ** 2;
-    const c = matrix[0] * matrix[2] + matrix[1] * matrix[3];
-    radius = collider.radius * Math.sqrt((a + b + Math.sqrt((a - b) ** 2 + 4 * c * c)) / 2);
-    centerX = originX;
-    centerY = originY;
-    minX = centerX - radius;
-    maxX = centerX + radius;
-    minY = centerY - radius;
-    maxY = centerY + radius;
-  } else {
-    if (
-      !Number.isFinite(collider.width) ||
-      collider.width < 0 ||
-      !Number.isFinite(collider.height) ||
-      collider.height < 0
-    )
-      throw new Error('Invalid collider dimensions');
-    const right = offsetX + collider.width;
-    const bottom = offsetY + collider.height;
-    const x1 = matrix[0] * right + matrix[2] * offsetY + matrix[4];
-    const y1 = matrix[1] * right + matrix[3] * offsetY + matrix[5];
-    const x2 = matrix[0] * offsetX + matrix[2] * bottom + matrix[4];
-    const y2 = matrix[1] * offsetX + matrix[3] * bottom + matrix[5];
-    const x3 = matrix[0] * right + matrix[2] * bottom + matrix[4];
-    const y3 = matrix[1] * right + matrix[3] * bottom + matrix[5];
-    minX = Math.min(originX, x1, x2, x3);
-    maxX = Math.max(originX, x1, x2, x3);
-    minY = Math.min(originY, y1, y2, y3);
-    maxY = Math.max(originY, y1, y2, y3);
-    centerX = (minX + maxX) * 0.5;
-    centerY = (minY + maxY) * 0.5;
-  }
-
-  return {
-    entity,
-    minX,
-    maxX,
-    minY,
-    maxY,
-    centerX,
-    centerY,
-    radius,
-    group: collider.group ?? 1,
-    mask: collider.mask ?? -1,
-  };
-}
-
-function collectBounds(world: World, cache?: TransformFrameCache): Bounds[] {
-  const resolve = createTransformResolver(world, cache);
-  const bounds: Bounds[] = [];
-  for (const entity of world.query(Collider2D)) {
-    bounds.push(buildBounds(world, entity, resolve));
-  }
-  return bounds;
-}
-
-/**
- * Computes MTV contact with normal pointing from b toward a.
- * Returns null if the two shapes are separated or only touching with zero penetration.
- */
-function computeContact(a: Bounds, b: Bounds): CollisionContact | null {
-  if (a.radius === undefined && b.radius === undefined) {
-    // rect vs rect (world AABB): compare all 4 directed exit distances so containment separates fully in one step.
-    const pushLeft = a.maxX - b.minX;
-    const pushRight = b.maxX - a.minX;
-    const pushUp = a.maxY - b.minY;
-    const pushDown = b.maxY - a.minY;
-    if (pushLeft <= 0 || pushRight <= 0 || pushUp <= 0 || pushDown <= 0) return null;
-
-    const penX = pushLeft < pushRight ? pushLeft : pushRight;
-    const normalX = pushLeft < pushRight ? -1 : 1;
-    const penY = pushUp < pushDown ? pushUp : pushDown;
-    const normalY = pushUp < pushDown ? -1 : 1;
-
-    if (penX < penY) {
-      return {
-        a: a.entity,
-        b: b.entity,
-        normalX,
-        normalY: 0,
-        penetration: penX,
-        mtvX: normalX * penX,
-        mtvY: 0,
-      };
-    }
-
-    return {
-      a: a.entity,
-      b: b.entity,
-      normalX: 0,
-      normalY,
-      penetration: penY,
-      mtvX: 0,
-      mtvY: normalY * penY,
-    };
-  }
-
-  if (a.radius !== undefined && b.radius !== undefined) {
-    // circle vs circle
-    const dx = a.centerX - b.centerX;
-    const dy = a.centerY - b.centerY;
-    const sumR = a.radius + b.radius;
-    const distSq = dx * dx + dy * dy;
-    if (sumR <= 0 || distSq >= sumR * sumR) return null;
-
-    const dist = Math.sqrt(distSq);
-    if (dist < 1e-9) {
-      // Concentric fallback: push along +X
-      return {
-        a: a.entity,
-        b: b.entity,
-        normalX: 1,
-        normalY: 0,
-        penetration: sumR,
-        mtvX: sumR,
-        mtvY: 0,
-      };
-    }
-
-    const normalX = dx / dist;
-    const normalY = dy / dist;
-    const penetration = sumR - dist;
-    return {
-      a: a.entity,
-      b: b.entity,
-      normalX,
-      normalY,
-      penetration,
-      mtvX: normalX * penetration,
-      mtvY: normalY * penetration,
-    };
-  }
-
-  // rect vs circle: compute normal from rect toward circle, then flip if a is rect
-  const aIsCircle = a.radius !== undefined;
-  const circle = aIsCircle ? a : b;
-  const rect = aIsCircle ? b : a;
-  const r = circle.radius!;
-
-  const closestX = Math.max(rect.minX, Math.min(rect.maxX, circle.centerX));
-  const closestY = Math.max(rect.minY, Math.min(rect.maxY, circle.centerY));
-  const dx = circle.centerX - closestX;
-  const dy = circle.centerY - closestY;
-  const distSq = dx * dx + dy * dy;
-
-  let normalX: number;
-  let normalY: number;
-  let penetration: number;
-
-  if (distSq > 0) {
-    if (distSq >= r * r) return null;
-    const dist = Math.sqrt(distSq);
-    normalX = dx / dist;
-    normalY = dy / dist;
-    penetration = r - dist;
-  } else {
-    // Circle center is inside or on the boundary of the rect; push out via nearest edge.
-    const leftDist = circle.centerX - rect.minX;
-    const rightDist = rect.maxX - circle.centerX;
-    const topDist = circle.centerY - rect.minY;
-    const bottomDist = rect.maxY - circle.centerY;
-    const minDist = Math.min(leftDist, rightDist, topDist, bottomDist);
-    penetration = minDist + r;
-    if (penetration <= 0) return null;
-
-    if (minDist === leftDist) {
-      normalX = -1;
-      normalY = 0;
-    } else if (minDist === rightDist) {
-      normalX = 1;
-      normalY = 0;
-    } else if (minDist === topDist) {
-      normalX = 0;
-      normalY = -1;
-    } else {
-      normalX = 0;
-      normalY = 1;
-    }
-  }
-
-  if (!aIsCircle) {
-    normalX = -normalX;
-    normalY = -normalY;
-  }
-
-  return {
-    a: a.entity,
-    b: b.entity,
-    normalX,
-    normalY,
-    penetration,
-    mtvX: normalX * penetration,
-    mtvY: normalY * penetration,
-  };
-}
-
-/**
- * Detects overlapping collider pairs and computes MTV contacts.
- * Uses 1D sweep-and-prune for <= 64 colliders and 2D spatial hashing for > 64 colliders.
- */
-export function detectCollisionContacts(
-  world: World,
-  cache?: TransformFrameCache,
-): CollisionContact[] {
-  const bounds = collectBounds(world, cache);
-  const count = bounds.length;
-  const contacts: CollisionContact[] = [];
-  if (count <= 1) return contacts;
-
-  const checkPair = (first: Bounds, second: Bounds): void => {
-    if (
-      second.minX >= first.maxX ||
-      first.minX >= second.maxX ||
-      second.minY >= first.maxY ||
-      first.minY >= second.maxY ||
-      !(first.group & second.mask) ||
-      !(second.group & first.mask)
-    )
-      return;
-
-    const a = first.entity.index < second.entity.index ? first : second;
-    const b = first.entity.index < second.entity.index ? second : first;
-    const contact = computeContact(a, b);
-    if (contact) contacts.push(contact);
-  };
-
-  if (count <= 64) {
-    bounds.sort((a, b) => a.minX - b.minX);
-    for (let i = 0; i < count; i++) {
-      const a = bounds[i]!;
-      for (let j = i + 1; j < count; j++) {
-        const b = bounds[j]!;
-        if (b.minX >= a.maxX) break;
-        checkPair(a, b);
-      }
-    }
-    return contacts;
-  }
-
-  let sizeSum = 0;
-  for (let i = 0; i < count; i++) {
-    const b = bounds[i]!;
-    sizeSum += b.maxX - b.minX + (b.maxY - b.minY);
-  }
-  const avgSize = sizeSum / (count * 2);
-  const cellSize = Math.max(16, Math.min(512, Math.ceil(avgSize * 2) || 64));
-  const invCell = 1 / cellSize;
-  const cells = new Map<number, number[]>();
-  const oversized: number[] = [];
-
-  for (let i = 0; i < count; i++) {
-    const b = bounds[i]!;
-    const minCx = Math.floor(b.minX * invCell);
-    const maxCx = Math.floor(b.maxX * invCell);
-    const minCy = Math.floor(b.minY * invCell);
-    const maxCy = Math.floor(b.maxY * invCell);
-    if ((maxCx - minCx + 1) * (maxCy - minCy + 1) > 16) {
-      oversized.push(i);
-      continue;
-    }
-    for (let cx = minCx; cx <= maxCx; cx++) {
-      const rowKey = (cx + 0x200000) * 0x400000;
-      for (let cy = minCy; cy <= maxCy; cy++) {
-        const key = rowKey + (cy + 0x200000);
-        let bucket = cells.get(key);
-        if (!bucket) {
-          bucket = [];
-          cells.set(key, bucket);
-        }
-        bucket.push(i);
-      }
-    }
-  }
-
-  const tested = new Set<number>();
-  const testIndices = (i: number, j: number): void => {
-    const lo = i < j ? i : j;
-    const hi = i < j ? j : i;
-    const pairKey = lo * count + hi;
-    if (tested.has(pairKey)) return;
-    tested.add(pairKey);
-    checkPair(bounds[lo]!, bounds[hi]!);
-  };
-
-  for (const bucket of cells.values()) {
-    for (let a = 0; a < bucket.length; a++) {
-      const i = bucket[a]!;
-      for (let b = a + 1; b < bucket.length; b++) testIndices(i, bucket[b]!);
-    }
-  }
-  for (let a = 0; a < oversized.length; a++) {
-    const i = oversized[a]!;
-    for (let j = 0; j < count; j++) {
-      if (j !== i) testIndices(i, j);
-    }
-  }
-
-  return contacts;
-}
-
-function shiftBounds(bounds: Bounds, dx: number, dy: number): void {
-  bounds.minX += dx;
-  bounds.maxX += dx;
-  bounds.minY += dy;
-  bounds.maxY += dy;
-  bounds.centerX += dx;
-  bounds.centerY += dy;
+  readonly radius: number | undefined;
+  readonly vertices: number[] | undefined;
+  readonly axes: readonly number[] | undefined;
+  readonly slabBounds: number[] | undefined;
+  readonly group: number;
+  readonly mask: number;
+  readonly isStatic: boolean;
 }
 
 interface SweepCandidate {
-  distance: number;
-  travel: number;
-  normalX: number;
-  normalY: number;
-  preOverlap: boolean;
+  readonly t: number;
+  readonly normalX: number;
+  readonly normalY: number;
+  readonly preOverlap: boolean;
 }
 
-function sweepSolidAxis(
-  self: Bounds,
-  obs: Bounds,
-  axis: 'x' | 'y',
-  delta: number,
+function toMutableShape(shape: WorldColliderShape): MutableWorldShape {
+  return {
+    entity: shape.entity,
+    kind: shape.kind,
+    minX: shape.minX,
+    maxX: shape.maxX,
+    minY: shape.minY,
+    maxY: shape.maxY,
+    centerX: shape.centerX,
+    centerY: shape.centerY,
+    radius: shape.radius,
+    vertices: shape.vertices ? [...shape.vertices] : undefined,
+    axes: shape.axes,
+    slabBounds: shape.slabBounds ? [...shape.slabBounds] : undefined,
+    group: shape.group,
+    mask: shape.mask,
+    isStatic: shape.isStatic,
+  };
+}
+
+function shiftMutableShape(shape: MutableWorldShape, dx: number, dy: number): void {
+  shape.minX += dx;
+  shape.maxX += dx;
+  shape.minY += dy;
+  shape.maxY += dy;
+  shape.centerX += dx;
+  shape.centerY += dy;
+
+  if (shape.vertices) {
+    for (let i = 0; i < shape.vertices.length; i += 2) {
+      shape.vertices[i] = shape.vertices[i]! + dx;
+      shape.vertices[i + 1] = shape.vertices[i + 1]! + dy;
+    }
+  }
+  if (shape.axes && shape.slabBounds) {
+    const d0 = dx * shape.axes[0]! + dy * shape.axes[1]!;
+    const d1 = dx * shape.axes[2]! + dy * shape.axes[3]!;
+    shape.slabBounds[0] = shape.slabBounds[0]! + d0;
+    shape.slabBounds[1] = shape.slabBounds[1]! + d0;
+    shape.slabBounds[2] = shape.slabBounds[2]! + d1;
+    shape.slabBounds[3] = shape.slabBounds[3]! + d1;
+  }
+}
+
+function projectShapeOntoAxis(
+  shape: WorldColliderShape,
+  nx: number,
+  ny: number,
+): [number, number] {
+  if (shape.kind === 'aabb') {
+    const p0 = shape.minX * nx + shape.minY * ny;
+    const p1 = shape.maxX * nx + shape.minY * ny;
+    const p2 = shape.maxX * nx + shape.maxY * ny;
+    const p3 = shape.minX * nx + shape.maxY * ny;
+    return [Math.min(p0, p1, p2, p3), Math.max(p0, p1, p2, p3)];
+  }
+  const verts = shape.vertices!;
+  let min = verts[0]! * nx + verts[1]! * ny;
+  let max = min;
+  for (let i = 2; i < verts.length; i += 2) {
+    const p = verts[i]! * nx + verts[i + 1]! * ny;
+    if (p < min) min = p;
+    if (p > max) max = p;
+  }
+  return [min, max];
+}
+
+function sweepPolygonVsPolygon(
+  self: WorldColliderShape,
+  obs: WorldColliderShape,
+  vx: number,
+  vy: number,
 ): SweepCandidate | null {
-  const absDelta = Math.abs(delta);
+  let tFirst = -Infinity;
+  let tLast = 1;
+  let hitNx = 0;
+  let hitNy = 0;
+  let hasEntryAxis = false;
 
-  if (self.radius === undefined && obs.radius === undefined) {
-    if (axis === 'x') {
-      const epsY = Math.min(SWEEP_PERP_EPSILON, (self.maxY - self.minY) * 0.25);
-      if (self.maxY - epsY <= obs.minY || obs.maxY <= self.minY + epsY) return null;
+  const testAxis = (
+    nx: number,
+    ny: number,
+    minA: number,
+    maxA: number,
+    minB: number,
+    maxB: number,
+  ): boolean => {
+    const vProj = vx * nx + vy * ny;
 
-      if (delta > 0) {
-        if (self.maxX <= obs.minX) {
-          const dist = obs.minX - self.maxX;
-          if (dist < delta) {
-            return { distance: dist, travel: dist, normalX: -1, normalY: 0, preOverlap: false };
-          }
-          return null;
-        }
-        if (self.minX >= obs.maxX) return null;
-        const pushLeft = self.maxX - obs.minX;
-        const pushRight = obs.maxX - self.minX;
-        if (pushLeft <= pushRight) {
-          return { distance: 0, travel: 0, normalX: -1, normalY: 0, preOverlap: true };
-        }
-        return null;
+    if (maxA <= minB + TOUCH_EPS) {
+      if (vProj <= TOUCH_EPS) return false;
+      const gap = minB - maxA;
+      const t0 = gap > 0 ? gap / vProj : 0;
+      const t1 = (maxB - minA) / vProj;
+      if (t0 > tFirst) {
+        tFirst = t0;
+        hitNx = -nx;
+        hitNy = -ny;
+        hasEntryAxis = true;
       }
-
-      if (self.minX >= obs.maxX) {
-        const dist = self.minX - obs.maxX;
-        if (dist < absDelta) {
-          return { distance: dist, travel: -dist, normalX: 1, normalY: 0, preOverlap: false };
-        }
-        return null;
+      if (t1 < tLast) tLast = t1;
+    } else if (minA >= maxB - TOUCH_EPS) {
+      if (vProj >= -TOUCH_EPS) return false;
+      const gap = maxB - minA;
+      const t0 = gap < 0 ? gap / vProj : 0;
+      const t1 = (minB - maxA) / vProj;
+      if (t0 > tFirst) {
+        tFirst = t0;
+        hitNx = nx;
+        hitNy = ny;
+        hasEntryAxis = true;
       }
-      if (self.maxX <= obs.minX) return null;
-      const pushLeft = self.maxX - obs.minX;
-      const pushRight = obs.maxX - self.minX;
-      if (pushRight <= pushLeft) {
-        return { distance: 0, travel: 0, normalX: 1, normalY: 0, preOverlap: true };
+      if (t1 < tLast) tLast = t1;
+    } else {
+      if (vProj > EPS) {
+        const t1 = (maxB - minA) / vProj;
+        if (t1 < tLast) tLast = t1;
+      } else if (vProj < -EPS) {
+        const t1 = (minB - maxA) / vProj;
+        if (t1 < tLast) tLast = t1;
       }
-      return null;
     }
 
-    const epsX = Math.min(SWEEP_PERP_EPSILON, (self.maxX - self.minX) * 0.25);
-    if (self.maxX - epsX <= obs.minX || obs.maxX <= self.minX + epsX) return null;
+    if (tFirst >= 1 || tLast <= 0 || tFirst > tLast) return false;
+    return true;
+  };
 
-    if (delta > 0) {
-      if (self.maxY <= obs.minY) {
-        const dist = obs.minY - self.maxY;
-        if (dist < delta) {
-          return { distance: dist, travel: dist, normalX: 0, normalY: -1, preOverlap: false };
-        }
-        return null;
-      }
-      if (self.minY >= obs.maxY) return null;
-      const pushUp = self.maxY - obs.minY;
-      const pushDown = obs.maxY - self.minY;
-      if (pushUp <= pushDown) {
-        return { distance: 0, travel: 0, normalX: 0, normalY: -1, preOverlap: true };
-      }
-      return null;
+  if (self.kind === 'aabb' && obs.kind === 'aabb') {
+    if (!testAxis(1, 0, self.minX, self.maxX, obs.minX, obs.maxX)) return null;
+    if (!testAxis(0, 1, self.minY, self.maxY, obs.minY, obs.maxY)) return null;
+  } else {
+    if (self.kind === 'aabb') {
+      if (!testAxis(1, 0, self.minX, self.maxX, obs.minX, obs.maxX)) return null;
+      if (!testAxis(0, 1, self.minY, self.maxY, obs.minY, obs.maxY)) return null;
+    } else {
+      const axesA = self.axes!;
+      const slabsA = self.slabBounds!;
+      const [bMin0, bMax0] = projectShapeOntoAxis(obs, axesA[0]!, axesA[1]!);
+      if (!testAxis(axesA[0]!, axesA[1]!, slabsA[0]!, slabsA[1]!, bMin0, bMax0)) return null;
+      const [bMin1, bMax1] = projectShapeOntoAxis(obs, axesA[2]!, axesA[3]!);
+      if (!testAxis(axesA[2]!, axesA[3]!, slabsA[2]!, slabsA[3]!, bMin1, bMax1)) return null;
     }
 
-    if (self.minY >= obs.maxY) {
-      const dist = self.minY - obs.maxY;
-      if (dist < absDelta) {
-        return { distance: dist, travel: -dist, normalX: 0, normalY: 1, preOverlap: false };
-      }
-      return null;
+    if (obs.kind === 'aabb') {
+      if (!testAxis(1, 0, self.minX, self.maxX, obs.minX, obs.maxX)) return null;
+      if (!testAxis(0, 1, self.minY, self.maxY, obs.minY, obs.maxY)) return null;
+    } else {
+      const axesB = obs.axes!;
+      const slabsB = obs.slabBounds!;
+      const [aMin0, aMax0] = projectShapeOntoAxis(self, axesB[0]!, axesB[1]!);
+      if (!testAxis(axesB[0]!, axesB[1]!, aMin0, aMax0, slabsB[0]!, slabsB[1]!)) return null;
+      const [aMin1, aMax1] = projectShapeOntoAxis(self, axesB[2]!, axesB[3]!);
+      if (!testAxis(axesB[2]!, axesB[3]!, aMin1, aMax1, slabsB[2]!, slabsB[3]!)) return null;
     }
-    if (self.maxY <= obs.minY) return null;
-    const pushUp = self.maxY - obs.minY;
-    const pushDown = obs.maxY - self.minY;
-    if (pushDown <= pushUp) {
-      return { distance: 0, travel: 0, normalX: 0, normalY: 1, preOverlap: true };
-    }
-    return null;
   }
 
-  if (self.radius !== undefined && obs.radius !== undefined) {
-    const sumR = self.radius + obs.radius;
-    if (sumR <= 0) return null;
-    const vx = axis === 'x' ? delta : 0;
-    const vy = axis === 'y' ? delta : 0;
-    const rx = self.centerX - obs.centerX;
-    const ry = self.centerY - obs.centerY;
-    const a = vx * vx + vy * vy;
-    const b = rx * vx + ry * vy;
-    const c = rx * rx + ry * ry - sumR * sumR;
-
-    if (c < 0) {
-      if (b <= 0) {
-        return { distance: 0, travel: 0, normalX: 0, normalY: 0, preOverlap: true };
-      }
-      return null;
-    }
-    if (b >= 0) return null;
-    const disc = b * b - a * c;
-    if (disc <= 0) return null;
-
-    const t = Math.max(0, (-b - Math.sqrt(disc)) / a);
-    if (t >= 1) return null;
-
-    const hitRx = rx + t * vx;
-    const hitRy = ry + t * vy;
-    const len = Math.hypot(hitRx, hitRy);
-    const normalX = len > 1e-12 ? hitRx / len : axis === 'x' ? (delta > 0 ? -1 : 1) : 0;
-    const normalY = len > 1e-12 ? hitRy / len : axis === 'y' ? (delta > 0 ? -1 : 1) : 0;
-    return {
-      distance: t * absDelta,
-      travel: t * delta,
-      normalX,
-      normalY,
-      preOverlap: false,
-    };
+  if (hasEntryAxis) {
+    if (tFirst >= tLast - EPS || tFirst < 0 || tFirst >= 1) return null;
+    return { t: tFirst, normalX: hitNx, normalY: hitNy, preOverlap: false };
   }
 
-  const selfIsCircle = self.radius !== undefined;
-  const circle = selfIsCircle ? self : obs;
-  const rect = selfIsCircle ? obs : self;
-  const r = circle.radius!;
-  if (r <= 0) return null;
-  const circleDelta = selfIsCircle ? delta : -delta;
-
-  if (axis === 'x') {
-    const closestY = Math.max(rect.minY, Math.min(rect.maxY, circle.centerY));
-    const dyRect = circle.centerY - closestY;
-    const chordSq = r * r - dyRect * dyRect;
-    if (chordSq <= 1e-18) return null;
-    const halfChord = Math.sqrt(chordSq);
-    const extMinX = rect.minX - halfChord;
-    const extMaxX = rect.maxX + halfChord;
-
-    if (circleDelta > 0) {
-      if (circle.centerX <= extMinX) {
-        const dist = extMinX - circle.centerX;
-        if (dist < absDelta) {
-          let nx = -halfChord / r;
-          let ny = dyRect / r;
-          if (!selfIsCircle) {
-            nx = -nx;
-            ny = -ny;
-          }
-          return {
-            distance: dist,
-            travel: delta > 0 ? dist : -dist,
-            normalX: nx,
-            normalY: ny,
-            preOverlap: false,
-          };
-        }
-        return null;
-      }
-      if (circle.centerX >= extMaxX) return null;
-      if (circle.centerX - extMinX <= extMaxX - circle.centerX) {
-        return { distance: 0, travel: 0, normalX: 0, normalY: 0, preOverlap: true };
-      }
-      return null;
-    }
-
-    if (circle.centerX >= extMaxX) {
-      const dist = circle.centerX - extMaxX;
-      if (dist < absDelta) {
-        let nx = halfChord / r;
-        let ny = dyRect / r;
-        if (!selfIsCircle) {
-          nx = -nx;
-          ny = -ny;
-        }
-        return {
-          distance: dist,
-          travel: delta > 0 ? dist : -dist,
-          normalX: nx,
-          normalY: ny,
-          preOverlap: false,
-        };
-      }
-      return null;
-    }
-    if (circle.centerX <= extMinX) return null;
-    if (extMaxX - circle.centerX <= circle.centerX - extMinX) {
-      return { distance: 0, travel: 0, normalX: 0, normalY: 0, preOverlap: true };
-    }
-    return null;
-  }
-
-  const closestX = Math.max(rect.minX, Math.min(rect.maxX, circle.centerX));
-  const dxRect = circle.centerX - closestX;
-  const chordSq = r * r - dxRect * dxRect;
-  if (chordSq <= 1e-18) return null;
-  const halfChord = Math.sqrt(chordSq);
-  const extMinY = rect.minY - halfChord;
-  const extMaxY = rect.maxY + halfChord;
-
-  if (circleDelta > 0) {
-    if (circle.centerY <= extMinY) {
-      const dist = extMinY - circle.centerY;
-      if (dist < absDelta) {
-        let nx = dxRect / r;
-        let ny = -halfChord / r;
-        if (!selfIsCircle) {
-          nx = -nx;
-          ny = -ny;
-        }
-        return {
-          distance: dist,
-          travel: delta > 0 ? dist : -dist,
-          normalX: nx,
-          normalY: ny,
-          preOverlap: false,
-        };
-      }
-      return null;
-    }
-    if (circle.centerY >= extMaxY) return null;
-    if (circle.centerY - extMinY <= extMaxY - circle.centerY) {
-      return { distance: 0, travel: 0, normalX: 0, normalY: 0, preOverlap: true };
-    }
-    return null;
-  }
-
-  if (circle.centerY >= extMaxY) {
-    const dist = circle.centerY - extMaxY;
-    if (dist < absDelta) {
-      let nx = dxRect / r;
-      let ny = halfChord / r;
-      if (!selfIsCircle) {
-        nx = -nx;
-        ny = -ny;
-      }
-      return {
-        distance: dist,
-        travel: delta > 0 ? dist : -dist,
-        normalX: nx,
-        normalY: ny,
-        preOverlap: false,
-      };
-    }
-    return null;
-  }
-  if (circle.centerY <= extMinY) return null;
-  if (extMaxY - circle.centerY <= circle.centerY - extMinY) {
-    return { distance: 0, travel: 0, normalX: 0, normalY: 0, preOverlap: true };
+  const contact = computeShapeContact(self, obs, 'penetrating');
+  if (!contact || contact.penetration <= RESOLVE_EPS) return null;
+  if (vx * contact.normalX + vy * contact.normalY < -EPS) {
+    return { t: 0, normalX: contact.normalX, normalY: contact.normalY, preOverlap: true };
   }
   return null;
 }
 
+function sweepCircleVsCircle(
+  self: WorldColliderShape,
+  obs: WorldColliderShape,
+  vx: number,
+  vy: number,
+): SweepCandidate | null {
+  const sumR = self.radius! + obs.radius!;
+  if (sumR <= 0) return null;
+  const rx = self.centerX - obs.centerX;
+  const ry = self.centerY - obs.centerY;
+  const a = vx * vx + vy * vy;
+  if (a <= EPS * EPS) return null;
+  const b = rx * vx + ry * vy;
+  const c = rx * rx + ry * ry - sumR * sumR;
+  const touchTol = TOUCH_EPS * (sumR + 1);
+
+  if (c < -touchTol) {
+    if (b < -EPS) {
+      const dist = Math.hypot(rx, ry);
+      return {
+        t: 0,
+        normalX: dist > EPS ? rx / dist : 1,
+        normalY: dist > EPS ? ry / dist : 0,
+        preOverlap: true,
+      };
+    }
+    return null;
+  }
+
+  if (b >= -EPS) return null;
+
+  if (c <= touchTol) {
+    const dist = Math.hypot(rx, ry);
+    const invV = 1 / Math.sqrt(a);
+    return {
+      t: 0,
+      normalX: dist > EPS ? rx / dist : -vx * invV,
+      normalY: dist > EPS ? ry / dist : -vy * invV,
+      preOverlap: false,
+    };
+  }
+
+  const disc = b * b - a * c;
+  if (disc <= 0) return null;
+
+  const t = (-b - Math.sqrt(disc)) / a;
+  if (t < 0 || t >= 1) return null;
+
+  const hx = rx + t * vx;
+  const hy = ry + t * vy;
+  const hLen = Math.hypot(hx, hy);
+  return {
+    t,
+    normalX: hLen > EPS ? hx / hLen : 1,
+    normalY: hLen > EPS ? hy / hLen : 0,
+    preOverlap: false,
+  };
+}
+
+function sweepCircleVsPolygon(
+  circle: WorldColliderShape,
+  poly: WorldColliderShape,
+  vx: number,
+  vy: number,
+  flipNormal: boolean,
+): SweepCandidate | null {
+  const vLenSq = vx * vx + vy * vy;
+  if (vLenSq <= EPS * EPS) return null;
+
+  const preContact = computeShapeContact(circle, poly, 'penetrating');
+  if (preContact && preContact.penetration > RESOLVE_EPS) {
+    if (vx * preContact.normalX + vy * preContact.normalY < -EPS) {
+      return {
+        t: 0,
+        normalX: flipNormal ? -preContact.normalX : preContact.normalX,
+        normalY: flipNormal ? -preContact.normalY : preContact.normalY,
+        preOverlap: true,
+      };
+    }
+    return null;
+  }
+
+  const r = circle.radius!;
+  const cx = circle.centerX;
+  const cy = circle.centerY;
+  const invV = 1 / Math.sqrt(vLenSq);
+
+  let bestT = 1;
+  let bestNx = 0;
+  let bestNy = 0;
+  let found = false;
+
+  // 将圆与凸多边形扫掠等价为射线与 Minkowski 膨胀圆角多边形（偏移边 + 顶点圆）求最近交点。
+  const testOffsetEdge = (
+    ax: number,
+    ay: number,
+    bx: number,
+    by: number,
+    nx: number,
+    ny: number,
+  ): void => {
+    const denom = vx * nx + vy * ny;
+    if (denom >= -EPS) return;
+    const ox = ax + nx * r;
+    const oy = ay + ny * r;
+    const signedDist = (cx - ox) * nx + (cy - oy) * ny;
+    if (signedDist < -TOUCH_EPS) return;
+    const t = signedDist <= 0 ? 0 : -signedDist / denom;
+    if (t >= bestT) return;
+
+    const hx = cx + t * vx;
+    const hy = cy + t * vy;
+    const ex = bx - ax;
+    const ey = by - ay;
+    const eLenSq = ex * ex + ey * ey;
+    const proj = (hx - ox) * ex + (hy - oy) * ey;
+    const edgeTol = TOUCH_EPS * Math.sqrt(eLenSq);
+    if (proj >= -edgeTol && proj <= eLenSq + edgeTol) {
+      bestT = t;
+      bestNx = nx;
+      bestNy = ny;
+      found = true;
+    }
+  };
+
+  const testVertexCircle = (px: number, py: number): void => {
+    if (r <= 0) return;
+    const rx = cx - px;
+    const ry = cy - py;
+    const b = rx * vx + ry * vy;
+    if (b >= -EPS) return;
+    const c = rx * rx + ry * ry - r * r;
+    const touchTol = TOUCH_EPS * (r + 1);
+    if (c <= touchTol && c >= -touchTol) {
+      if (0 < bestT) {
+        const d = Math.hypot(rx, ry);
+        bestT = 0;
+        bestNx = d > EPS ? rx / d : -vx * invV;
+        bestNy = d > EPS ? ry / d : -vy * invV;
+        found = true;
+      }
+      return;
+    }
+    if (c <= 0) return;
+    const disc = b * b - vLenSq * c;
+    if (disc <= 0) return;
+    const t = (-b - Math.sqrt(disc)) / vLenSq;
+    if (t < 0 || t >= bestT) return;
+    const hx = rx + t * vx;
+    const hy = ry + t * vy;
+    const d = Math.hypot(hx, hy);
+    bestT = t;
+    bestNx = d > EPS ? hx / d : -vx * invV;
+    bestNy = d > EPS ? hy / d : -vy * invV;
+    found = true;
+  };
+
+  if (poly.kind === 'aabb') {
+    const x0 = poly.minX;
+    const y0 = poly.minY;
+    const x1 = poly.maxX;
+    const y1 = poly.maxY;
+    testOffsetEdge(x0, y0, x1, y0, 0, -1);
+    testOffsetEdge(x1, y0, x1, y1, 1, 0);
+    testOffsetEdge(x1, y1, x0, y1, 0, 1);
+    testOffsetEdge(x0, y1, x0, y0, -1, 0);
+    testVertexCircle(x0, y0);
+    testVertexCircle(x1, y0);
+    testVertexCircle(x1, y1);
+    testVertexCircle(x0, y1);
+  } else {
+    const verts = poly.vertices!;
+    const axes = poly.axes!;
+    if (verts.length === 4) {
+      testOffsetEdge(verts[0]!, verts[1]!, verts[2]!, verts[3]!, axes[0]!, axes[1]!);
+      testOffsetEdge(verts[2]!, verts[3]!, verts[0]!, verts[1]!, -axes[0]!, -axes[1]!);
+      testVertexCircle(verts[0]!, verts[1]!);
+      testVertexCircle(verts[2]!, verts[3]!);
+    } else {
+      testOffsetEdge(verts[0]!, verts[1]!, verts[2]!, verts[3]!, axes[0]!, axes[1]!);
+      testOffsetEdge(verts[2]!, verts[3]!, verts[4]!, verts[5]!, axes[2]!, axes[3]!);
+      testOffsetEdge(verts[4]!, verts[5]!, verts[6]!, verts[7]!, -axes[0]!, -axes[1]!);
+      testOffsetEdge(verts[6]!, verts[7]!, verts[0]!, verts[1]!, -axes[2]!, -axes[3]!);
+      testVertexCircle(verts[0]!, verts[1]!);
+      testVertexCircle(verts[2]!, verts[3]!);
+      testVertexCircle(verts[4]!, verts[5]!);
+      testVertexCircle(verts[6]!, verts[7]!);
+    }
+  }
+
+  if (!found) return null;
+  return {
+    t: bestT,
+    normalX: flipNormal ? -bestNx : bestNx,
+    normalY: flipNormal ? -bestNy : bestNy,
+    preOverlap: false,
+  };
+}
+
+function sweepShapeVsSolid(
+  self: WorldColliderShape,
+  obs: WorldColliderShape,
+  vx: number,
+  vy: number,
+): SweepCandidate | null {
+  if (self.kind === 'circle' && obs.kind === 'circle') {
+    return sweepCircleVsCircle(self, obs, vx, vy);
+  }
+  if (self.kind === 'circle') {
+    return sweepCircleVsPolygon(self, obs, vx, vy, false);
+  }
+  if (obs.kind === 'circle') {
+    return sweepCircleVsPolygon(obs, self, -vx, -vy, true);
+  }
+  return sweepPolygonVsPolygon(self, obs, vx, vy);
+}
+
 /**
- * Moves an entity by world-space displacement (dx, dy) with axis-separated swept first-contact
- * and iterative MTV resolution against solid and optional one-way platform colliders.
- * When the entity has a parent Transform2D, world-space motion is mapped into local Transform2D
- * coordinates via the inverse parent matrix (throwing if the parent transform is non-invertible).
+ * Detects collider contacts with MTV normals using the shared SpatialIndex2D and exact OBB/quad SAT.
+ * Defaults to `contactMode: 'penetrating'` for 0.6.0 compatibility; pass `{ contactMode: 'touching' }`
+ * to match inclusive touching semantics identically with `detectCollisions`.
+ */
+export function detectCollisionContacts(
+  world: World,
+  cacheOrOptions?: TransformFrameCache | DetectCollisionContactsOptions,
+): CollisionContact[] {
+  const isCache = cacheOrOptions instanceof TransformFrameCache;
+  const cache = isCache ? cacheOrOptions : cacheOrOptions?.cache;
+  const contactMode: ContactMode = isCache
+    ? 'penetrating'
+    : (cacheOrOptions?.contactMode ?? 'penetrating');
+  const spatialIndex = isCache ? undefined : cacheOrOptions?.spatialIndex;
+  const autoSync = isCache ? undefined : cacheOrOptions?.autoSync;
+
+  const index = spatialIndex ?? getWorldSpatialIndex(world);
+  if (autoSync !== false) {
+    index.sync(world, cache);
+  }
+  return index.detectContacts(contactMode);
+}
+
+/**
+ * Moves an entity by world-space displacement (dx, dy) using 2D swept first-contact sliding
+ * and iterative MTV depenetration against solid (AABB/Circle/OBB/sheared quad) and one-way colliders.
+ * Incrementally invalidates `TransformFrameCache` and `SpatialIndex2D` ONLY when final motion is non-zero.
  */
 export function moveAndSlide(
   world: World,
@@ -683,11 +541,11 @@ export function moveAndSlide(
   dy: number,
   options: MoveAndSlideOptions = {},
 ): MoveAndSlideResult {
-  if (!Number.isFinite(dx) || !Number.isFinite(dy))
+  if (!Number.isFinite(dx) || !Number.isFinite(dy)) {
     throw new Error('Invalid moveAndSlide delta');
+  }
 
-  // Ensure entity has a collider and a mutable transform or position component.
-  world.require(entity, Collider2D);
+  const collider = world.require(entity, Collider2D);
   const transform = world.get(entity, Transform2D);
   const position = transform ? undefined : world.get(entity, Position2D);
   const target = transform ?? position;
@@ -696,8 +554,9 @@ export function moveAndSlide(
   const solidMask = options.solidMask ?? ~0;
   const oneWayMask = options.oneWayMask ?? 0;
   const maxIterations = Math.max(1, Math.floor(options.maxIterations ?? 4));
+  const queryMask = solidMask | oneWayMask;
 
-  // Resolve the moving entity without reading a potentially stale frame cache entry.
+  // 独立解析运动实体自身矩阵（不读可能过期的缓存），并校验父变换可逆性。
   const selfResolve = createTransformResolver(world);
   let invParentMatrix: Matrix2D | undefined;
   if (transform?.parent !== undefined) {
@@ -706,348 +565,309 @@ export function moveAndSlide(
   const selfMatrix = selfResolve(entity);
   const initialWorldX = selfMatrix[4];
   const initialWorldY = selfMatrix[5];
-  const selfBounds = buildBounds(world, entity, selfResolve);
-  const prevBottom = selfBounds.maxY;
+  const selfShape = toMutableShape(buildWorldColliderShape(entity, collider, selfMatrix, false));
+  const prevBottom = selfShape.maxY;
 
-  const otherResolve = createTransformResolver(world, options.cache);
-  const solids: Bounds[] = [];
-  const oneWays: Bounds[] = [];
-
-  for (const other of world.query(Collider2D)) {
-    if (sameEntity(other, entity)) continue;
-    const otherBounds = buildBounds(world, other, otherResolve);
-    const isOneWay = oneWayMask !== 0 && (otherBounds.group & oneWayMask) !== 0;
-    if (isOneWay) {
-      // One-way platforms only block downward motion when previously at or above the top edge.
-      if (dy >= 0 && prevBottom <= otherBounds.minY + ONE_WAY_EPSILON) {
-        oneWays.push(otherBounds);
-      }
-      continue;
-    }
-    if ((otherBounds.group & solidMask) !== 0) {
-      solids.push(otherBounds);
-    }
+  const spatialIndex = options.spatialIndex ?? getWorldSpatialIndex(world);
+  if (options.autoSync !== false) {
+    spatialIndex.sync(world, options.cache);
   }
 
-  let grounded = false;
-  let hitCeiling = false;
-  let hitWallLeft = false;
-  let hitWallRight = false;
-  const contacts: CollisionContact[] = [];
-  let totalWorldDx = 0;
-  let totalWorldDy = 0;
+  const rawCandidates = scratchRawCandidates;
+  const solids = scratchSolids;
+  const oneWays = scratchOneWays;
+  rawCandidates.length = 0;
+  solids.length = 0;
+  oneWays.length = 0;
+  scratchSlideNormalsX.length = 0;
+  scratchSlideNormalsY.length = 0;
 
-  const applyWorldDelta = (mx: number, my: number): void => {
-    totalWorldDx += mx;
-    totalWorldDy += my;
-    shiftBounds(selfBounds, mx, my);
-  };
+  let qMinX = Infinity;
+  let qMaxX = -Infinity;
+  let qMinY = Infinity;
+  let qMaxY = -Infinity;
 
-  const recordFlags = (contact: CollisionContact): void => {
-    if (contact.normalY < -0.5) grounded = true;
-    if (contact.normalY > 0.5) hitCeiling = true;
-    if (contact.normalX > 0.5) hitWallLeft = true;
-    if (contact.normalX < -0.5) hitWallRight = true;
-  };
+  try {
+    const fetchCandidates = (minX: number, minY: number, maxX: number, maxY: number): void => {
+      qMinX = minX;
+      qMinY = minY;
+      qMaxX = maxX;
+      qMaxY = maxY;
+      solids.length = 0;
+      oneWays.length = 0;
+      if (queryMask === 0) return;
 
-  const resolveStep = (includeOneWay: boolean): void => {
-    for (let iter = 0; iter < maxIterations; iter++) {
-      let deepest: CollisionContact | null = null;
-
-      for (let i = 0; i < solids.length; i++) {
-        const obs = solids[i]!;
-        if (
-          obs.minX >= selfBounds.maxX ||
-          selfBounds.minX >= obs.maxX ||
-          obs.minY >= selfBounds.maxY ||
-          selfBounds.minY >= obs.maxY
-        )
+      spatialIndex.queryAabbCandidates(minX, minY, maxX, maxY, queryMask, rawCandidates);
+      for (let i = 0; i < rawCandidates.length; i++) {
+        const obs = rawCandidates[i]!;
+        if (sameEntity(obs.entity, entity)) continue;
+        const isOneWay = oneWayMask !== 0 && (obs.group & oneWayMask) !== 0;
+        if (isOneWay) {
+          // 单向平台仅在向下运动且起始底边不低于平台顶边时阻挡。
+          if (dy >= 0 && prevBottom <= obs.minY + ONE_WAY_EPSILON) {
+            oneWays.push(obs);
+          }
           continue;
-        const contact = computeContact(selfBounds, obs);
-        if (contact && (!deepest || contact.penetration > deepest.penetration)) {
-          deepest = contact;
+        }
+        if ((obs.group & solidMask) !== 0) {
+          solids.push(obs);
         }
       }
+    };
 
-      if (includeOneWay) {
-        for (let i = 0; i < oneWays.length; i++) {
-          const obs = oneWays[i]!;
-          // One-way platforms resolve strictly upward onto their top edge (obs.minY),
-          // preventing fast downward steps from tunneling through thin platforms.
-          if (obs.minX >= selfBounds.maxX || selfBounds.minX >= obs.maxX) continue;
-          const penetration = selfBounds.maxY - obs.minY;
-          if (penetration <= 0) continue;
-          const contact: CollisionContact = {
-            a: selfBounds.entity,
-            b: obs.entity,
-            normalX: 0,
-            normalY: -1,
-            penetration,
-            mtvX: 0,
-            mtvY: -penetration,
-          };
-          if (!deepest || contact.penetration > deepest.penetration) {
+    const initialReach = Math.hypot(dx, dy) + 1;
+    fetchCandidates(
+      selfShape.minX - initialReach,
+      selfShape.minY - initialReach,
+      selfShape.maxX + initialReach,
+      selfShape.maxY + initialReach,
+    );
+
+    const ensureCandidatesCover = (remX: number, remY: number): void => {
+      const reach = Math.hypot(remX, remY);
+      const needMinX = Math.min(selfShape.minX, selfShape.minX + remX) - reach;
+      const needMaxX = Math.max(selfShape.maxX, selfShape.maxX + remX) + reach;
+      const needMinY = Math.min(selfShape.minY, selfShape.minY + remY) - reach;
+      const needMaxY = Math.max(selfShape.maxY, selfShape.maxY + remY) + reach;
+      if (needMinX < qMinX || needMaxX > qMaxX || needMinY < qMinY || needMaxY > qMaxY) {
+        const expand = reach + 8;
+        fetchCandidates(
+          Math.min(qMinX, needMinX - expand),
+          Math.min(qMinY, needMinY - expand),
+          Math.max(qMaxX, needMaxX + expand),
+          Math.max(qMaxY, needMaxY + expand),
+        );
+      }
+    };
+
+    let grounded = false;
+    let hitCeiling = false;
+    let hitWallLeft = false;
+    let hitWallRight = false;
+    const contacts: CollisionContact[] = [];
+    let totalWorldDx = 0;
+    let totalWorldDy = 0;
+
+    const applyWorldDelta = (mx: number, my: number): void => {
+      totalWorldDx += mx;
+      totalWorldDy += my;
+      shiftMutableShape(selfShape, mx, my);
+    };
+
+    const recordFlags = (contact: CollisionContact): void => {
+      if (contact.normalY < -0.5) grounded = true;
+      if (contact.normalY > 0.5) hitCeiling = true;
+      if (contact.normalX > 0.5) hitWallLeft = true;
+      if (contact.normalX < -0.5) hitWallRight = true;
+    };
+
+    const resolveStep = (includeOneWay: boolean): void => {
+      for (let iter = 0; iter < maxIterations; iter++) {
+        ensureCandidatesCover(0, 0);
+        let deepest: CollisionContact | null = null;
+
+        for (let i = 0; i < solids.length; i++) {
+          const obs = solids[i]!;
+          if (
+            obs.minX >= selfShape.maxX ||
+            selfShape.minX >= obs.maxX ||
+            obs.minY >= selfShape.maxY ||
+            selfShape.minY >= obs.maxY
+          ) {
+            continue;
+          }
+          const contact = computeShapeContact(selfShape, obs, 'penetrating');
+          if (
+            contact &&
+            contact.penetration > RESOLVE_EPS &&
+            (!deepest || contact.penetration > deepest.penetration)
+          ) {
             deepest = contact;
           }
         }
-      }
 
-      if (!deepest) break;
-
-      applyWorldDelta(deepest.mtvX, deepest.mtvY);
-      contacts.push(deepest);
-      recordFlags(deepest);
-    }
-  };
-
-  const sweepAxis = (axis: 'x' | 'y', delta: number, includeOneWay: boolean): void => {
-    const absDelta = Math.abs(delta);
-    let best: SweepCandidate | null = null;
-    let bestEntity: Entity | undefined;
-
-    for (let i = 0; i < solids.length; i++) {
-      const obs = solids[i]!;
-      const candidate = sweepSolidAxis(selfBounds, obs, axis, delta);
-      if (!candidate) continue;
-      if (
-        !best ||
-        candidate.distance < best.distance ||
-        (candidate.distance === best.distance && candidate.preOverlap && !best.preOverlap)
-      ) {
-        best = candidate;
-        bestEntity = obs.entity;
-      }
-    }
-
-    if (includeOneWay && axis === 'y' && delta > 0) {
-      const epsX = Math.min(SWEEP_PERP_EPSILON, (selfBounds.maxX - selfBounds.minX) * 0.25);
-      for (let i = 0; i < oneWays.length; i++) {
-        const obs = oneWays[i]!;
-        if (selfBounds.maxX - epsX <= obs.minX || obs.maxX <= selfBounds.minX + epsX) continue;
-        if (selfBounds.maxY + delta <= obs.minY) continue;
-        const rawDist = obs.minY - selfBounds.maxY;
-        const candidate: SweepCandidate =
-          rawDist < 0
-            ? { distance: 0, travel: 0, normalX: 0, normalY: -1, preOverlap: true }
-            : { distance: rawDist, travel: rawDist, normalX: 0, normalY: -1, preOverlap: false };
-        if (
-          !best ||
-          candidate.distance < best.distance ||
-          (candidate.distance === best.distance && candidate.preOverlap && !best.preOverlap)
-        ) {
-          best = candidate;
-          bestEntity = obs.entity;
+        if (includeOneWay) {
+          for (let i = 0; i < oneWays.length; i++) {
+            const obs = oneWays[i]!;
+            if (obs.minX >= selfShape.maxX || selfShape.minX >= obs.maxX) continue;
+            const penetration = selfShape.maxY - obs.minY;
+            if (penetration <= RESOLVE_EPS) continue;
+            const contact: CollisionContact = {
+              a: selfShape.entity,
+              b: obs.entity,
+              normalX: 0,
+              normalY: -1,
+              penetration,
+              mtvX: 0,
+              mtvY: -penetration,
+            };
+            if (!deepest || contact.penetration > deepest.penetration) {
+              deepest = contact;
+            }
+          }
         }
+
+        if (!deepest) break;
+
+        applyWorldDelta(deepest.mtvX, deepest.mtvY);
+        contacts.push(deepest);
+        recordFlags(deepest);
       }
-    }
-
-    if (!best) {
-      applyWorldDelta(axis === 'x' ? delta : 0, axis === 'y' ? delta : 0);
-      resolveStep(includeOneWay);
-      return;
-    }
-
-    if (best.preOverlap) {
-      resolveStep(includeOneWay);
-      return;
-    }
-
-    applyWorldDelta(axis === 'x' ? best.travel : 0, axis === 'y' ? best.travel : 0);
-    const remaining = absDelta - best.distance;
-    const contact: CollisionContact = {
-      a: selfBounds.entity,
-      b: bestEntity!,
-      normalX: best.normalX,
-      normalY: best.normalY,
-      penetration: remaining,
-      mtvX: best.normalX * remaining,
-      mtvY: best.normalY * remaining,
     };
-    contacts.push(contact);
-    recordFlags(contact);
-    resolveStep(includeOneWay);
-  };
 
-  if (dx !== 0) {
-    sweepAxis('x', dx, false);
-  }
+    if (dx !== 0 || dy !== 0) {
+      let remX = dx;
+      let remY = dy;
+      const maxSlideSteps = Math.max(4, maxIterations + 2);
 
-  if (dy !== 0) {
-    sweepAxis('y', dy, true);
-  } else if (dx === 0) {
-    resolveStep(true);
-  }
+      for (let step = 0; step < maxSlideSteps; step++) {
+        if (remX * remX + remY * remY <= 1e-18) break;
+        ensureCandidatesCover(remX, remY);
 
-  if (totalWorldDx !== 0 || totalWorldDy !== 0) {
-    if (invParentMatrix) {
-      target.x += invParentMatrix[0] * totalWorldDx + invParentMatrix[2] * totalWorldDy;
-      target.y += invParentMatrix[1] * totalWorldDx + invParentMatrix[3] * totalWorldDy;
+        let best: SweepCandidate | null = null;
+        let bestEntity: Entity | undefined;
+
+        for (let i = 0; i < solids.length; i++) {
+          const obs = solids[i]!;
+          const candidate = sweepShapeVsSolid(selfShape, obs, remX, remY);
+          if (!candidate) continue;
+          if (
+            !best ||
+            candidate.t < best.t - EPS ||
+            (Math.abs(candidate.t - best.t) <= EPS && candidate.preOverlap && !best.preOverlap)
+          ) {
+            best = candidate;
+            bestEntity = obs.entity;
+          }
+        }
+
+        if (remY > EPS && oneWays.length > 0) {
+          const epsX = Math.min(SWEEP_PERP_EPSILON, (selfShape.maxX - selfShape.minX) * 0.25);
+          for (let i = 0; i < oneWays.length; i++) {
+            const obs = oneWays[i]!;
+            const rawDist = obs.minY - selfShape.maxY;
+            if (rawDist < -TOUCH_EPS) {
+              if (selfShape.maxX - epsX <= obs.minX || obs.maxX <= selfShape.minX + epsX) continue;
+              const candidate: SweepCandidate = {
+                t: 0,
+                normalX: 0,
+                normalY: -1,
+                preOverlap: true,
+              };
+              if (!best || candidate.t < best.t - EPS || (Math.abs(candidate.t - best.t) <= EPS && !best.preOverlap)) {
+                best = candidate;
+                bestEntity = obs.entity;
+              }
+              continue;
+            }
+            const t = rawDist > 0 ? rawDist / remY : 0;
+            if (t >= 1) continue;
+            const hitMinX = selfShape.minX + t * remX;
+            const hitMaxX = selfShape.maxX + t * remX;
+            if (hitMaxX - epsX <= obs.minX || obs.maxX <= hitMinX + epsX) continue;
+            const candidate: SweepCandidate = {
+              t,
+              normalX: 0,
+              normalY: -1,
+              preOverlap: false,
+            };
+            if (!best || candidate.t < best.t - EPS) {
+              best = candidate;
+              bestEntity = obs.entity;
+            }
+          }
+        }
+
+        if (!best) {
+          applyWorldDelta(remX, remY);
+          break;
+        }
+
+        if (best.preOverlap) {
+          resolveStep(dy >= 0);
+          continue;
+        }
+
+        if (best.t > 0) {
+          applyWorldDelta(remX * best.t, remY * best.t);
+        }
+
+        const leftX = remX * (1 - best.t);
+        const leftY = remY * (1 - best.t);
+        const dot = leftX * best.normalX + leftY * best.normalY;
+        const blocked = dot < 0 ? -dot : 0;
+
+        const contact: CollisionContact = {
+          a: selfShape.entity,
+          b: bestEntity!,
+          normalX: best.normalX,
+          normalY: best.normalY,
+          penetration: blocked,
+          mtvX: best.normalX * blocked,
+          mtvY: best.normalY * blocked,
+        };
+        contacts.push(contact);
+        recordFlags(contact);
+
+        // 沿命中平面的切向投影剩余位移，支持斜面/OBB 平滑滑动。
+        const nextX = leftX - dot * best.normalX;
+        const nextY = leftY - dot * best.normalY;
+
+        let wedged = false;
+        for (let k = 0; k < scratchSlideNormalsX.length; k++) {
+          if (nextX * scratchSlideNormalsX[k]! + nextY * scratchSlideNormalsY[k]! < -EPS) {
+            wedged = true;
+            break;
+          }
+        }
+        if (wedged) break;
+
+        scratchSlideNormalsX.push(best.normalX);
+        scratchSlideNormalsY.push(best.normalY);
+        remX = nextX;
+        remY = nextY;
+      }
+
+      resolveStep(dy >= 0);
     } else {
-      target.x += totalWorldDx;
-      target.y += totalWorldDy;
+      resolveStep(true);
     }
-  }
 
-  // Clear the frame cache so descendants of a moved entity never read stale cached matrices.
-  if (options.cache) {
-    options.cache.clear();
-  }
+    const moved = totalWorldDx !== 0 || totalWorldDy !== 0;
+    if (moved) {
+      if (invParentMatrix) {
+        target.x += invParentMatrix[0] * totalWorldDx + invParentMatrix[2] * totalWorldDy;
+        target.y += invParentMatrix[1] * totalWorldDx + invParentMatrix[3] * totalWorldDy;
+      } else {
+        target.x += totalWorldDx;
+        target.y += totalWorldDy;
+      }
 
-  return {
-    x: initialWorldX + totalWorldDx,
-    y: initialWorldY + totalWorldDy,
-    grounded,
-    hitCeiling,
-    hitWallLeft,
-    hitWallRight,
-    contacts,
-  };
-}
-
-function intersectRayAabb(
-  ox: number,
-  oy: number,
-  dirX: number,
-  dirY: number,
-  maxDistance: number,
-  bounds: Bounds,
-): RaycastHit | null {
-  let tMinX: number;
-  let tMaxX: number;
-  let nx = 0;
-
-  if (Math.abs(dirX) < 1e-12) {
-    if (ox < bounds.minX || ox > bounds.maxX) return null;
-    tMinX = -Infinity;
-    tMaxX = Infinity;
-  } else {
-    const invDx = 1 / dirX;
-    const t1 = (bounds.minX - ox) * invDx;
-    const t2 = (bounds.maxX - ox) * invDx;
-    if (t1 <= t2) {
-      tMinX = t1;
-      tMaxX = t2;
-      nx = -1;
-    } else {
-      tMinX = t2;
-      tMaxX = t1;
-      nx = 1;
+      // 仅在最终位移非零时按实体增量失效缓存与空间索引（含子孙 Collider），零位移时绝不清空共享 TransformFrameCache。
+      options.cache?.invalidateSubtree(entity);
+      spatialIndex.updateSubtree(world, entity);
     }
-  }
 
-  let tMinY: number;
-  let tMaxY: number;
-  let ny = 0;
-
-  if (Math.abs(dirY) < 1e-12) {
-    if (oy < bounds.minY || oy > bounds.maxY) return null;
-    tMinY = -Infinity;
-    tMaxY = Infinity;
-  } else {
-    const invDy = 1 / dirY;
-    const t1 = (bounds.minY - oy) * invDy;
-    const t2 = (bounds.maxY - oy) * invDy;
-    if (t1 <= t2) {
-      tMinY = t1;
-      tMaxY = t2;
-      ny = -1;
-    } else {
-      tMinY = t2;
-      tMaxY = t1;
-      ny = 1;
-    }
-  }
-
-  const tEnter = Math.max(tMinX, tMinY);
-  const tExit = Math.min(tMaxX, tMaxY);
-  if (tExit < 0 || tEnter > tExit || tEnter > maxDistance) return null;
-
-  if (tEnter < 0) {
     return {
-      entity: bounds.entity,
-      distance: 0,
-      pointX: ox,
-      pointY: oy,
-      normalX: -dirX,
-      normalY: -dirY,
+      x: initialWorldX + totalWorldDx,
+      y: initialWorldY + totalWorldDy,
+      grounded,
+      hitCeiling,
+      hitWallLeft,
+      hitWallRight,
+      contacts,
     };
+  } finally {
+    rawCandidates.length = 0;
+    solids.length = 0;
+    oneWays.length = 0;
+    scratchSlideNormalsX.length = 0;
+    scratchSlideNormalsY.length = 0;
   }
-
-  let normalX: number;
-  let normalY: number;
-  if (tMinX > tMinY) {
-    normalX = nx;
-    normalY = 0;
-  } else if (tMinY > tMinX) {
-    normalX = 0;
-    normalY = ny;
-  } else {
-    const len = Math.hypot(nx, ny);
-    normalX = len > 0 ? nx / len : -dirX;
-    normalY = len > 0 ? ny / len : -dirY;
-  }
-
-  return {
-    entity: bounds.entity,
-    distance: tEnter,
-    pointX: ox + dirX * tEnter,
-    pointY: oy + dirY * tEnter,
-    normalX,
-    normalY,
-  };
-}
-
-function intersectRayCircle(
-  ox: number,
-  oy: number,
-  dirX: number,
-  dirY: number,
-  maxDistance: number,
-  bounds: Bounds,
-): RaycastHit | null {
-  const r = bounds.radius!;
-  const mx = ox - bounds.centerX;
-  const my = oy - bounds.centerY;
-  const b = mx * dirX + my * dirY;
-  const c = mx * mx + my * my - r * r;
-
-  if (c > 0 && b > 0) return null;
-  const disc = b * b - c;
-  if (disc < 0) return null;
-
-  const t = -b - Math.sqrt(disc);
-  if (t > maxDistance) return null;
-
-  if (t < 0) {
-    const dist = Math.hypot(mx, my);
-    return {
-      entity: bounds.entity,
-      distance: 0,
-      pointX: ox,
-      pointY: oy,
-      normalX: dist > 1e-12 ? mx / dist : -dirX,
-      normalY: dist > 1e-12 ? my / dist : -dirY,
-    };
-  }
-
-  const pointX = ox + dirX * t;
-  const pointY = oy + dirY * t;
-  const nx = pointX - bounds.centerX;
-  const ny = pointY - bounds.centerY;
-  const nLen = Math.hypot(nx, ny);
-
-  return {
-    entity: bounds.entity,
-    distance: t,
-    pointX,
-    pointY,
-    normalX: nLen > 1e-12 ? nx / nLen : -dirX,
-    normalY: nLen > 1e-12 ? ny / nLen : -dirY,
-  };
 }
 
 /**
- * Casts a 2D ray against all matching colliders in the world.
+ * Casts a 2D ray against matching colliders using the shared SpatialIndex2D and exact OBB/quad intersection.
  * Returns hits sorted by ascending distance (nearest only unless options.all is true).
  */
 export function raycast2D(
@@ -1063,31 +883,17 @@ export function raycast2D(
     !Number.isFinite(direction.x) ||
     !Number.isFinite(direction.y) ||
     !Number.isFinite(maxDistance)
-  )
+  ) {
     throw new Error('Invalid raycast parameters');
+  }
 
   if (maxDistance <= 0) return [];
   const len = Math.hypot(direction.x, direction.y);
-  if (len < 1e-12) return [];
+  if (len < EPS) return [];
 
-  const dirX = direction.x / len;
-  const dirY = direction.y / len;
-  const mask = options.mask ?? -1;
-  const ignore = options.ignore;
-  const hits: RaycastHit[] = [];
-
-  for (const bounds of collectBounds(world, options.cache)) {
-    if (ignore !== undefined && sameEntity(bounds.entity, ignore)) continue;
-    if (!(bounds.group & mask)) continue;
-
-    const hit =
-      bounds.radius !== undefined
-        ? intersectRayCircle(origin.x, origin.y, dirX, dirY, maxDistance, bounds)
-        : intersectRayAabb(origin.x, origin.y, dirX, dirY, maxDistance, bounds);
-    if (hit) hits.push(hit);
+  const index = options.spatialIndex ?? getWorldSpatialIndex(world);
+  if (options.autoSync !== false) {
+    index.sync(world, options.cache);
   }
-
-  hits.sort((a, b) => a.distance - b.distance);
-  if (options.all) return hits;
-  return hits.length > 0 ? [hits[0]!] : [];
+  return index.raycast(origin, direction, maxDistance, options);
 }

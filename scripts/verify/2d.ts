@@ -24,7 +24,7 @@ const server = await createServer({
   configFile: false,
   optimizeDeps: {
     force: true,
-    exclude: ['ecs', 'core', 'browser', 'renderer-2d', 'input', 'assets', 'net', 'net-server'].map(
+    exclude: ['ecs', 'core', 'browser', 'renderer-2d', 'input', 'assets'].map(
       (name) => '@xiaobaibaifqy/jingchuanchu-' + name,
     ),
   },

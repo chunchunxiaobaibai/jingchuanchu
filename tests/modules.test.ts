@@ -5,7 +5,6 @@ import { resource } from '@xiaobaibaifqy/jingchuanchu-ecs';
 import { browserModule, type BrowserDriver } from '@xiaobaibaifqy/jingchuanchu-browser';
 import { assetModule } from '@xiaobaibaifqy/jingchuanchu-assets/module';
 import { keyboardModule, Keyboard } from '@xiaobaibaifqy/jingchuanchu-input/module';
-import { networkModule } from '@xiaobaibaifqy/jingchuanchu-net/module';
 
 test('modules install in batches, enforce dependencies and roll back provided services', () => {
   const engine = new Engine();
@@ -142,66 +141,4 @@ test('input and asset modules release state and resources with the engine', asyn
   assert.equal(input.isDown('ArrowRight'), false);
   assert.deepEqual(released, ['sprite']);
   await assert.rejects(cache.get('other'));
-});
-
-test('optional network module connects on start, survives pause and closes on stop or disposal', () => {
-  const original = globalThis.WebSocket;
-  class Socket {
-    static OPEN = 1;
-    static instances: Socket[] = [];
-    readyState = 0;
-    bufferedAmount = 0;
-    closed = false;
-    onopen: (() => void) | null = null;
-    onmessage: ((event: { data: string }) => void) | null = null;
-    onclose: (() => void) | null = null;
-    onerror: (() => void) | null = null;
-    constructor(readonly url: string) {
-      Socket.instances.push(this);
-    }
-    send() {}
-    close() {
-      this.closed = true;
-      this.readyState = 3;
-    }
-  }
-  globalThis.WebSocket = Socket as unknown as typeof WebSocket;
-  const engine = new Engine();
-  try {
-    const network = networkModule<string, unknown>({
-      url: 'ws://example.invalid/ws',
-      decoder: { parse: (value) => value },
-      onMessage() {},
-    });
-    engine.install([network]);
-    assert.equal(Socket.instances.length, 0);
-    engine.start();
-    const first = Socket.instances[0]!;
-    assert.equal(first.url, 'ws://example.invalid/ws');
-    engine.pause();
-    engine.resume();
-    assert.equal(Socket.instances.length, 1);
-    assert.equal(first.closed, false);
-    engine.stop();
-    assert.equal(first.closed, true);
-    assert.equal(first.onmessage, null);
-    engine.start();
-    assert.equal(Socket.instances.length, 2);
-    engine.dispose();
-    assert.equal(Socket.instances[1]!.closed, true);
-    const paused = new Engine();
-    paused.start();
-    paused.pause();
-    try {
-      paused.install([network]);
-      assert.equal(Socket.instances.length, 2);
-      paused.resume();
-      assert.equal(Socket.instances.length, 3);
-    } finally {
-      paused.dispose();
-    }
-  } finally {
-    engine.dispose();
-    globalThis.WebSocket = original;
-  }
 });

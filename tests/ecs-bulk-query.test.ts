@@ -255,3 +255,136 @@ test('nested bulkQuery keeps write and destroy protection until the last active 
   assert.equal(world.destroy(entity), true);
   world.dispose();
 });
+
+test('withBulkQuery returns values, rejects promises, and always releases lock on throw', () => {
+  const world = new World();
+  const A = component<number>('A');
+  const B = component<boolean>('B');
+  const Missing = component<string>('Missing');
+  const e1 = world.create();
+  const e2 = world.create();
+  world.set(e1, A, 10);
+  world.set(e1, B, true);
+  world.set(e2, A, 20);
+
+  const sum = world.withBulkQuery([A, B], (entities) => {
+    assert.deepEqual(entities, [e1]);
+    return entities.reduce((acc, entity) => acc + world.require(entity, A), 0);
+  });
+  assert.equal(sum, 10);
+  assert.equal(world.withBulkQuery([A, Missing], (entities) => entities.length), 0);
+  assert.equal(world.withBulkQuery([], (entities) => entities.length), 2);
+
+  assert.throws(() => {
+    world.withBulkQuery([A], (entities) => {
+      assert.throws(() => world.set(e1, A, 99), /Cannot modify components during bulkQuery iteration/);
+      assert.throws(() => world.remove(e1, A), /Cannot modify components during bulkQuery iteration/);
+      assert.throws(() => world.destroy(e1), /Cannot destroy entities during bulkQuery iteration/);
+      assert.equal(entities.length, 2);
+      throw new Error('callback boom');
+    });
+  }, /callback boom/);
+
+  // 异常退出后必须立刻恢复可写与可销毁状态。
+  world.set(e1, A, 30);
+  assert.equal(world.get(e1, A), 30);
+
+  assert.throws(
+    () => world.withBulkQuery([A], () => Promise.resolve(1)),
+    /withBulkQuery callback must not return a Promise/,
+  );
+  assert.throws(
+    () => world.withBulkQuery([A], () => ({ then() {} })),
+    /withBulkQuery callback must not return a Promise/,
+  );
+  assert.equal(world.destroy(e2), true);
+  world.dispose();
+});
+
+test('nested withBulkQuery reuses isolated scratch buffers and handles dispose safely', () => {
+  const world = new World();
+  const A = component<number>('A');
+  const B = component<boolean>('B');
+  const e1 = world.create();
+  const e2 = world.create();
+  world.set(e1, A, 1);
+  world.set(e1, B, true);
+  world.set(e2, A, 2);
+
+  let firstOuterRef: readonly Entity[] | undefined;
+  let innerRef: readonly Entity[] | undefined;
+  world.withBulkQuery([A], (outer) => {
+    firstOuterRef = outer;
+    world.withBulkQuery([B], (inner) => {
+      innerRef = inner;
+      assert.notEqual(inner, outer);
+      assert.deepEqual(outer, [e1, e2]);
+      assert.deepEqual(inner, [e1]);
+    });
+    // 内层退出后外层快照与写锁必须依然有效。
+    assert.deepEqual(outer, [e1, e2]);
+    assert.equal(innerRef?.length, 0);
+    assert.throws(() => world.set(e1, A, 9), /Cannot modify components during bulkQuery iteration/);
+  });
+  assert.equal(firstOuterRef?.length, 0);
+
+  // 同深度复跑应复用 scratch buffer，避免反复分配数组。
+  world.withBulkQuery([A], (outerAgain) => {
+    assert.equal(outerAgain, firstOuterRef);
+    assert.equal(outerAgain.length, 2);
+  });
+
+  // 与旧式 bulkQuery 嵌套混用时，未关闭的旧迭代器仍保持锁。
+  let leaked: ReturnType<World['bulkQuery']> | undefined;
+  world.withBulkQuery([A], () => {
+    leaked = world.bulkQuery(B);
+    leaked.next();
+  });
+  assert.throws(() => world.set(e1, A, 3), /Cannot modify components during bulkQuery iteration/);
+  leaked!.return?.();
+  world.set(e1, A, 3);
+
+  // 回调内 dispose 不应回写已归零的深度或抛错。
+  world.withBulkQuery([A], () => {
+    world.dispose();
+  });
+  assert.throws(() => world.withBulkQuery([A], () => 0), /World is disposed/);
+});
+
+test('withBulkQuery consumes rejected Promises and thenables without unhandledRejection', async () => {
+  const world = new World();
+  const A = component<number>('A');
+  const entity = world.create();
+  world.set(entity, A, 1);
+
+  const unhandled: unknown[] = [];
+  const onUnhandled = (reason: unknown): void => {
+    unhandled.push(reason);
+  };
+  process.on('unhandledRejection', onUnhandled);
+  try {
+    assert.throws(
+      () => world.withBulkQuery([A], () => Promise.reject(new Error('rejected bulk callback'))),
+      /withBulkQuery callback must not return a Promise/,
+    );
+    assert.throws(
+      () =>
+        world.withBulkQuery([A], () => ({
+          then(_resolve?: unknown, reject?: (reason: unknown) => void) {
+            queueMicrotask(() => reject?.(new Error('rejected thenable')));
+          },
+        })),
+      /withBulkQuery callback must not return a Promise/,
+    );
+
+    // 抛错后锁已释放，可正常写入。
+    world.set(entity, A, 2);
+    assert.equal(world.get(entity, A), 2);
+
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    assert.deepEqual(unhandled, []);
+  } finally {
+    process.off('unhandledRejection', onUnhandled);
+    world.dispose();
+  }
+});

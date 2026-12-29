@@ -21,7 +21,6 @@ export const sections = {
     'guide/ecs.html',
     'guide/rendering.html',
     'guide/engine-modules.html',
-    'guide/networking.html',
   ],
   工具与工程: [
     'engineering/cli.html',

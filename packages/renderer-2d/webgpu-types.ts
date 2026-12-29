@@ -63,7 +63,7 @@ export interface WebGPUCommandEncoderLike {
   beginRenderPass(descriptor: {
     colorAttachments: ReadonlyArray<{
       view: WebGPUTextureViewLike;
-      clearValue: { r: number; g: number; b: number; a: number };
+      clearValue?: { r: number; g: number; b: number; a: number };
       loadOp: 'clear' | 'load';
       storeOp: 'store' | 'discard';
     }>;
@@ -80,7 +80,10 @@ export interface WebGPUQueueLike {
     size?: number,
   ): void;
   writeTexture(
-    destination: { texture: WebGPUTextureLike },
+    destination: {
+      texture: WebGPUTextureLike;
+      origin?: { x: number; y: number; z?: number };
+    },
     data: ArrayBufferView | ArrayBuffer,
     dataLayout: { bytesPerRow: number; rowsPerImage?: number },
     size: { width: number; height: number; depthOrArrayLayers?: number },

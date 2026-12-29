@@ -23,7 +23,7 @@ async function config(root: string, value: unknown) {
 test('missing and v0.4 configurations resolve as legacy without migration or optional directories', async () =>
   project(async (root) => {
     assert.equal((await loadProjectConfig(root)).profile, 'legacy-v0.4');
-    const old = { preset: 'client', style: 'css' };
+    const old = { preset: 'singleplayer', style: 'css' };
     await config(root, old);
     const resolved = await loadProjectConfig(root);
     assert.equal(resolved.schemaVersion, 1);
@@ -57,6 +57,8 @@ test('unsupported schemas/profiles and invalid fields report configuration prove
       { schemaVersion: 2 },
       { ...current, profile: 'other' },
       { ...current, style: 'sass' },
+      { ...current, preset: 'client' },
+      { ...current, preset: 'server' },
       { ...current, preset: 'other' },
       { ...current, paths: [] },
       { ...current, paths: { unknown: 'src/unknown' } },

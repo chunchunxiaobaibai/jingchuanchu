@@ -19,6 +19,7 @@ import { ASSETS_CONTEXT, THEME_CONTEXT } from '../packages/app/runtime/context-k
 import { createGameSceneAccess } from '../packages/app/runtime/game-scene-access.js';
 import { adaptGameScene } from '../packages/app/runtime/game-scene.js';
 import { defineActions, ActionSampler } from '../packages/app/runtime/input-actions.js';
+import { collisionModule } from '@xiaobaibaifqy/jingchuanchu-renderer-2d/collision';
 const Base = defineTheme({
   name: 'scene-theme',
   tokens: { accent: 'red' },
@@ -196,6 +197,62 @@ test('optional providers are lazy and parent exit invalidates an independently o
     page.dispose();
     assert.throws(() => access.useStore(Game), /disposed/);
     scope.dispose();
+  } finally {
+    engine.dispose();
+    app.dispose();
+  }
+});
+
+test('GameSceneContext.install preserves $game-clock ordering and skips lazy audio getter', async () => {
+  const { app, page } = owners();
+  const engine = new Engine({ tickRate: 60 });
+  const scenes = new SceneManager(engine);
+  const order: string[] = [];
+  const makeScene = (id: string) =>
+    defineGameScene({
+      id,
+      setup(context) {
+        context.clock.after(1 / 60, () => order.push(`${id}:clock`));
+        context.install([
+          collisionModule(),
+          {
+            id: 'probe',
+            setupScene(inner) {
+              inner.addSystem({
+                id: 'step',
+                update() {
+                  order.push(`${id}:probe`);
+                },
+              });
+            },
+          },
+        ]);
+      },
+    });
+  const adapt = (id: string) =>
+    adaptGameScene(makeScene(id), {}, (core) => {
+      const access = createGameSceneAccess(page, core.scope);
+      return {
+        get assets() {
+          return access.assets;
+        },
+        useStore: access.useStore,
+        useTheme: access.useTheme,
+        readActions: () => neutral,
+      };
+    });
+  try {
+    await scenes.switchTo(adapt('first'));
+    await scenes.switchTo(adapt('second'));
+    const systems = engine.getSystems().map((system) => system.id);
+    assert.deepEqual(systems, [
+      `scene:${scenes.managerId}:2:second:$game-clock`,
+      `scene:${scenes.managerId}:2:second:step`,
+      `scene:${scenes.managerId}:2:second:collision-2d:detect`,
+    ]);
+    engine.start();
+    engine.advance(1 / 60);
+    assert.deepEqual(order, ['second:clock', 'second:probe']);
   } finally {
     engine.dispose();
     app.dispose();

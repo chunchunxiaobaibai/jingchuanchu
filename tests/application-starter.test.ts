@@ -21,9 +21,9 @@ test('new CSS/Less browser starters generate pages/components and pass source-ba
   workspace(async (container) => {
     for (const [preset, style] of [
       ['singleplayer', 'css'],
-      ['client', 'less'],
+      ['singleplayer', 'less'],
     ] as const) {
-      const root = join(container, preset);
+      const root = join(container, `${preset}-${style}`);
       await createProject(root, { preset, style });
       for (const file of [
         'src/assets/audio/collect.wav',
@@ -59,7 +59,7 @@ test('new CSS/Less browser starters generate pages/components and pass source-ba
       const pkg = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
       assert.ok(pkg.devDependencies['@xiaobaibaifqy/jingchuanchu-tooling']);
       assert.equal('@xiaobaibaifqy/jingchuanchu-tooling' in pkg.dependencies, false);
-      assert.equal('@xiaobaibaifqy/jingchuanchu-net' in pkg.dependencies, preset === 'client');
+      assert.equal('@xiaobaibaifqy/jingchuanchu-net' in pkg.dependencies, false);
       // Repository verification only: published application entry packaging belongs to T36.
       const tsconfig = JSON.parse(await readFile(join(root, 'tsconfig.json'), 'utf8'));
       assert.equal('customConditions' in tsconfig.compilerOptions, false);
@@ -96,9 +96,9 @@ test('new CSS/Less browser starters generate pages/components and pass source-ba
     }
   }));
 
-test('core/server keep non-UI presets and explicit legacy browser creation still uses the old model', async () =>
+test('core keeps non-UI preset and explicit legacy browser creation still uses the old model', async () =>
   workspace(async (container) => {
-    for (const preset of ['core', 'server'] as const) {
+    for (const preset of ['core'] as const) {
       const root = join(container, preset);
       await createProject(root, { preset });
       assert.equal((await loadProjectConfig(root)).profile, 'legacy-v0.4');

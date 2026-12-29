@@ -18,7 +18,7 @@
       <a class="brand" href="../index.html"
         ><img src="../assets/logo.svg" alt="" width="30" height="30" /><span
           >镜川初<small>JINGCHUANCHU</small></span
-        ><span class="version">0.6.0</span></a
+        ><span class="version">0.7.0</span></a
       ><button class="search-trigger" type="button" data-open-search>
         <span aria-hidden="true">⌕</span> 搜索文档 <kbd>Ctrl K</kbd>
       </button>
@@ -58,8 +58,7 @@
           <a href="../guide/gameplay.html">场景与游戏循环</a
           ><a href="../guide/ecs.html">ECS 与游戏循环</a
           ><a href="../guide/rendering.html">渲染、碰撞与引擎能力</a
-          ><a href="../guide/engine-modules.html">自定义模块</a
-          ><a href="../guide/networking.html">联网接入</a>
+          ><a href="../guide/engine-modules.html">自定义模块</a>
         </section>
         <section>
           <h2>工具与工程</h2>
@@ -125,9 +124,9 @@
           </p>
           <p>
             归档含 npm tgz、每包
-            README/LICENSE/源码/ESM/声明、整套开发文档、安装器和示例。单机无需安装 ws
-            或联网游戏规则；服务端安装会正常从 npm 获取 ws。 SHA-256
-            检查确认文件与分发清单一致，不代替发行者身份的验证。
+            README/LICENSE/源码/ESM/声明、整套开发文档、安装器和示例。引擎为纯浏览器端、后端语言无关的
+            8 个包，不内置 Node.js 服务端包或 <code>ws</code> 依赖，也不包含具体联网游戏规则。
+            SHA-256 检查确认文件与分发清单一致，不代替发行者身份的验证。
           </p>
           <h2 id="在引擎仓库生成分发包">在引擎仓库生成分发包</h2>
           <div class="code-block">
@@ -136,10 +135,10 @@
 npm run dist:release</code></pre>
           </div>
           <p>
-            dist:release 构建 10 个包、打包
+            dist:release 构建 8 个包、打包
             tgz、检查模板并生成归档，不自动上传或启动浏览器。需要独立包消费验证时，执行 npm run
             test:app:distribution；需要完整 Node 分发验证时，执行 npm run
-            test:distribution:node（会重新构建套件并验证安装器、独立示例/模板与实际网络往返）。不要因文档修改重复运行分发或全量检查。test:2d/test:distribution
+            test:distribution:node（会重新构建套件并验证安装器与独立示例/模板）。不要因文档修改重复运行分发或全量检查。test:2d/test:distribution
             会启动浏览器，仅在明确安排时执行。
           </p>
           <div class="code-block">
@@ -161,12 +160,11 @@ npm run dist:release</code></pre>
             <pre><code>node "E:\CodexProject\xiaobaifqy-engine\dist\releases\jingchuanchu-engine-0.6.0\install.mjs" --preset singleplayer --target "E:\MyGame"</code></pre>
           </div>
           <p>
-            <code>core</code> 只安装内核；<code>singleplayer</code> 安装网页单机模块；<code
-              >client</code
+            <code>core</code> 只安装内核；<code>singleplayer</code>
+            安装网页单机模块。安装器直接使用本地 tgz，无需 npm 登录或发布权限。<code
+              >--offline</code
             >
-            加入网络客户端；<code>server</code> 安装服务端及其依赖。安装器直接使用本地 tgz，无需 npm
-            登录或发布权限。<code>--offline</code> 表示不访问 registry，服务端的
-            <code>ws</code> 必须已经缓存。
+            表示不访问 registry，外部开发工具依赖需已缓存。
           </p>
           <p>安装后仍通过公开包名引用，例如：</p>
           <div class="code-block">
@@ -184,9 +182,9 @@ npm run dist:release</code></pre>
             <pre><code>npm install ./vendor/xiaobaibaifqy-jingchuanchu-ecs-0.6.0.tgz ./vendor/xiaobaibaifqy-jingchuanchu-core-0.6.0.tgz</code></pre>
           </div>
           <p>
-            网页单机还需 browser、renderer-2d、input、assets；网络客户端再加 net，服务端再加 net 和
-            net-server。一次安装全部选中包，避免内部 <code>^0.6.0</code> 依赖去公共 registry
-            查找尚未发布的版本。保存 <code>vendor/</code>、<code>package.json</code> 和
+            网页单机还需 browser、renderer-2d、input、assets。一次安装全部选中包，避免内部
+            <code>^0.6.0</code> 依赖去公共 registry 查找尚未发布的版本。保存
+            <code>vendor/</code>、<code>package.json</code> 和
             <code>package-lock.json</code>；升级引擎后重新打包并安装同一版本的全部选中包。
           </p>
           <h3 id="方式比较">方式比较</h3>
@@ -207,7 +205,8 @@ npm run dist:release</code></pre>
           <p>
             新项目优先用配套 tooling create --bundle：自动复制依赖闭包到
             vendor，离开套件目录仍可重建。已有 application 项目用 add --modules 选择模块并写入
-            vendor，再 npm install 更新锁文件。--all 包含服务端包，不适合无差别加入网页项目。
+            vendor，再 npm install 更新锁文件。--all 会安装全部 8 个工作区包（含开发工具
+            tooling），按需使用 <code>--modules</code> 即可。
           </p>
           <p>
             同一套件内的已有相同字节附件可复用；同名不同字节附件拒绝覆盖。若同版本号源码快照与历史产物内容不同时，优先新建项目并迁移业务，不覆盖旧
@@ -246,7 +245,7 @@ npm run dist:release</code></pre>
           >
         </nav>
         <footer class="page-footer">
-          <span>镜川初 · Jingchuanchu Engine</span><span>MIT License · 0.6.0</span>
+          <span>镜川初 · Jingchuanchu Engine</span><span>MIT License · 0.7.0</span>
         </footer>
       </main>
       <aside class="outline" aria-label="本页目录">

@@ -17,13 +17,11 @@ interface Manifest {
 const presets: Record<string, string[]> = {
   core: ['ecs', 'core'],
   singleplayer: ['core', 'browser', 'renderer-2d', 'input', 'assets'],
-  client: ['core', 'browser', 'renderer-2d', 'input', 'assets', 'net'],
-  server: ['core', 'net-server'],
 };
 const args = process.argv.slice(2);
 if (args.includes('--help')) {
   console.log(
-    'node install.mjs [--preset core|singleplayer|client|server | --modules ecs,core,...] [--target ./my-game] [--offline] [--dry-run]',
+    'node install.mjs [--preset core|singleplayer | --modules ecs,core,...] [--target ./my-game] [--offline] [--dry-run]',
   );
 } else {
   let preset = 'singleplayer';

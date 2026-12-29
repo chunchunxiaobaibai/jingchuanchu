@@ -21,7 +21,7 @@
       <a class="brand" href="../index.html"
         ><img src="../assets/logo.svg" alt="" width="30" height="30" /><span
           >镜川初<small>JINGCHUANCHU</small></span
-        ><span class="version">0.6.0</span></a
+        ><span class="version">0.7.0</span></a
       ><button class="search-trigger" type="button" data-open-search>
         <span aria-hidden="true">⌕</span> 搜索文档 <kbd>Ctrl K</kbd>
       </button>
@@ -55,7 +55,6 @@
           ><a href="../api/core.html">引擎与作用域</a><a href="../api/ecs.html">实体与组件</a
           ><a href="../api/browser.html">浏览器运行</a><a href="../api/renderer-2d.html">2D 渲染</a
           ><a href="../api/input.html">键盘与指针</a><a href="../api/assets.html">资源缓存</a
-          ><a href="../api/net.html">网络客户端</a><a href="../api/net-server.html">网络服务端</a
           ><a href="../api/tooling.html">CLI 与构建工具</a>
         </section>
         <details>
@@ -579,7 +578,7 @@
           </section>
           <section class="api-entry">
             <h2 id="application">@xiaobaibaifqy/jingchuanchu-app/application</h2>
-            <p><span class="tag">226 项导出</span></p>
+            <p><span class="tag">270 项导出</span></p>
             <div class="symbol-index">
               <a href="#application-batch">batch</a
               ><a href="#application-bindAccessRouter">bindAccessRouter</a
@@ -598,6 +597,7 @@
               ><a href="#application-defineActions">defineActions</a
               ><a href="#application-defineApplication">defineApplication</a
               ><a href="#application-defineAssetGroup">defineAssetGroup</a
+              ><a href="#application-defineAudioSource">defineAudioSource</a
               ><a href="#application-defineComponent">defineComponent</a
               ><a href="#application-defineGameScene">defineGameScene</a
               ><a href="#application-definePage">definePage</a
@@ -642,6 +642,7 @@
               ><a href="#application-AccessGuardOptions">AccessGuardOptions</a
               ><a href="#application-AccessPolicy">AccessPolicy</a
               ><a href="#application-AccessReturnOptions">AccessReturnOptions</a
+              ><a href="#application-ActionBindingOverride">ActionBindingOverride</a
               ><a href="#application-ActionDefinitions">ActionDefinitions</a
               ><a href="#application-ActionEntries">ActionEntries</a
               ><a href="#application-ActionEntry">ActionEntry</a
@@ -664,6 +665,7 @@
               ><a href="#application-AssetGroupLease">AssetGroupLease</a
               ><a href="#application-AssetGroupProgress">AssetGroupProgress</a
               ><a href="#application-AssetImage">AssetImage</a
+              ><a href="#application-AssetKeyLease">AssetKeyLease</a
               ><a href="#application-AssetLoadOptions">AssetLoadOptions</a
               ><a href="#application-AssetTransport">AssetTransport</a
               ><a href="#application-AssetValue">AssetValue</a
@@ -671,16 +673,30 @@
               ><a href="#application-AtlasFrame">AtlasFrame</a
               ><a href="#application-AtlasFrames">AtlasFrames</a
               ><a href="#application-AudioAssetEntry">AudioAssetEntry</a
+              ><a href="#application-AudioBank">AudioBank</a
+              ><a href="#application-AudioBankEntrySpec">AudioBankEntrySpec</a
+              ><a href="#application-AudioBankEntryState">AudioBankEntryState</a
+              ><a href="#application-AudioBankPlayback">AudioBankPlayback</a
+              ><a href="#application-AudioBankPlayOptions">AudioBankPlayOptions</a
+              ><a href="#application-AudioBankPlayResult">AudioBankPlayResult</a
+              ><a href="#application-AudioBankStats">AudioBankStats</a
+              ><a href="#application-AudioBankStatus">AudioBankStatus</a
+              ><a href="#application-AudioBlockedReason">AudioBlockedReason</a
               ><a href="#application-AudioChannel">AudioChannel</a
+              ><a href="#application-AudioClipRefCounts">AudioClipRefCounts</a
               ><a href="#application-AudioControls">AudioControls</a
               ><a href="#application-AudioDriver">AudioDriver</a
               ><a href="#application-AudioGroup">AudioGroup</a
               ><a href="#application-AudioKey">AudioKey</a
+              ><a href="#application-AudioOverflowPolicy">AudioOverflowPolicy</a
               ><a href="#application-AudioPlayback">AudioPlayback</a
               ><a href="#application-AudioPlaybackOptions">AudioPlaybackOptions</a
               ><a href="#application-AudioPlaybackState">AudioPlaybackState</a
               ><a href="#application-AudioPlayResult">AudioPlayResult</a
               ><a href="#application-AudioPreferences">AudioPreferences</a
+              ><a href="#application-AudioPrepareOptions">AudioPrepareOptions</a
+              ><a href="#application-AudioSourcePlayOptions">AudioSourcePlayOptions</a
+              ><a href="#application-AudioSourceToken">AudioSourceToken</a
               ><a href="#application-AudioState">AudioState</a
               ><a href="#application-AudioUnlockResult">AudioUnlockResult</a
               ><a href="#application-AudioVoice">AudioVoice</a
@@ -691,10 +707,22 @@
               ><a href="#application-AuthSession">AuthSession</a
               ><a href="#application-AuthUser">AuthUser</a
               ><a href="#application-AxisAction">AxisAction</a
+              ><a href="#application-AxisBindingOverride">AxisBindingOverride</a
+              ><a href="#application-BinaryAssetEntry">BinaryAssetEntry</a
+              ><a href="#application-BindingProfile">BindingProfile</a
               ><a href="#application-BrowserHistoryHost">BrowserHistoryHost</a
               ><a href="#application-ButtonAction">ButtonAction</a
+              ><a href="#application-ButtonBindingOverride">ButtonBindingOverride</a
               ><a href="#application-ButtonSnapshot">ButtonSnapshot</a
+              ><a href="#application-CanvasBackendKind">CanvasBackendKind</a
+              ><a href="#application-CanvasBackendProvider">CanvasBackendProvider</a
+              ><a href="#application-CanvasBackendTarget">CanvasBackendTarget</a
+              ><a href="#application-CanvasRendererFactory">CanvasRendererFactory</a
+              ><a href="#application-CanvasRendererFactoryContext">CanvasRendererFactoryContext</a
               ><a href="#application-CanvasRuntimeRenderer">CanvasRuntimeRenderer</a
+              ><a href="#application-CanvasSurfaceInfo">CanvasSurfaceInfo</a
+              ><a href="#application-CanvasSurfaceLossInfo">CanvasSurfaceLossInfo</a
+              ><a href="#application-CanvasSurfaceStateEvent">CanvasSurfaceStateEvent</a
               ><a href="#application-ComponentContext">ComponentContext</a
               ><a href="#application-ComponentDefinition">ComponentDefinition</a
               ><a href="#application-ComponentHookContext">ComponentHookContext</a
@@ -703,6 +731,7 @@
               ><a href="#application-ComponentOptions">ComponentOptions</a
               ><a href="#application-ComponentReference">ComponentReference</a
               ><a href="#application-ConvertedModel">ConvertedModel</a
+              ><a href="#application-CreateActionsOptions">CreateActionsOptions</a
               ><a href="#application-DecodedAudio">DecodedAudio</a
               ><a href="#application-EffectOptions">EffectOptions</a
               ><a href="#application-GameCanvasHandle">GameCanvasHandle</a
@@ -710,20 +739,26 @@
               ><a href="#application-GameCanvasScene">GameCanvasScene</a
               ><a href="#application-GameCanvasStatus">GameCanvasStatus</a
               ><a href="#application-GameClock">GameClock</a
+              ><a href="#application-GameClockOptions">GameClockOptions</a
+              ><a href="#application-GameClockTaskError">GameClockTaskError</a
+              ><a href="#application-GameClockTaskErrorHandler">GameClockTaskErrorHandler</a
               ><a href="#application-GamePoint">GamePoint</a
               ><a href="#application-GameSceneAccess">GameSceneAccess</a
               ><a href="#application-GameSceneContext">GameSceneContext</a
               ><a href="#application-GameSceneControls">GameSceneControls</a
               ><a href="#application-GameSceneDefinition">GameSceneDefinition</a
               ><a href="#application-GameSceneOptions">GameSceneOptions</a
+              ><a href="#application-GameSceneRenderContext">GameSceneRenderContext</a
               ><a href="#application-GameTimer">GameTimer</a
               ><a href="#application-GameTimerStatus">GameTimerStatus</a
               ><a href="#application-GuardResult">GuardResult</a
               ><a href="#application-HistoryDriver">HistoryDriver</a
               ><a href="#application-HistoryEntry">HistoryEntry</a
+              ><a href="#application-HostScope">HostScope</a
               ><a href="#application-IdleScheduler">IdleScheduler</a
               ><a href="#application-ImageAssetEntry">ImageAssetEntry</a
               ><a href="#application-InputDefinition">InputDefinition</a
+              ><a href="#application-InputFocusPolicy">InputFocusPolicy</a
               ><a href="#application-JsonAssetEntry">JsonAssetEntry</a
               ><a href="#application-ModelConversion">ModelConversion</a
               ><a href="#application-ModelDefinition">ModelDefinition</a
@@ -763,6 +798,8 @@
               ><a href="#application-SaveOptions">SaveOptions</a
               ><a href="#application-SaveResetResult">SaveResetResult</a
               ><a href="#application-SaveResult">SaveResult</a
+              ><a href="#application-SceneRenderInvocation">SceneRenderInvocation</a
+              ><a href="#application-SceneScope">SceneScope</a
               ><a href="#application-ServiceContext">ServiceContext</a
               ><a href="#application-ServiceDefinition">ServiceDefinition</a
               ><a href="#application-ServiceFactory">ServiceFactory</a
@@ -775,10 +812,15 @@
               ><a href="#application-StoreTaskContext">StoreTaskContext</a
               ><a href="#application-StoreTaskOptions">StoreTaskOptions</a
               ><a href="#application-StoreTaskResult">StoreTaskResult</a
+              ><a href="#application-SurfaceScope">SurfaceScope</a
+              ><a href="#application-SurfaceState">SurfaceState</a
+              ><a href="#application-SwitchRendererOptions">SwitchRendererOptions</a
+              ><a href="#application-TaskErrorPolicy">TaskErrorPolicy</a
               ><a href="#application-TemplateClass">TemplateClass</a
               ><a href="#application-TemplateField">TemplateField</a
               ><a href="#application-TemplateOutput">TemplateOutput</a
               ><a href="#application-TemplateScope">TemplateScope</a
+              ><a href="#application-TextAssetEntry">TextAssetEntry</a
               ><a href="#application-ThemeAsset">ThemeAsset</a
               ><a href="#application-ThemeAssets">ThemeAssets</a
               ><a href="#application-ThemeAtlasRegion">ThemeAtlasRegion</a
@@ -793,6 +835,7 @@
               ><a href="#application-TweenHandle">TweenHandle</a
               ><a href="#application-TweenOptions">TweenOptions</a
               ><a href="#application-TweenOutput">TweenOutput</a
+              ><a href="#application-TweenQueueOptions">TweenQueueOptions</a
               ><a href="#application-TweenStatus">TweenStatus</a
               ><a href="#application-TweenValue">TweenValue</a
               ><a href="#application-Viewport">Viewport</a
@@ -881,14 +924,14 @@
                 <code>createActions</code><span class="tag">函数</span>
               </h3>
               <p>Scope-owned DOM adapter. The game loop decides when to consume each snapshot.</p>
-              <p class="source-location">packages/app/runtime/browser-actions.ts:72</p>
+              <p class="source-location">packages/app/runtime/browser-actions.ts:110</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { createActions } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
               </details>
               <div class="code-block">
                 <div class="code-label">TypeScript · 公开签名</div>
-                <pre><code>function createActions&lt;A extends ActionEntries&gt;(options: { definition: ActionDefinitions&lt;A&gt;; canvas: HTMLCanvasElement; viewport: Viewport; scope: Scope; host?: HTMLElement; getGamepads?: () =&gt; readonly (Gamepad | null)[] | null; }): Actions&lt;A&gt;;</code></pre>
+                <pre><code>function createActions&lt;A extends ActionEntries&gt;(options: CreateActionsOptions&lt;A&gt;): Actions&lt;A&gt;;</code></pre>
               </div>
             </section>
             <section class="api-symbol">
@@ -914,14 +957,14 @@
                 <code>createGameClock</code><span class="tag">函数</span>
               </h3>
               <p>A scene-owned clock advanced only by its existing Engine fixed-step system.</p>
-              <p class="source-location">packages/app/runtime/game-clock.ts:45</p>
+              <p class="source-location">packages/app/runtime/game-clock.ts:64</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { createGameClock } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
               </details>
               <div class="code-block">
                 <div class="code-label">TypeScript · 公开签名</div>
-                <pre><code>function createGameClock(options: { scope: Scope; source?: string; }): GameClock;</code></pre>
+                <pre><code>function createGameClock(options: GameClockOptions): GameClock;</code></pre>
               </div>
             </section>
             <section class="api-symbol">
@@ -1013,21 +1056,21 @@
               <p>
                 Scope-owned contain viewport, with a host adapter or an injected geometry driver.
               </p>
-              <p class="source-location">packages/app/runtime/viewport.ts:66</p>
+              <p class="source-location">packages/app/runtime/viewport.ts:70</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { createViewport } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
               </details>
               <div class="code-block">
                 <div class="code-label">TypeScript · 公开签名</div>
-                <pre><code>function createViewport(options: { canvas: HTMLCanvasElement; width: number; height: number; fit?: "contain"; maxPixelRatio?: number; scope: Scope; driver?: ViewportDriver; }): Viewport;</code></pre>
+                <pre><code>function createViewport(options: { canvas: HTMLCanvasElement; width: number; height: number; fit?: "contain"; maxPixelRatio?: number; pixelRatio?: number; scope: Scope; driver?: ViewportDriver; }): Viewport;</code></pre>
               </div>
             </section>
             <section class="api-symbol">
               <h3 id="application-defineActions">
                 <code>defineActions</code><span class="tag">函数</span>
               </h3>
-              <p class="source-location">packages/app/runtime/input-actions.ts:180</p>
+              <p class="source-location">packages/app/runtime/input-actions.ts:436</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { defineActions } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -1066,6 +1109,20 @@
               </div>
             </section>
             <section class="api-symbol">
+              <h3 id="application-defineAudioSource">
+                <code>defineAudioSource</code><span class="tag">函数</span>
+              </h3>
+              <p class="source-location">packages/core/audio.ts:34</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { defineAudioSource } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 公开签名</div>
+                <pre><code>function defineAudioSource&lt;Options = void&gt;(name: string): AudioSourceToken&lt;Options&gt;;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
               <h3 id="application-defineComponent">
                 <code>defineComponent</code><span class="tag">函数</span>
               </h3>
@@ -1083,7 +1140,7 @@
               <h3 id="application-defineGameScene">
                 <code>defineGameScene</code><span class="tag">函数</span>
               </h3>
-              <p class="source-location">packages/app/runtime/game-scene.ts:60</p>
+              <p class="source-location">packages/app/runtime/game-scene.ts:250</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { defineGameScene } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -1403,7 +1460,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-ActionError">
                 <code>ActionError</code><span class="tag">类</span>
               </h3>
-              <p class="source-location">packages/app/runtime/input-actions.ts:74</p>
+              <p class="source-location">packages/app/runtime/input-actions.ts:96</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { ActionError } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -1455,7 +1512,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-AssetError">
                 <code>AssetError</code><span class="tag">类</span>
               </h3>
-              <p class="source-location">packages/app/runtime/asset-types.ts:98</p>
+              <p class="source-location">packages/app/runtime/asset-types.ts:124</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { AssetError } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -1484,7 +1541,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-AudioError">
                 <code>AudioError</code><span class="tag">类</span>
               </h3>
-              <p class="source-location">packages/app/runtime/audio-driver.ts:23</p>
+              <p class="source-location">packages/core/audio.ts:42</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { AudioError } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -1564,7 +1621,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-CanvasHostError">
                 <code>CanvasHostError</code><span class="tag">类</span>
               </h3>
-              <p class="source-location">packages/app/runtime/canvas-host.ts:14</p>
+              <p class="source-location">packages/app/runtime/canvas-host.ts:23</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { CanvasHostError } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -1616,7 +1673,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-GameClockError">
                 <code>GameClockError</code><span class="tag">类</span>
               </h3>
-              <p class="source-location">packages/app/runtime/game-clock.ts:20</p>
+              <p class="source-location">packages/app/runtime/game-clock.ts:39</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { GameClockError } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -1643,7 +1700,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-GameSceneError">
                 <code>GameSceneError</code><span class="tag">类</span>
               </h3>
-              <p class="source-location">packages/app/runtime/game-scene.ts:46</p>
+              <p class="source-location">packages/app/runtime/game-scene.ts:235</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { GameSceneError } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -1872,7 +1929,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-TweenError">
                 <code>TweenError</code><span class="tag">类</span>
               </h3>
-              <p class="source-location">packages/app/runtime/tweens.ts:19</p>
+              <p class="source-location">packages/app/runtime/tweens.ts:30</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { TweenError } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -1899,7 +1956,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-ViewportError">
                 <code>ViewportError</code><span class="tag">类</span>
               </h3>
-              <p class="source-location">packages/app/runtime/viewport.ts:50</p>
+              <p class="source-location">packages/app/runtime/viewport.ts:54</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { ViewportError } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2007,10 +2064,24 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               </div>
             </section>
             <section class="api-symbol">
+              <h3 id="application-ActionBindingOverride">
+                <code>ActionBindingOverride</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/app/runtime/input-actions.ts:79</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type ActionBindingOverride } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>type ActionBindingOverride = AxisBindingOverride | ButtonBindingOverride;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
               <h3 id="application-ActionDefinitions">
                 <code>ActionDefinitions</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/input-actions.ts:58</p>
+              <p class="source-location">packages/app/runtime/input-actions.ts:61</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type ActionDefinitions } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2027,7 +2098,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-ActionEntries">
                 <code>ActionEntries</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/input-actions.ts:57</p>
+              <p class="source-location">packages/app/runtime/input-actions.ts:60</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type ActionEntries } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2041,7 +2112,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-ActionEntry">
                 <code>ActionEntry</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/input-actions.ts:56</p>
+              <p class="source-location">packages/app/runtime/input-actions.ts:59</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type ActionEntry } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2053,7 +2124,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
             </section>
             <section class="api-symbol">
               <h3 id="application-Actions"><code>Actions</code><span class="tag">类型</span></h3>
-              <p class="source-location">packages/app/runtime/browser-actions.ts:18</p>
+              <p class="source-location">packages/app/runtime/browser-actions.ts:29</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type Actions } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2062,12 +2133,19 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
                 <div class="code-label">TypeScript · 类型定义</div>
                 <pre><code>interface Actions&lt;A extends ActionEntries&gt; {
   readonly disposed: boolean;
-  read(): ActionSnapshot&lt;A&gt;;
+  readonly focusPolicy: InputFocusPolicy;
+  sample(tick?: number): ActionSnapshot&lt;A&gt;;
+  read(tick?: number): ActionSnapshot&lt;A&gt;;
+  snapshot(): ActionSnapshot&lt;A&gt;;
   setVirtual&lt;K extends keyof A &amp; string&gt;(
     key: K,
     value: A[K] extends AxisAction ? number : boolean,
     source?: string,
   ): void;
+  rebind(action: keyof A &amp; string, binding: ActionBindingOverride): void;
+  applyProfile(profile: BindingProfile): void;
+  exportProfile(): BindingProfile;
+  resetBindings(): void;
   clear(): void;
   setActive(active: boolean): void;
   dispose(): void;
@@ -2078,7 +2156,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-ActionSnapshot">
                 <code>ActionSnapshot</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/input-actions.ts:67</p>
+              <p class="source-location">packages/app/runtime/input-actions.ts:89</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type ActionSnapshot } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2098,7 +2176,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-ApplicationAssetOptions">
                 <code>ApplicationAssetOptions</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/asset-types.ts:94</p>
+              <p class="source-location">packages/app/runtime/asset-types.ts:120</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type ApplicationAssetOptions } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2115,7 +2193,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-ApplicationAudioOptions">
                 <code>ApplicationAudioOptions</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/application-audio.ts:15</p>
+              <p class="source-location">packages/app/runtime/application-audio.ts:22</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type ApplicationAudioOptions } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2290,7 +2368,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-AssetAtlas">
                 <code>AssetAtlas</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/asset-types.ts:36</p>
+              <p class="source-location">packages/app/runtime/asset-types.ts:50</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type AssetAtlas } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2307,7 +2385,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-AssetContext">
                 <code>AssetContext</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/asset-types.ts:88</p>
+              <p class="source-location">packages/app/runtime/asset-types.ts:109</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type AssetContext } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2319,6 +2397,11 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
     group: AssetGroup&lt;E&gt;,
     options?: AssetLoadOptions,
   ): Promise&lt;AssetGroupLease&lt;E&gt;&gt;;
+  loadKey&lt;E extends AssetEntries, K extends keyof E &amp; string&gt;(
+    group: AssetGroup&lt;E&gt;,
+    key: K,
+    options?: AssetLoadOptions,
+  ): Promise&lt;AssetKeyLease&lt;AssetValue&lt;E[K]&gt;&gt;&gt;;
 }</code></pre>
               </div>
             </section>
@@ -2326,7 +2409,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-AssetEntries">
                 <code>AssetEntries</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/asset-types.ts:30</p>
+              <p class="source-location">packages/app/runtime/asset-types.ts:44</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type AssetEntries } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2340,21 +2423,27 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-AssetEntry">
                 <code>AssetEntry</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/asset-types.ts:29</p>
+              <p class="source-location">packages/app/runtime/asset-types.ts:37</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type AssetEntry } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
               </details>
               <div class="code-block">
                 <div class="code-label">TypeScript · 类型定义</div>
-                <pre><code>type AssetEntry = ImageAssetEntry | AudioAssetEntry | JsonAssetEntry | AtlasAssetEntry;</code></pre>
+                <pre><code>type AssetEntry =
+  | ImageAssetEntry
+  | AudioAssetEntry
+  | BinaryAssetEntry
+  | TextAssetEntry
+  | JsonAssetEntry
+  | AtlasAssetEntry;</code></pre>
               </div>
             </section>
             <section class="api-symbol">
               <h3 id="application-AssetGroup">
                 <code>AssetGroup</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/asset-types.ts:62</p>
+              <p class="source-location">packages/app/runtime/asset-types.ts:78</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type AssetGroup } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2372,7 +2461,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-AssetGroupLease">
                 <code>AssetGroupLease</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/asset-types.ts:78</p>
+              <p class="source-location">packages/app/runtime/asset-types.ts:94</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type AssetGroupLease } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2389,7 +2478,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-AssetGroupProgress">
                 <code>AssetGroupProgress</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/asset-types.ts:71</p>
+              <p class="source-location">packages/app/runtime/asset-types.ts:87</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type AssetGroupProgress } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2409,7 +2498,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-AssetImage">
                 <code>AssetImage</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/asset-types.ts:31</p>
+              <p class="source-location">packages/app/runtime/asset-types.ts:45</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type AssetImage } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2424,10 +2513,27 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               </div>
             </section>
             <section class="api-symbol">
+              <h3 id="application-AssetKeyLease">
+                <code>AssetKeyLease</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/app/runtime/asset-types.ts:98</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type AssetKeyLease } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface AssetKeyLease&lt;T&gt; {
+  readonly value: T;
+  release(): void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
               <h3 id="application-AssetLoadOptions">
                 <code>AssetLoadOptions</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/asset-types.ts:83</p>
+              <p class="source-location">packages/app/runtime/asset-types.ts:102</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type AssetLoadOptions } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2438,6 +2544,8 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
   readonly signal?: CancellationSignal;
   readonly onProgress?: (progress: AssetGroupProgress) =&gt; void;
   readonly priority?: AssetLoadPriority;
+  /** Retain successful entries from a failed group load for same-owner retries; defaults to false. */
+  readonly retainOnFailure?: boolean;
 }</code></pre>
               </div>
             </section>
@@ -2445,7 +2553,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-AssetTransport">
                 <code>AssetTransport</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/asset-types.ts:67</p>
+              <p class="source-location">packages/app/runtime/asset-types.ts:83</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type AssetTransport } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2462,7 +2570,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-AssetValue">
                 <code>AssetValue</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/asset-types.ts:50</p>
+              <p class="source-location">packages/app/runtime/asset-types.ts:66</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type AssetValue } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2480,7 +2588,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-AtlasAssetEntry">
                 <code>AtlasAssetEntry</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/asset-types.ts:25</p>
+              <p class="source-location">packages/app/runtime/asset-types.ts:33</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type AtlasAssetEntry } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2497,7 +2605,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-AtlasFrame">
                 <code>AtlasFrame</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/asset-types.ts:18</p>
+              <p class="source-location">packages/app/runtime/asset-types.ts:26</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type AtlasFrame } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2516,7 +2624,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-AtlasFrames">
                 <code>AtlasFrames</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/asset-types.ts:24</p>
+              <p class="source-location">packages/app/runtime/asset-types.ts:32</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type AtlasFrames } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2530,7 +2638,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-AudioAssetEntry">
                 <code>AudioAssetEntry</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/asset-types.ts:11</p>
+              <p class="source-location">packages/app/runtime/asset-types.ts:13</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type AudioAssetEntry } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2543,10 +2651,199 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               </div>
             </section>
             <section class="api-symbol">
+              <h3 id="application-AudioBank">
+                <code>AudioBank</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/app/runtime/audio-bank.ts:122</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type AudioBank } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface AudioBank&lt;E extends AssetEntries = AssetEntries&gt; {
+  readonly status: ReadSignal&lt;AudioBankStatus&gt;;
+  getEntryState(key: AudioKey&lt;E&gt; | string): AudioBankEntryState | undefined;
+  stats(): AudioBankStats;
+  /** 同步起音：仅对 ready 条目在当前调用栈立即起音，不隐式排队。 */
+  playNow(key: AudioKey&lt;E&gt;, options?: AudioBankPlayOptions): AudioBankPlayResult;
+  /** ready 条目走同步快路径；解码中条目按 maxDelayMs 有限等待，超时返回 blocked/timeout。 */
+  play(key: AudioKey&lt;E&gt;, options?: AudioBankPlayOptions): Promise&lt;AudioBankPlayResult&gt;;
+  /** 播放通过 defineAudioSource 定义的程序化音源，统一接入 AudioMixer 与播放策略。 */
+  playSource&lt;Options = void&gt;(
+    token: AudioSourceToken&lt;Options&gt;,
+    options?: AudioSourcePlayOptions&lt;Options&gt;,
+  ): AudioBankPlayResult;
+  dispose(): void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="application-AudioBankEntrySpec">
+                <code>AudioBankEntrySpec</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/app/runtime/audio-bank.ts:80</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type AudioBankEntrySpec } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface AudioBankEntrySpec {
+  readonly key: string;
+  readonly channel?: AudioChannel;
+  readonly group?: string;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="application-AudioBankEntryState">
+                <code>AudioBankEntryState</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/app/runtime/audio-bank.ts:23</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type AudioBankEntryState } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>type AudioBankEntryState =
+  | 'waiting-unlock'
+  | 'queued'
+  | 'decoding'
+  | 'ready'
+  | 'failed'
+  | 'disposed';</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="application-AudioBankPlayback">
+                <code>AudioBankPlayback</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/app/runtime/audio-bank.ts:40</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type AudioBankPlayback } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface AudioBankPlayback extends AudioPlayback {
+  readonly state: AudioPlaybackState;
+  readonly playbackRate: number;
+  setPlaybackRate(rate: number): void;
+  setGain(multiplier: number): void;
+  stop(): void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="application-AudioBankPlayOptions">
+                <code>AudioBankPlayOptions</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/app/runtime/audio-bank.ts:54</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type AudioBankPlayOptions } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface AudioBankPlayOptions {
+  readonly channel?: AudioChannel;
+  readonly loop?: boolean;
+  readonly gain?: number;
+  readonly playbackRate?: number;
+  readonly offset?: number;
+  readonly dedupKey?: string;
+  readonly dedupWindowMs?: number;
+  readonly exclusiveKey?: string;
+  readonly maxDelayMs?: number;
+  readonly overflow?: AudioOverflowPolicy;
+  readonly signal?: CancellationSignal;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="application-AudioBankPlayResult">
+                <code>AudioBankPlayResult</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/app/runtime/audio-bank.ts:48</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type AudioBankPlayResult } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>type AudioBankPlayResult =
+  | { readonly status: 'played'; readonly playback: AudioBankPlayback }
+  | { readonly status: 'blocked'; readonly reason: AudioBlockedReason }
+  | { readonly status: 'failed'; readonly error: AudioError }
+  | { readonly status: 'cancelled' };</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="application-AudioBankStats">
+                <code>AudioBankStats</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/app/runtime/audio-bank.ts:111</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type AudioBankStats } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface AudioBankStats {
+  readonly total: number;
+  readonly waitingUnlock: number;
+  readonly queued: number;
+  readonly decoding: number;
+  readonly ready: number;
+  readonly failed: number;
+  readonly disposed: number;
+  readonly activeVoices: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="application-AudioBankStatus">
+                <code>AudioBankStatus</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/app/runtime/audio-bank.ts:22</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type AudioBankStatus } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>type AudioBankStatus = 'waiting-unlock' | 'decoding' | 'ready' | 'failed' | 'disposed';</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="application-AudioBlockedReason">
+                <code>AudioBlockedReason</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/app/runtime/audio-bank.ts:30</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type AudioBlockedReason } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>type AudioBlockedReason =
+  | 'locked'
+  | 'suspended'
+  | 'failed'
+  | 'limit'
+  | 'not-ready'
+  | 'dedup'
+  | 'missing'
+  | 'timeout';</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
               <h3 id="application-AudioChannel">
                 <code>AudioChannel</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/audio-driver.ts:4</p>
+              <p class="source-location">packages/core/audio.ts:5</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type AudioChannel } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2557,10 +2854,28 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               </div>
             </section>
             <section class="api-symbol">
+              <h3 id="application-AudioClipRefCounts">
+                <code>AudioClipRefCounts</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/app/runtime/audio-clips.ts:26</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type AudioClipRefCounts } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface AudioClipRefCounts {
+  readonly pins: number;
+  readonly voices: number;
+  readonly pending: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
               <h3 id="application-AudioControls">
                 <code>AudioControls</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/application-audio.ts:21</p>
+              <p class="source-location">packages/app/runtime/application-audio.ts:28</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type AudioControls } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2581,6 +2896,14 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
     key: AudioKey&lt;E&gt;,
     options?: AudioPlaybackOptions,
   ): Promise&lt;AudioPlayResult&gt;;
+  prepare&lt;E extends AssetEntries&gt;(
+    lease: AssetGroupLease&lt;E&gt;,
+    options?: AudioPrepareOptions&lt;E&gt;,
+  ): AudioBank&lt;E&gt;;
+  playSource&lt;Options = void&gt;(
+    token: AudioSourceToken&lt;Options&gt;,
+    options?: AudioSourcePlayOptions&lt;Options&gt;,
+  ): AudioBankPlayResult;
   pauseMusic(): void;
   resumeMusic(): void;
   setVolume(group: AudioGroup, value: number): void;
@@ -2593,7 +2916,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-AudioDriver">
                 <code>AudioDriver</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/audio-driver.ts:12</p>
+              <p class="source-location">packages/core/audio.ts:15</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type AudioDriver } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2617,7 +2940,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-AudioGroup">
                 <code>AudioGroup</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/audio-driver.ts:3</p>
+              <p class="source-location">packages/core/audio.ts:4</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type AudioGroup } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2629,7 +2952,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
             </section>
             <section class="api-symbol">
               <h3 id="application-AudioKey"><code>AudioKey</code><span class="tag">类型</span></h3>
-              <p class="source-location">packages/app/runtime/audio-clips.ts:16</p>
+              <p class="source-location">packages/app/runtime/audio-clips.ts:17</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type AudioKey } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2642,10 +2965,24 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               </div>
             </section>
             <section class="api-symbol">
+              <h3 id="application-AudioOverflowPolicy">
+                <code>AudioOverflowPolicy</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/app/runtime/audio-bank.ts:21</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type AudioOverflowPolicy } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>type AudioOverflowPolicy = 'drop-new' | 'drop-oldest';</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
               <h3 id="application-AudioPlayback">
                 <code>AudioPlayback</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/audio.ts:18</p>
+              <p class="source-location">packages/app/runtime/audio.ts:46</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type AudioPlayback } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2654,6 +2991,8 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
                 <div class="code-label">TypeScript · 类型定义</div>
                 <pre><code>interface AudioPlayback {
   readonly state: AudioPlaybackState;
+  readonly playbackRate: number;
+  setPlaybackRate(rate: number): void;
   stop(): void;
 }</code></pre>
               </div>
@@ -2662,7 +3001,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-AudioPlaybackOptions">
                 <code>AudioPlaybackOptions</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/audio.ts:27</p>
+              <p class="source-location">packages/app/runtime/audio.ts:57</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type AudioPlaybackOptions } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2671,6 +3010,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
                 <div class="code-label">TypeScript · 类型定义</div>
                 <pre><code>interface AudioPlaybackOptions {
   readonly loop?: boolean;
+  readonly playbackRate?: number;
 }</code></pre>
               </div>
             </section>
@@ -2678,7 +3018,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-AudioPlaybackState">
                 <code>AudioPlaybackState</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/audio.ts:17</p>
+              <p class="source-location">packages/app/runtime/audio.ts:45</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type AudioPlaybackState } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2692,7 +3032,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-AudioPlayResult">
                 <code>AudioPlayResult</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/audio.ts:22</p>
+              <p class="source-location">packages/app/runtime/audio.ts:52</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type AudioPlayResult } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2710,7 +3050,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-AudioPreferences">
                 <code>AudioPreferences</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/audio-driver.ts:40</p>
+              <p class="source-location">packages/core/audio.ts:60</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type AudioPreferences } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2724,10 +3064,93 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               </div>
             </section>
             <section class="api-symbol">
+              <h3 id="application-AudioPrepareOptions">
+                <code>AudioPrepareOptions</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/app/runtime/audio-bank.ts:86</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type AudioPrepareOptions } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface AudioPrepareOptions&lt;E extends AssetEntries = AssetEntries&gt; {
+  /** 指定资产组以自动筛选其中的 audio 条目。 */
+  readonly group?: AssetGroup&lt;E&gt;;
+  /** 显式指定要预解码的键或条目配置；与 group 同传时取子集。 */
+  readonly keys?: ReadonlyArray&lt;AudioKey&lt;E&gt; | AudioBankEntrySpec&gt;;
+  /** 逻辑组名，未传时默认使用 group.name 或 '&lt;bank&gt;'。 */
+  readonly name?: string;
+  /** 默认声道，默认 'effects'。 */
+  readonly channel?: AudioChannel;
+  /** 后台预解码并发上限，默认 2。 */
+  readonly concurrency?: number;
+  /** bank 释放且所有活跃语音/共享引用归零后自动调用 lease.release()，默认 true。 */
+  readonly ownsLease?: boolean;
+  /** 银行级活跃语音上限；未传时沿用 AudioService 的效果上限。 */
+  readonly maxVoices?: number;
+  /** 银行级默认溢出策略。 */
+  readonly overflow?: AudioOverflowPolicy;
+  /** 银行级默认去重时间窗（ms）。 */
+  readonly dedupWindowMs?: number;
+  /** 可注入单调时钟（ms），便于测试时间窗行为。 */
+  readonly now?: () =&gt; number;
+  /** 异步预解码或清理错误回调。 */
+  readonly onError?: (error: AudioError) =&gt; void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="application-AudioSourcePlayOptions">
+                <code>AudioSourcePlayOptions</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/app/runtime/audio-bank.ts:68</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type AudioSourcePlayOptions } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface AudioSourcePlayOptions&lt;Options = void&gt; {
+  readonly channel?: AudioChannel;
+  readonly gain?: number;
+  readonly playbackRate?: number;
+  readonly options?: Options;
+  readonly dedupKey?: string;
+  readonly dedupWindowMs?: number;
+  readonly exclusiveKey?: string;
+  readonly overflow?: AudioOverflowPolicy;
+  readonly signal?: CancellationSignal;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="application-AudioSourceToken">
+                <code>AudioSourceToken</code><span class="tag">类型</span>
+              </h3>
+              <p>
+                Identity-unique token describing a procedural audio source without referencing
+                DOM/WebAudio.
+              </p>
+              <p class="source-location">packages/core/audio.ts:28</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type AudioSourceToken } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface AudioSourceToken&lt;Options = void&gt; {
+  readonly key: symbol;
+  readonly name: string;
+  readonly __options?: Options;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
               <h3 id="application-AudioState">
                 <code>AudioState</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/audio-driver.ts:2</p>
+              <p class="source-location">packages/core/audio.ts:3</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type AudioState } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2741,7 +3164,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-AudioUnlockResult">
                 <code>AudioUnlockResult</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/audio-driver.ts:44</p>
+              <p class="source-location">packages/core/audio.ts:65</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type AudioUnlockResult } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2759,7 +3182,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-AudioVoice">
                 <code>AudioVoice</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/audio-driver.ts:6</p>
+              <p class="source-location">packages/core/audio.ts:8</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type AudioVoice } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2880,7 +3303,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-AxisAction">
                 <code>AxisAction</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/input-actions.ts:42</p>
+              <p class="source-location">packages/app/runtime/input-actions.ts:45</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type AxisAction } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2893,6 +3316,59 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
   readonly positive: readonly string[];
   readonly gamepad?: GamepadAxisBinding;
   readonly preventDefault?: boolean;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="application-AxisBindingOverride">
+                <code>AxisBindingOverride</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/app/runtime/input-actions.ts:65</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type AxisBindingOverride } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface AxisBindingOverride {
+  readonly kind?: 'axis';
+  readonly negative?: readonly string[];
+  readonly positive?: readonly string[];
+  readonly gamepad?: GamepadAxisBinding | null;
+  readonly preventDefault?: boolean;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="application-BinaryAssetEntry">
+                <code>BinaryAssetEntry</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/app/runtime/asset-types.ts:16</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type BinaryAssetEntry } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface BinaryAssetEntry extends AssetBase {
+  readonly kind: 'binary';
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="application-BindingProfile">
+                <code>BindingProfile</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/app/runtime/input-actions.ts:80</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type BindingProfile } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface BindingProfile {
+  readonly version: 1;
+  readonly bindings: Readonly&lt;Record&lt;string, ActionBindingOverride&gt;&gt;;
 }</code></pre>
               </div>
             </section>
@@ -2919,7 +3395,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-ButtonAction">
                 <code>ButtonAction</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/input-actions.ts:49</p>
+              <p class="source-location">packages/app/runtime/input-actions.ts:52</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type ButtonAction } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2936,10 +3412,30 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               </div>
             </section>
             <section class="api-symbol">
+              <h3 id="application-ButtonBindingOverride">
+                <code>ButtonBindingOverride</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/app/runtime/input-actions.ts:72</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type ButtonBindingOverride } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface ButtonBindingOverride {
+  readonly kind?: 'button';
+  readonly keys?: readonly string[] | null;
+  readonly pointer?: 'primary' | 'secondary' | null;
+  readonly gamepad?: GamepadButtonBinding | null;
+  readonly preventDefault?: boolean;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
               <h3 id="application-ButtonSnapshot">
                 <code>ButtonSnapshot</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/input-actions.ts:62</p>
+              <p class="source-location">packages/app/runtime/input-actions.ts:84</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type ButtonSnapshot } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2954,10 +3450,104 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               </div>
             </section>
             <section class="api-symbol">
+              <h3 id="application-CanvasBackendKind">
+                <code>CanvasBackendKind</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/app/runtime/game-scene.ts:87</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type CanvasBackendKind } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>type CanvasBackendKind = 'webgpu' | 'webgl2' | 'canvas2d' | 'custom';</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="application-CanvasBackendProvider">
+                <code>CanvasBackendProvider</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/app/runtime/canvas-runtime.ts:109</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type CanvasBackendProvider } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface CanvasBackendProvider {
+  readonly backend: CanvasBackendKind;
+  createRenderer(
+    canvas: HTMLCanvasElement,
+    width: number,
+    height: number,
+    pixelRatio: number,
+    context: CanvasRendererFactoryContext,
+  ): CanvasRuntimeRenderer | Promise&lt;CanvasRuntimeRenderer&gt;;
+  dispose?(): void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="application-CanvasBackendTarget">
+                <code>CanvasBackendTarget</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/app/runtime/canvas-runtime.ts:123</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type CanvasBackendTarget } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>type CanvasBackendTarget =
+  | BuiltinCanvasBackend
+  | CanvasRendererFactory
+  | CanvasBackendProvider;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="application-CanvasRendererFactory">
+                <code>CanvasRendererFactory</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/app/runtime/canvas-runtime.ts:102</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type CanvasRendererFactory } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>type CanvasRendererFactory = (
+  canvas: HTMLCanvasElement,
+  width: number,
+  height: number,
+  pixelRatio: number,
+) =&gt; CanvasRuntimeRenderer | Promise&lt;CanvasRuntimeRenderer&gt;;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="application-CanvasRendererFactoryContext">
+                <code>CanvasRendererFactoryContext</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/app/runtime/canvas-runtime.ts:94</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type CanvasRendererFactoryContext } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface CanvasRendererFactoryContext {
+  readonly backend: CanvasBackendKind;
+  readonly signal: CancellationSignal;
+  readonly maxPixelRatio: number;
+  readonly pixelRatio: number | undefined;
+  readonly onDeviceLost: (info?: CanvasSurfaceLossInfo) =&gt; void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
               <h3 id="application-CanvasRuntimeRenderer">
                 <code>CanvasRuntimeRenderer</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/canvas-runtime.ts:14</p>
+              <p class="source-location">packages/app/runtime/game-scene.ts:139</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type CanvasRuntimeRenderer } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -2967,7 +3557,78 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
                 <pre><code>type CanvasRuntimeRenderer = Pick&lt;
   Canvas2D,
   'canvas' | 'resize' | 'toPoint' | 'clear' | 'drawWorld'
-&gt; &amp; { dispose?(): void };</code></pre>
+&gt; &amp; {
+  readonly backend?: CanvasBackendKind;
+  readonly lost?: boolean;
+  /** Optional native RenderList2D draw path provided by 0.7.0 renderers. */
+  drawList?(list: RenderList2D, camera?: Camera2D): void;
+  /** Optional native multi-pass Frame2D entry point provided by 0.7.0 renderers. */
+  renderFrame?(draw: (frame: Frame2D) =&gt; void): void;
+  /** Optional logical render target validity query provided by 0.7.0 renderers. */
+  isTargetValid?(target: RenderTarget2D): boolean;
+  /** Optional device-loss subscription hook for custom/GPU renderers. */
+  onDeviceLost?(listener: (info: CanvasSurfaceLossInfo) =&gt; void): Cleanup | void;
+  /** Optional Promise-like device-loss signal (e.g. WebGPU device.lost). */
+  readonly deviceLost?: PromiseLike&lt;CanvasSurfaceLossInfo&gt;;
+  dispose?(): void;
+};</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="application-CanvasSurfaceInfo">
+                <code>CanvasSurfaceInfo</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/app/runtime/canvas-runtime.ts:87</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type CanvasSurfaceInfo } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface CanvasSurfaceInfo {
+  readonly backend: CanvasBackendKind;
+  readonly canvas: HTMLCanvasElement;
+  readonly generation: number;
+  readonly state: SurfaceState;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="application-CanvasSurfaceLossInfo">
+                <code>CanvasSurfaceLossInfo</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/app/runtime/game-scene.ts:89</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type CanvasSurfaceLossInfo } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface CanvasSurfaceLossInfo {
+  readonly reason: string;
+  readonly message?: string;
+  readonly cause?: unknown;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="application-CanvasSurfaceStateEvent">
+                <code>CanvasSurfaceStateEvent</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/app/runtime/canvas-runtime.ts:79</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type CanvasSurfaceStateEvent } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface CanvasSurfaceStateEvent {
+  readonly previous: SurfaceState;
+  readonly state: SurfaceState;
+  readonly backend: CanvasBackendKind | undefined;
+  readonly generation: number;
+  readonly error?: unknown;
+}</code></pre>
               </div>
             </section>
             <section class="api-symbol">
@@ -3173,10 +3834,37 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               </div>
             </section>
             <section class="api-symbol">
+              <h3 id="application-CreateActionsOptions">
+                <code>CreateActionsOptions</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/app/runtime/browser-actions.ts:49</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type CreateActionsOptions } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface CreateActionsOptions&lt;A extends ActionEntries&gt; {
+  definition: ActionDefinitions&lt;A&gt;;
+  canvas: HTMLCanvasElement;
+  viewport: Viewport;
+  scope: Scope;
+  host?: HTMLElement;
+  focusPolicy?: InputFocusPolicy;
+  isSceneActive?: () =&gt; boolean;
+  gamepadManager?: GamepadManager;
+  gamepadSlot?: number;
+  pov?: boolean | GamepadPovProfile;
+  povProfiles?: readonly GamepadPovProfile[];
+  getGamepads?: () =&gt; readonly (Gamepad | null)[] | null;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
               <h3 id="application-DecodedAudio">
                 <code>DecodedAudio</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/audio-driver.ts:5</p>
+              <p class="source-location">packages/core/audio.ts:6</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type DecodedAudio } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -3207,7 +3895,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-GameCanvasHandle">
                 <code>GameCanvasHandle</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/game-canvas.ts:23</p>
+              <p class="source-location">packages/app/runtime/game-canvas.ts:37</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type GameCanvasHandle } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -3216,6 +3904,8 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
                 <div class="code-label">TypeScript · 类型定义</div>
                 <pre><code>interface GameCanvasHandle {
   readonly status: ReadSignal&lt;GameCanvasStatus&gt;;
+  readonly surfaceState: ReadSignal&lt;SurfaceState&gt;;
+  readonly backend: ReadSignal&lt;CanvasBackendKind | undefined&gt;;
   pause(): void;
   resume(): void;
   restart(): Promise&lt;void&gt;;
@@ -3223,6 +3913,10 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
     scene: GameSceneDefinition&lt;P, D, A&gt;,
     props: P,
   ): Promise&lt;void&gt;;
+  switchRenderer(
+    target: CanvasBackendTarget,
+    options?: SwitchRendererOptions,
+  ): Promise&lt;CanvasSurfaceInfo&gt;;
   forScene&lt;P, D, A extends ActionEntries&gt;(
     scene: GameSceneDefinition&lt;P, D, A&gt;,
   ): GameSceneControls&lt;A&gt;;
@@ -3233,7 +3927,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-GameCanvasOptions">
                 <code>GameCanvasOptions</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/game-canvas.ts:12</p>
+              <p class="source-location">packages/app/runtime/game-canvas.ts:26</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type GameCanvasOptions } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -3254,7 +3948,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
                 Type erasure is limited to the component's heterogeneous scene input.
                 switchTo/forScene remain generic.
               </p>
-              <p class="source-location">packages/app/runtime/game-canvas.ts:10</p>
+              <p class="source-location">packages/app/runtime/game-canvas.ts:24</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type GameCanvasScene } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -3268,7 +3962,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-GameCanvasStatus">
                 <code>GameCanvasStatus</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/game-canvas.ts:11</p>
+              <p class="source-location">packages/app/runtime/game-canvas.ts:25</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type GameCanvasStatus } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -3282,7 +3976,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-GameClock">
                 <code>GameClock</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/game-clock.ts:9</p>
+              <p class="source-location">packages/app/runtime/game-clock.ts:27</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type GameClock } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -3292,6 +3986,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
                 <pre><code>interface GameClock {
   readonly disposed: boolean;
   readonly timeScale: number;
+  readonly taskErrorPolicy: TaskErrorPolicy;
   tween&lt;T extends TweenValue&gt;(options: TweenOptions&lt;T&gt;): TweenHandle;
   after(seconds: number, callback: () =&gt; void): GameTimer;
   every(seconds: number, callback: () =&gt; void): GameTimer;
@@ -3303,10 +3998,58 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               </div>
             </section>
             <section class="api-symbol">
+              <h3 id="application-GameClockOptions">
+                <code>GameClockOptions</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/app/runtime/game-clock.ts:20</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type GameClockOptions } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface GameClockOptions {
+  readonly scope: Scope;
+  readonly source?: string;
+  readonly world?: World;
+  readonly taskErrorPolicy?: TaskErrorPolicy;
+  readonly onTaskError?: GameClockTaskErrorHandler;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="application-GameClockTaskError">
+                <code>GameClockTaskError</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/app/runtime/game-clock.ts:13</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type GameClockTaskError } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>type GameClockTaskError = GameClockError | TweenError;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="application-GameClockTaskErrorHandler">
+                <code>GameClockTaskErrorHandler</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/app/runtime/game-clock.ts:14</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type GameClockTaskErrorHandler } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>type GameClockTaskErrorHandler = (error: GameClockTaskError) =&gt; void;</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
               <h3 id="application-GamePoint">
                 <code>GamePoint</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/viewport.ts:26</p>
+              <p class="source-location">packages/app/runtime/viewport.ts:30</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type GamePoint } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -3324,7 +4067,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-GameSceneAccess">
                 <code>GameSceneAccess</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/game-scene.ts:18</p>
+              <p class="source-location">packages/app/runtime/game-scene.ts:158</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type GameSceneAccess } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -3341,7 +4084,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-GameSceneContext">
                 <code>GameSceneContext</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/game-scene.ts:22</p>
+              <p class="source-location">packages/app/runtime/game-scene.ts:163</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type GameSceneContext } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -3356,6 +4099,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
   readonly prepared: D;
   readonly clock: GameClock;
   readonly actions: ActionSnapshot&lt;A&gt;;
+  readonly graphics: SceneGraphics2D;
 }</code></pre>
               </div>
             </section>
@@ -3363,7 +4107,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-GameSceneControls">
                 <code>GameSceneControls</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/game-canvas.ts:16</p>
+              <p class="source-location">packages/app/runtime/game-canvas.ts:30</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type GameSceneControls } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -3383,7 +4127,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-GameSceneDefinition">
                 <code>GameSceneDefinition</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/game-scene.ts:39</p>
+              <p class="source-location">packages/app/runtime/game-scene.ts:227</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type GameSceneDefinition } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -3403,7 +4147,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-GameSceneOptions">
                 <code>GameSceneOptions</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/game-scene.ts:31</p>
+              <p class="source-location">packages/app/runtime/game-scene.ts:215</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type GameSceneOptions } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -3413,10 +4157,42 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
                 <pre><code>interface GameSceneOptions&lt;P, D, A extends ActionEntries&gt; {
   readonly id: string;
   readonly actions?: ActionDefinitions&lt;A&gt;;
+  readonly taskErrorPolicy?: TaskErrorPolicy;
+  readonly onTaskError?: (error: GameClockTaskError, context: GameSceneContext&lt;P, D, A&gt;) =&gt; void;
   readonly prepare?: (signal: CancellationSignal, props: ReadonlyData&lt;P&gt;) =&gt; D | PromiseLike&lt;D&gt;;
   readonly setup: (context: GameSceneContext&lt;P, D, A&gt;) =&gt; void;
+  readonly render?: (context: GameSceneRenderContext&lt;P, D, A&gt;) =&gt; void;
   readonly onPause?: (context: GameSceneContext&lt;P, D, A&gt;) =&gt; void;
   readonly onResume?: (context: GameSceneContext&lt;P, D, A&gt;) =&gt; void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="application-GameSceneRenderContext">
+                <code>GameSceneRenderContext</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/app/runtime/game-scene.ts:174</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type GameSceneRenderContext } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface GameSceneRenderContext&lt;P, D, A extends ActionEntries&gt; {
+  readonly world: World;
+  readonly props: ReadonlyData&lt;P&gt;;
+  readonly prepared: D;
+  readonly actions: ActionSnapshot&lt;A&gt;;
+  readonly renderer: CanvasRuntimeRenderer;
+  readonly viewport: Viewport;
+  readonly graphics: SceneGraphics2D;
+  readonly frame: Frame2D;
+  readonly resources: SceneResources;
+  readonly delta: number;
+  readonly tick: number;
+  readonly alpha: number;
+  getResource&lt;T&gt;(token: Token&lt;T&gt;): T;
+  hasResource&lt;T&gt;(token: Token&lt;T&gt;): boolean;
 }</code></pre>
               </div>
             </section>
@@ -3424,7 +4200,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-GameTimer">
                 <code>GameTimer</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/game-clock.ts:5</p>
+              <p class="source-location">packages/app/runtime/game-clock.ts:16</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type GameTimer } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -3441,7 +4217,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-GameTimerStatus">
                 <code>GameTimerStatus</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/game-clock.ts:4</p>
+              <p class="source-location">packages/app/runtime/game-clock.ts:15</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type GameTimerStatus } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -3509,6 +4285,40 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               </div>
             </section>
             <section class="api-symbol">
+              <h3 id="application-HostScope">
+                <code>HostScope</code><span class="tag">类型</span>
+              </h3>
+              <p>
+                HostScope controller owning Engine, SceneManager, RAF loop, and committed
+                SceneScope.
+              </p>
+              <p class="source-location">packages/app/runtime/canvas-host.ts:38</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type HostScope } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface HostScope {
+  readonly engine: Engine;
+  readonly disposed: boolean;
+  readonly sceneId: string | undefined;
+  readonly sceneDefinition: unknown;
+  readonly sceneScope: SceneScope | undefined;
+  readonly preparing: boolean;
+  switchTo&lt;P, D, A extends ActionEntries&gt;(
+    definition: GameSceneDefinition&lt;P, D, A&gt;,
+    props: P,
+  ): Promise&lt;void&gt;;
+  restart(): Promise&lt;void&gt;;
+  pause(): void;
+  resume(): void;
+  setActive(active: boolean): void;
+  dispose(): void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
               <h3 id="application-IdleScheduler">
                 <code>IdleScheduler</code><span class="tag">类型</span>
               </h3>
@@ -3528,7 +4338,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-ImageAssetEntry">
                 <code>ImageAssetEntry</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/asset-types.ts:8</p>
+              <p class="source-location">packages/app/runtime/asset-types.ts:10</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type ImageAssetEntry } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -3560,10 +4370,24 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               </div>
             </section>
             <section class="api-symbol">
+              <h3 id="application-InputFocusPolicy">
+                <code>InputFocusPolicy</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/app/runtime/input-actions.ts:6</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type InputFocusPolicy } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>type InputFocusPolicy = 'canvas' | 'host' | 'active-scene' | 'manual';</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
               <h3 id="application-JsonAssetEntry">
                 <code>JsonAssetEntry</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/asset-types.ts:14</p>
+              <p class="source-location">packages/app/runtime/asset-types.ts:22</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type JsonAssetEntry } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -4281,6 +5105,57 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               </div>
             </section>
             <section class="api-symbol">
+              <h3 id="application-SceneRenderInvocation">
+                <code>SceneRenderInvocation</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/app/runtime/game-scene.ts:191</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type SceneRenderInvocation } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface SceneRenderInvocation {
+  readonly world: World;
+  readonly renderer: CanvasRuntimeRenderer;
+  readonly viewport: Viewport;
+  readonly frame: Frame2D;
+  readonly delta: number;
+  readonly tick: number;
+  readonly alpha: number;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="application-SceneScope">
+                <code>SceneScope</code><span class="tag">类型</span>
+              </h3>
+              <p>
+                Committed SceneScope holding logical world state, SceneResources, GameClock, and
+                SceneGraphics2D.
+              </p>
+              <p class="source-location">packages/app/runtime/game-scene.ts:202</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type SceneScope } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface SceneScope {
+  readonly id: string;
+  readonly definition: GameSceneDefinition&lt;any, any, any&gt;;
+  readonly scope: Scope;
+  readonly signal: CancellationSignal;
+  readonly resources: SceneResources;
+  readonly clock: GameClock;
+  readonly graphics: SceneGraphics2D;
+  readonly hasCustomRender: boolean;
+  readonly disposed: boolean;
+  render(invocation: SceneRenderInvocation): void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
               <h3 id="application-ServiceContext">
                 <code>ServiceContext</code><span class="tag">类型</span>
               </h3>
@@ -4498,6 +5373,91 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               </div>
             </section>
             <section class="api-symbol">
+              <h3 id="application-SurfaceScope">
+                <code>SurfaceScope</code><span class="tag">类型</span>
+              </h3>
+              <p>
+                Active SurfaceScope holding the physical DOM canvas, physical renderer, Viewport,
+                and DOM input binding.
+              </p>
+              <p class="source-location">packages/app/runtime/canvas-runtime.ts:138</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type SurfaceScope } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface SurfaceScope {
+  readonly generation: number;
+  readonly backend: CanvasBackendKind;
+  readonly canvas: HTMLCanvasElement;
+  readonly renderer: CanvasRuntimeRenderer;
+  readonly viewport: Viewport;
+  readonly actions: Actions&lt;ActionEntries&gt; | undefined;
+  readonly disposed: boolean;
+  dispose(): void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="application-SurfaceState">
+                <code>SurfaceState</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/app/runtime/canvas-runtime.ts:68</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type SurfaceState } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>type SurfaceState =
+  | 'probing'
+  | 'creating'
+  | 'ready'
+  | 'switching'
+  | 'lost'
+  | 'recovering'
+  | 'next-backend'
+  | 'failed'
+  | 'disposed';</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="application-SwitchRendererOptions">
+                <code>SwitchRendererOptions</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/app/runtime/canvas-runtime.ts:128</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type SwitchRendererOptions } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface SwitchRendererOptions {
+  /** Fallback backends to try via next-backend if the primary target fails. */
+  readonly fallback?: readonly CanvasBackendTarget[];
+  /** Keep the existing healthy surface active if all switch candidates fail. Defaults to true. */
+  readonly keepPreviousOnFailure?: boolean;
+  /** Run a first-frame trial draw before atomic DOM replacement. Defaults to true. */
+  readonly trialDraw?: boolean;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="application-TaskErrorPolicy">
+                <code>TaskErrorPolicy</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/app/runtime/tweens.ts:4</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type TaskErrorPolicy } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>type TaskErrorPolicy = 'strict' | 'report-and-continue';</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
               <h3 id="application-TemplateClass">
                 <code>TemplateClass</code><span class="tag">类型</span>
               </h3>
@@ -4555,6 +5515,22 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
                 <pre><code>type TemplateScope&lt;X&gt; = {
   readonly [K in keyof X]: X[K] extends ReadSignal&lt;infer V&gt; ? ReadonlyData&lt;V&gt; : X[K];
 };</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
+              <h3 id="application-TextAssetEntry">
+                <code>TextAssetEntry</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/app/runtime/asset-types.ts:19</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type TextAssetEntry } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface TextAssetEntry extends AssetBase {
+  readonly kind: 'text';
+}</code></pre>
               </div>
             </section>
             <section class="api-symbol">
@@ -4733,7 +5709,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-TweenEasing">
                 <code>TweenEasing</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/tweens.ts:1</p>
+              <p class="source-location">packages/app/runtime/tweens.ts:5</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type TweenEasing } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -4747,7 +5723,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-TweenHandle">
                 <code>TweenHandle</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/tweens.ts:7</p>
+              <p class="source-location">packages/app/runtime/tweens.ts:11</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type TweenHandle } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -4764,7 +5740,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-TweenOptions">
                 <code>TweenOptions</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/tweens.ts:11</p>
+              <p class="source-location">packages/app/runtime/tweens.ts:15</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type TweenOptions } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -4776,6 +5752,8 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
   readonly to: TweenOutput&lt;NoInfer&lt;T&gt;&gt;;
   readonly duration: number;
   readonly easing?: TweenEasing;
+  readonly target?: Entity;
+  readonly signal?: CancellationSignal;
   readonly onUpdate: (value: TweenOutput&lt;NoInfer&lt;T&gt;&gt;) =&gt; void;
   readonly onComplete?: () =&gt; void;
 }</code></pre>
@@ -4785,7 +5763,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-TweenOutput">
                 <code>TweenOutput</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/tweens.ts:3</p>
+              <p class="source-location">packages/app/runtime/tweens.ts:7</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type TweenOutput } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -4798,10 +5776,28 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               </div>
             </section>
             <section class="api-symbol">
+              <h3 id="application-TweenQueueOptions">
+                <code>TweenQueueOptions</code><span class="tag">类型</span>
+              </h3>
+              <p class="source-location">packages/app/runtime/tweens.ts:25</p>
+              <details class="import-hint">
+                <summary>导入方式</summary>
+                <pre><code>import { type TweenQueueOptions } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
+              </details>
+              <div class="code-block">
+                <div class="code-label">TypeScript · 类型定义</div>
+                <pre><code>interface TweenQueueOptions {
+  readonly world?: World;
+  readonly taskErrorPolicy?: TaskErrorPolicy;
+  readonly onError?: (error: TweenError) =&gt; void;
+}</code></pre>
+              </div>
+            </section>
+            <section class="api-symbol">
               <h3 id="application-TweenStatus">
                 <code>TweenStatus</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/tweens.ts:6</p>
+              <p class="source-location">packages/app/runtime/tweens.ts:10</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type TweenStatus } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -4815,7 +5811,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-TweenValue">
                 <code>TweenValue</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/tweens.ts:2</p>
+              <p class="source-location">packages/app/runtime/tweens.ts:6</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type TweenValue } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -4827,7 +5823,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
             </section>
             <section class="api-symbol">
               <h3 id="application-Viewport"><code>Viewport</code><span class="tag">类型</span></h3>
-              <p class="source-location">packages/app/runtime/viewport.ts:44</p>
+              <p class="source-location">packages/app/runtime/viewport.ts:48</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type Viewport } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -4846,7 +5842,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-ViewportDriver">
                 <code>ViewportDriver</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/viewport.ts:31</p>
+              <p class="source-location">packages/app/runtime/viewport.ts:35</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type ViewportDriver } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -4872,7 +5868,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-ViewportLayout">
                 <code>ViewportLayout</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/viewport.ts:12</p>
+              <p class="source-location">packages/app/runtime/viewport.ts:16</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type ViewportLayout } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -4899,7 +5895,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
               <h3 id="application-ViewportMeasurement">
                 <code>ViewportMeasurement</code><span class="tag">类型</span>
               </h3>
-              <p class="source-location">packages/app/runtime/viewport.ts:5</p>
+              <p class="source-location">packages/app/runtime/viewport.ts:9</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { type ViewportMeasurement } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
@@ -4983,14 +5979,14 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
                 Explicitly register before using &lt;game-canvas&gt;. Give the game-canvas host
                 display:block and an explicit CSS size.
               </p>
-              <p class="source-location">packages/app/runtime/game-canvas.ts:40</p>
+              <p class="source-location">packages/app/runtime/game-canvas.ts:74</p>
               <details class="import-hint">
                 <summary>导入方式</summary>
                 <pre><code>import { GameCanvas } from '@xiaobaibaifqy/jingchuanchu-app/application';</code></pre>
               </details>
               <div class="code-block">
                 <div class="code-label">TypeScript · 公开签名</div>
-                <pre><code>const GameCanvas: ComponentDefinition&lt;{ readonly scene: InputDefinition&lt;GameCanvasScene&gt; &amp; { readonly required: true; }; readonly options: InputDefinition&lt;GameCanvasOptions&gt; &amp; { readonly required: true; }; readonly props: InputDefinition&lt;unknown&gt; &amp; { readonly required: false; }; }, { readonly ready: OutputDefinition&lt;GameCanvasHandle&gt;; readonly error: OutputDefinition&lt;CanvasHostError&gt;; readonly statusChanged: OutputDefinition&lt;GameCanvasStatus&gt;; }, {}, { game: GameCanvasHandle; start: (canvas: HTMLCanvasElement) =&gt; void; update: () =&gt; void; activate(): void; deactivate(): void; destroy(): void; }&gt; &amp; { readonly selector: "game-canvas"; };</code></pre>
+                <pre><code>const GameCanvas: ComponentDefinition&lt;{ readonly scene: InputDefinition&lt;GameCanvasScene&gt; &amp; { readonly required: true; }; readonly options: InputDefinition&lt;GameCanvasOptions&gt; &amp; { readonly required: true; }; readonly props: InputDefinition&lt;unknown&gt; &amp; { readonly required: false; }; }, { readonly ready: OutputDefinition&lt;GameCanvasHandle&gt;; readonly error: OutputDefinition&lt;CanvasHostError&gt;; readonly statusChanged: OutputDefinition&lt;GameCanvasStatus&gt;; readonly surfaceStateChanged: OutputDefinition&lt;CanvasSurfaceStateEvent&gt;; }, {}, { game: GameCanvasHandle; start: (canvas: HTMLCanvasElement) =&gt; void; update: () =&gt; void; activate(): void; deactivate(): void; destroy(): void; }&gt; &amp; { readonly selector: "game-canvas"; };</code></pre>
               </div>
             </section>
             <section class="api-symbol">
@@ -5031,7 +6027,7 @@ function writableModel&lt;T&gt;(options: WritableModelOptions&lt;T&gt;): Writabl
           ><a href="../api/core.html"><small>下一篇 →</small><strong>引擎与作用域</strong></a>
         </nav>
         <footer class="page-footer">
-          <span>镜川初 · Jingchuanchu Engine</span><span>MIT License · 0.6.0</span>
+          <span>镜川初 · Jingchuanchu Engine</span><span>MIT License · 0.7.0</span>
         </footer>
       </main>
       <aside class="outline" aria-label="本页目录">

@@ -1,4 +1,8 @@
 import type { Scope, Cleanup } from '@xiaobaibaifqy/jingchuanchu-core';
+import {
+  DEFAULT_MAX_PIXEL_RATIO,
+  resolveRenderResolution,
+} from '@xiaobaibaifqy/jingchuanchu-browser/surface';
 import { signal, SIGNAL, type ReadSignal } from './reactivity.js';
 import { createBrowserViewportDriver } from './browser-viewport.js';
 
@@ -69,20 +73,23 @@ export function createViewport(options: {
   height: number;
   fit?: 'contain';
   maxPixelRatio?: number;
+  pixelRatio?: number;
   scope: Scope;
   driver?: ViewportDriver;
 }): Viewport {
   const { canvas, width, height, scope } = options;
   let driver = options.driver!;
-  const max = options.maxPixelRatio ?? 2;
+  const max = options.maxPixelRatio ?? DEFAULT_MAX_PIXEL_RATIO;
+  const fixedPixelRatio = options.pixelRatio;
   if (
     ![width, height, max].every((value) => Number.isFinite(value) && value > 0) ||
-    max > 2 ||
+    (fixedPixelRatio !== undefined &&
+      (!Number.isFinite(fixedPixelRatio) || fixedPixelRatio <= 0)) ||
     (options.fit !== undefined && options.fit !== 'contain')
   )
     throw new ViewportError(
       'create',
-      new Error('Positive dimensions, contain and maxPixelRatio <= 2 are required'),
+      new Error('Positive dimensions, contain and positive pixel ratio are required'),
     );
   if (canvases.has(canvas))
     throw new ViewportError('create', new Error('Canvas already has a viewport'));
@@ -148,7 +155,14 @@ export function createViewport(options: {
         cssHeight = height * scale;
       const offsetX = (geometry.width - cssWidth) / 2,
         offsetY = (geometry.height - cssHeight) / 2;
-      const pixelRatio = Math.min(geometry.pixelRatio, max);
+      // 统一经 browser/surface 决议物理像素倍率与缓冲尺寸，默认上限 2 并支持上调或固定倍率。
+      const resolution = resolveRenderResolution({
+        cssWidth: width,
+        cssHeight: height,
+        devicePixelRatio: geometry.pixelRatio,
+        maxPixelRatio: max,
+        ...(fixedPixelRatio !== undefined ? { pixelRatio: fixedPixelRatio } : {}),
+      });
       const next: ViewportLayout = {
         width,
         height,
@@ -158,9 +172,9 @@ export function createViewport(options: {
         offsetY,
         left: geometry.left + offsetX,
         top: geometry.top + offsetY,
-        pixelRatio,
-        bufferWidth: Math.round(width * pixelRatio),
-        bufferHeight: Math.round(height * pixelRatio),
+        pixelRatio: resolution.pixelRatio,
+        bufferWidth: resolution.bufferWidth,
+        bufferHeight: resolution.bufferHeight,
         active,
       };
       const previous = state();
@@ -180,7 +194,9 @@ export function createViewport(options: {
     }
   };
   try {
-    driver = options.driver ?? createBrowserViewportDriver(canvas, width, height, max);
+    driver =
+      options.driver ??
+      createBrowserViewportDriver(canvas, width, height, max, undefined, fixedPixelRatio);
     if (closed) {
       driver.dispose?.();
       throw new Error('Scope disposed during viewport driver creation');

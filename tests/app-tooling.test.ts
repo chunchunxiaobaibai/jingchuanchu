@@ -73,17 +73,15 @@ test('component CSS imports are scoped and cannot escape to global selectors', (
     await writeFile(file, ':global(body) {color:red}');
     await assert.rejects(compileStyle(file, 'data-test'), /:global/);
   }));
-test('CLI creates all presets, chooses Less, registers generated references and refuses overwrites', () =>
+test('CLI creates supported presets, chooses Less, registers generated references and refuses overwrites', () =>
   fixture(async (directory) => {
-    for (const preset of ['core', 'server', 'singleplayer', 'client']) {
+    for (const preset of ['core', 'singleplayer']) {
       const target = join(directory, preset);
       await createProject(target, { preset, style: 'less', profile: 'legacy-v0.4' });
       const pkg = JSON.parse(await readFile(join(target, 'package.json'), 'utf8'));
       assert.ok(pkg.scripts.build);
       if (preset === 'core')
         assert.deepEqual(Object.keys(pkg.dependencies), ['@xiaobaibaifqy/jingchuanchu-core']);
-      if (preset === 'client')
-        assert.match(await readFile(join(target, 'src/app/game.ts'), 'utf8'), /return \[network,/);
       await assert.rejects(createProject(target), /empty/);
     }
     const project = join(directory, 'singleplayer');

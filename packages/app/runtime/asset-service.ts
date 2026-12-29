@@ -1,13 +1,15 @@
-import { Cancellation, type Cleanup } from '@xiaobaibaifqy/jingchuanchu-core';
+import { Cancellation, type CancellationSignal, type Cleanup } from '@xiaobaibaifqy/jingchuanchu-core';
 import type { ComponentOwner } from './component-owner.js';
-import { AssetLoader, type AssetBatch } from './asset-loader.js';
+import { AssetLoader } from './asset-loader.js';
 import {
   AssetError,
   type AssetContext,
   type AssetEntries,
   type AssetGroup,
   type AssetGroupLease,
+  type AssetKeyLease,
   type AssetLoadOptions,
+  type AssetValue,
   type ApplicationAssetOptions,
 } from './asset-types.js';
 
@@ -55,6 +57,11 @@ export class AssetService implements AssetContextProvider {
       context = Object.freeze({
         load: <E extends AssetEntries>(group: AssetGroup<E>, options?: AssetLoadOptions) =>
           this.load(owner, group, options),
+        loadKey: <E extends AssetEntries, K extends keyof E & string>(
+          group: AssetGroup<E>,
+          key: K,
+          options?: AssetLoadOptions,
+        ) => this.loadKey(owner, group, key, options),
       });
       this.contexts.set(owner, context);
     }
@@ -92,20 +99,26 @@ export class AssetService implements AssetContextProvider {
     state.failed.clear();
     if (errors.length) throw new AggregateError(errors, 'Asset owner cleanup failed');
   }
-  private async load<E extends AssetEntries>(
+  private async acquire<T>(
     owner: ComponentOwner,
-    group: AssetGroup<E>,
-    options: AssetLoadOptions = {},
-  ): Promise<AssetGroupLease<E>> {
+    group: object,
+    groupName: string,
+    keyLabel: string,
+    options: AssetLoadOptions,
+    reusePrevious: boolean,
+    retainOnFailure: boolean,
+    start: (signal: CancellationSignal) => { ready: Promise<T>; release(): void },
+    wrap: (value: T, release: () => void) => T,
+  ): Promise<T> {
     let state: OwnerState;
     try {
       state = this.state(owner);
     } catch (error) {
-      throw new AssetError(group.name, '<group>', '', 'load', error);
+      throw new AssetError(groupName, keyLabel, '', 'load', error);
     }
-    const previous = [...(state.failed.get(group) ?? [])];
+    const previous = reusePrevious ? [...(state.failed.get(group) ?? [])] : [];
     const signal = new Cancellation();
-    let batch: AssetBatch<E> | undefined, off: Cleanup | undefined;
+    let batch: { ready: Promise<T>; release(): void } | undefined, off: Cleanup | undefined;
     const request: OwnedRequest = {
       group,
       phase: 'loading',
@@ -138,29 +151,29 @@ export class AssetService implements AssetContextProvider {
     try {
       off = options.signal?.subscribe(() => request.release(options.signal?.reason));
       if (invalid())
-        throw new AssetError(group.name, '<group>', '', 'cancel', options.signal?.reason);
-      batch = this.loader.start(group, {
-        signal,
-        ...(options.onProgress ? { onProgress: options.onProgress } : {}),
-        ...(options.priority ? { priority: options.priority } : {}),
-      });
+        throw new AssetError(groupName, keyLabel, '', 'cancel', options.signal?.reason);
+      batch = start(signal);
       if (invalid()) batch.release();
       else for (const old of previous) old.release();
       const lease = await batch.ready;
       if (invalid()) {
         batch.release();
         throw new AssetError(
-          group.name,
-          '<group>',
+          groupName,
+          keyLabel,
           '',
           'cancel',
           new Error('Asset owner exited before delivery'),
         );
       }
       request.phase = 'ready';
-      return Object.freeze({ get: lease.get, release: () => request.release() });
+      return wrap(lease, () => request.release());
     } catch (error) {
-      if (invalid() || (error instanceof AssetError && error.operation === 'cancel'))
+      if (
+        invalid() ||
+        !retainOnFailure ||
+        (error instanceof AssetError && error.operation === 'cancel')
+      )
         request.release();
       else if (batch) {
         request.phase = 'failed';
@@ -170,8 +183,59 @@ export class AssetService implements AssetContextProvider {
       } else request.release();
       throw error instanceof AssetError
         ? error
-        : new AssetError(group.name, '<group>', '', 'load', error);
+        : new AssetError(groupName, keyLabel, '', 'load', error);
     }
+  }
+  private load<E extends AssetEntries>(
+    owner: ComponentOwner,
+    group: AssetGroup<E>,
+    options: AssetLoadOptions = {},
+  ): Promise<AssetGroupLease<E>> {
+    return this.acquire(
+      owner,
+      group,
+      group.name,
+      '<group>',
+      options,
+      true,
+      options.retainOnFailure === true,
+      (signal) =>
+        this.loader.start(group, {
+          signal,
+          ...(options.onProgress ? { onProgress: options.onProgress } : {}),
+          ...(options.priority ? { priority: options.priority } : {}),
+        }),
+      (lease, release) => Object.freeze({ get: lease.get, release }),
+    );
+  }
+  private loadKey<E extends AssetEntries, K extends keyof E & string>(
+    owner: ComponentOwner,
+    group: AssetGroup<E>,
+    key: K,
+    options: AssetLoadOptions = {},
+  ): Promise<AssetKeyLease<AssetValue<E[K]>>> {
+    return this.acquire(
+      owner,
+      group,
+      group.name,
+      key,
+      options,
+      false,
+      false,
+      (signal) =>
+        this.loader.startKey(group, key, {
+          signal,
+          ...(options.onProgress ? { onProgress: options.onProgress } : {}),
+          ...(options.priority ? { priority: options.priority } : {}),
+        }),
+      (lease, release) =>
+        Object.freeze({
+          get value() {
+            return lease.value;
+          },
+          release,
+        }),
+    );
   }
   dispose(): void {
     if (this.closed) return;

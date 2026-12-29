@@ -22,8 +22,6 @@ const manifest = JSON.parse(
 const presets = {
   core: ['core'],
   singleplayer: ['app', 'renderer-2d'],
-  client: ['app', 'renderer-2d', 'net'],
-  server: ['core', 'net-server'],
 };
 function componentName(name) {
   if (!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(name))
@@ -43,11 +41,11 @@ export async function createProject(
   target = resolve(target);
   if ((await exists(target)) && (await readdir(target)).length)
     throw new Error('Target directory must be empty');
-  const browser = ['singleplayer', 'client'].includes(preset);
+  const browser = preset === 'singleplayer';
   profile ??= browser ? 'application' : 'legacy-v0.4';
   if (!['application', 'legacy-v0.4'].includes(profile) || (!browser && profile === 'application'))
     throw new Error(
-      'Application profile requires singleplayer/client; core/server keep a non-UI legacy profile',
+      'Application profile requires singleplayer; core keeps a non-UI legacy profile',
     );
   const selected = [...presets[preset], ...(browser ? ['tooling'] : [])];
   // Resolve and verify every local archive before writing project files.
@@ -91,19 +89,6 @@ export async function createProject(
       await renameStyles(join(target, 'src/ui/components'));
       pkg.devDependencies.less = manifest.dependencies.less;
     }
-    if (preset === 'client') {
-      pkg.dependencies[prefix + 'net'] = '^' + manifest.version;
-      await writeFile(
-        join(target, 'src/app/network.ts'),
-        `import { networkModule } from '${prefix}net/module';\nexport const network = networkModule<unknown, unknown>({url: 'ws://localhost:8080/ws', decoder: {parse: value => value}, onMessage(message) { console.log(message); }});\n`,
-      );
-      const file = join(target, 'src/app/game.ts');
-      let code = await readFile(file, 'utf8');
-      code =
-        "import { network } from './network.js';\n" +
-        code.replace('return [canvas2DModule(', 'return [network, canvas2DModule(');
-      await writeFile(file, code);
-    }
   } else {
     pkg = {
       private: true,
@@ -137,10 +122,7 @@ export async function createProject(
         2,
       ) + '\n',
     );
-    const code =
-      preset === 'core'
-        ? `import { Engine } from '${prefix}core';\nconst engine = new Engine();\nengine.start();\nengine.advance(engine.step);\nengine.dispose();\n`
-        : `import { createServer } from 'node:http';\nimport { WebSocketHost } from '${prefix}net-server';\nconst server = createServer();\nconst host = new WebSocketHost(server, {parse(value: unknown) { return value; }}, {open() {}, close() {}, error(peer, message) {peer.send({error:message});}, message(peer, message) {peer.send(message);} });\nserver.listen(8080, '127.0.0.1');\nprocess.once('SIGINT', () => {void host.close().finally(() => server.close());});\n`;
+    const code = `import { Engine } from '${prefix}core';\nconst engine = new Engine();\nengine.start();\nengine.advance(engine.step);\nengine.dispose();\n`;
     await writeFile(join(target, 'src/main.ts'), code);
     await writeFile(
       join(target, 'README.md'),

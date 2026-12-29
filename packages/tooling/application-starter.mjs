@@ -43,7 +43,6 @@ export async function createApplicationProject(root, options) {
       if (key.startsWith('@xiaobaibaifqy/jingchuanchu-')) dependencies[key] = '^' + version;
   for (const key of ['typescript', 'vite']) pkg.devDependencies[key] = tools[key];
   if (style === 'less') pkg.devDependencies.less = tools.less;
-  if (preset === 'client') pkg.dependencies['@xiaobaibaifqy/jingchuanchu-net'] = '^' + version;
   const configuration = JSON.parse(sources['jingchuanchu.json'].toString('utf8'));
   configuration.preset = preset;
   configuration.style = style;

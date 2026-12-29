@@ -24,6 +24,9 @@ const fragmentSource = `#version 300 es
 precision highp float;
 
 uniform sampler2D atlas;
+uniform vec4 effectParams; // (effectId, intensity, alphaThreshold, hasColorAdd)
+uniform vec4 effectColor;  // (r, g, b, a)
+uniform vec4 colorAdd;     // (r, g, b, 0)
 in vec2 texturePoint;
 in vec4 tint;
 flat in vec4 bounds;
@@ -38,7 +41,60 @@ void main() {
     float edgeWidth = max(fwidth(distanceToEdge), 0.0001);
     coverage = clamp(0.5 - distanceToEdge / edgeWidth, 0.0, 1.0);
   }
-  pixel = vec4(texel.rgb * tint.rgb, texel.a) * (tint.a * coverage);
+
+  float effectId = effectParams.x;
+  float hasColorAdd = effectParams.w;
+
+  // Internal darkness lightmap composite: treat premultiplied texel RGB as light intensity.
+  if (effectId > 5.5) {
+    float alpha = tint.a;
+    pixel = vec4(texel.rgb * tint.rgb * alpha, alpha);
+    return;
+  }
+
+  if (effectId < 0.5 && hasColorAdd < 0.5) {
+    pixel = vec4(texel.rgb * tint.rgb, texel.a) * (tint.a * coverage);
+    return;
+  }
+
+  float baseAlpha = texel.a;
+  float alpha = baseAlpha * tint.a * coverage;
+  vec3 straight = baseAlpha > 0.0001 ? (texel.rgb / baseAlpha) : vec3(0.0);
+  vec3 rgb = straight * tint.rgb;
+
+  if (effectId > 0.5 && effectId < 1.5) {
+    // 1: flash
+    rgb = mix(rgb, effectColor.rgb, clamp(effectParams.y, 0.0, 1.0));
+  } else if (effectId >= 1.5 && effectId < 2.5) {
+    // 2: colorize (with alphaThreshold)
+    if (baseAlpha >= effectParams.z) {
+      float luma = dot(rgb, vec3(0.299, 0.587, 0.114));
+      rgb = mix(rgb, vec3(luma) * effectColor.rgb, clamp(effectParams.y, 0.0, 1.0));
+    }
+  } else if (effectId >= 2.5 && effectId < 3.5) {
+    // 3: grayscale
+    float luma = dot(rgb, vec3(0.299, 0.587, 0.114));
+    rgb = mix(rgb, vec3(luma), clamp(effectParams.y, 0.0, 1.0));
+  } else if (effectId >= 3.5 && effectId < 4.5) {
+    // 4: brightness
+    rgb = clamp(rgb * max(effectParams.y, 0.0), 0.0, 1.0);
+  } else if (effectId >= 4.5 && effectId < 5.5) {
+    // 5: silhouette (with alphaThreshold)
+    if (baseAlpha < effectParams.z) {
+      alpha = 0.0;
+    } else {
+      float k = clamp(effectParams.y, 0.0, 1.0);
+      rgb = mix(rgb, effectColor.rgb, k);
+      alpha = alpha * mix(1.0, effectColor.a, k);
+    }
+  }
+
+  if (hasColorAdd > 0.5) {
+    rgb = clamp(rgb + colorAdd.rgb, 0.0, 1.0);
+  }
+
+  alpha = clamp(alpha, 0.0, 1.0);
+  pixel = vec4(rgb * alpha, alpha);
 }
 `;
 
@@ -62,6 +118,9 @@ export function checkWebGLError(gl: WebGL2RenderingContext, operation: string): 
 
 export interface WebGL2Pipeline {
   readonly extent: WebGLUniformLocation;
+  readonly effectParams: WebGLUniformLocation;
+  readonly effectColor: WebGLUniformLocation;
+  readonly colorAdd: WebGLUniformLocation;
   readonly solid: WebGLTexture;
   dispose(): void;
 }
@@ -95,10 +154,22 @@ export function createPipeline(gl: WebGL2RenderingContext): WebGL2Pipeline {
     gl.useProgram(program);
     const extent = gl.getUniformLocation(program, 'extent');
     const atlas = gl.getUniformLocation(program, 'atlas');
+    const effectParams = gl.getUniformLocation(program, 'effectParams');
+    const effectColor = gl.getUniformLocation(program, 'effectColor');
+    const colorAdd = gl.getUniformLocation(program, 'colorAdd');
     vertexArray = gl.createVertexArray();
     buffer = gl.createBuffer();
     solid = gl.createTexture();
-    if (!extent || !atlas || !vertexArray || !buffer || !solid)
+    if (
+      !extent ||
+      !atlas ||
+      !effectParams ||
+      !effectColor ||
+      !colorAdd ||
+      !vertexArray ||
+      !buffer ||
+      !solid
+    )
       throw new Error('Cannot initialize WebGL 2 pipeline');
 
     gl.bindVertexArray(vertexArray);
@@ -114,7 +185,14 @@ export function createPipeline(gl: WebGL2RenderingContext): WebGL2Pipeline {
       gl.vertexAttribPointer(index, size, gl.FLOAT, false, vertexSize * 4, offset * 4);
     }
     gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    if (typeof gl.blendFuncSeparate === 'function') {
+      gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    } else {
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    }
+    gl.uniform4f(effectParams, 0, 0, 0, 0);
+    gl.uniform4f(effectColor, 1, 1, 1, 1);
+    gl.uniform4f(colorAdd, 0, 0, 0, 0);
     gl.activeTexture(gl.TEXTURE0);
     gl.uniform1i(atlas, 0);
     gl.bindTexture(gl.TEXTURE_2D, solid);
@@ -133,7 +211,7 @@ export function createPipeline(gl: WebGL2RenderingContext): WebGL2Pipeline {
     );
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     checkWebGLError(gl, 'Cannot initialize WebGL 2 pipeline');
-    return { extent, solid, dispose };
+    return { extent, effectParams, effectColor, colorAdd, solid, dispose };
   } catch (error) {
     dispose();
     throw error;

@@ -147,7 +147,8 @@ test('blocked audio does not load or queue; played effect applies current gains 
     status: 'blocked',
     reason: 'limit',
   });
-  assert.equal(f.stats().loads, 2);
+  // loadKey loads only the requested 'effect' entry instead of the sibling 'music' entry.
+  assert.equal(f.stats().loads, 1);
   f.audio.mixer.setMuted(true);
   assert.equal(f.voices[0]!.gains.at(-1), 0);
   f.voices[0]!.end();
@@ -288,4 +289,67 @@ test('a newer music request cancels an older pending start and reclaims its late
   f.owner.dispose();
   assert.equal(f.voices[1]!.stops, 1);
   assert.equal(f.errors.length, 0);
+});
+
+test('playMusic and playEffect expose playbackRate and setPlaybackRate on AudioPlayback', async () => {
+  const scope = new Scope();
+  const owner = new ComponentOwner();
+  const rates: number[] = [];
+  let currentRate = 1;
+  const assets = new AssetService(
+    {
+      transport: () => ({
+        async load() {
+          return new ArrayBuffer(4);
+        },
+      }),
+    },
+    (error) => {
+      throw error;
+    },
+  );
+  owner.scope.own(() => assets.dispose());
+  const driver: AudioDriver = {
+    unlock: async () => 'ready',
+    async decode() {
+      return {};
+    },
+    start() {
+      const voice: AudioVoice & { playbackRate: number; setPlaybackRate(rate: number): void } = {
+        get playbackRate() {
+          return currentRate;
+        },
+        setPlaybackRate(rate: number) {
+          currentRate = rate;
+          rates.push(rate);
+        },
+        setGain() {},
+        pause() {},
+        resume() {},
+        stop() {},
+      };
+      return voice;
+    },
+    release() {},
+    close() {},
+  };
+  const audio = new AudioService({ scope, driver, assets: assets.forOwner(owner) });
+  await audio.mixer.unlock();
+
+  const played = await audio.playMusic(Group, 'music', { playbackRate: 1.1 });
+  assert.equal(played.status, 'played');
+  assert.equal(played.playback.playbackRate, 1.1);
+  assert.deepEqual(rates, [1.1]);
+
+  played.playback.setPlaybackRate(1.35);
+  assert.equal(played.playback.playbackRate, 1.35);
+  assert.deepEqual(rates, [1.1, 1.35]);
+
+  assert.throws(() => played.playback.setPlaybackRate(0), /playbackRate|rate|positive/i);
+
+  const invalid = await audio.playEffect(Group, 'effect', { playbackRate: -1 });
+  assert.equal(invalid.status, 'failed');
+
+  scope.dispose();
+  owner.dispose();
 });
